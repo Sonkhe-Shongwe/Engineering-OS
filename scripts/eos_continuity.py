@@ -22,7 +22,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterator
 
-FRAMEWORK_VERSION = "0.6.2"
+FRAMEWORK_VERSION = "0.6.3"
 MIN_COMPATIBLE_FRAMEWORK_VERSION = "0.5.0"
 SCHEMA_VERSION = "2.0.0"
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent

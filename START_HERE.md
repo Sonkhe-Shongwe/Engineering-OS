@@ -4,10 +4,10 @@ Welcome to **Engineering-OS**. This file provides a deterministic starting point
 
 ## 1. Current State (60-Second Orientation)
 
-- **Repository:** Public Antigravity plugin repository (`engineering-os` `v0.6.2`) — https://github.com/Sonkhe-Shongwe/Engineering-OS.
+- **Repository:** Public Antigravity plugin repository (`engineering-os` `v0.6.3`) — https://github.com/Sonkhe-Shongwe/Engineering-OS.
 - **Completed Scope:** **Phase E0 (`accepted`)** and **Phases E1–E5 (`verified`, audit-reconciled including `AUD-E5-01`–`AUD-E5-07`)**.
-- **Active Scope:** **Phase E6 (`in_progress`)** — `E6.1` post-install live session verified auto-discovery (`rules/AGENTS.md`, `7` skills, `7` agents), live `PreToolUse` hook firing, live skill invocation (`eos-continue`, `engineering-router`), `3/7` custom agents in `run_workflow`, `research`/`self` fallback, and isolated `LIM-012` (`call_mcp_tool` rejected by executor in `4/7` `agents/*.md`; `E6.2`–`E6.5` and `E7` `not_started`).
-- **Next Authorized Action:** Await owner decision to either (a) authorize patching the `4` `agents/*.md` files to drop `call_mcp_tool` (relying on `inheritMcp: true`) and upgrading the global install, or (b) start **AcademIQ** `E6.2` under the verified `3`-custom + `research`/`self` fallback; plus external ChatGPT review of `H7`/`H8`.
+- **Active Scope:** **Phase E6 (`in_progress`)** — `E6.1` bounded `LIM-012` source patch (`v0.6.3`) and global upgrade complete with verified `3`-custom + `research`/`self` fallback; framework remediation concluded per Product-First Stopping Rule (`E6.2`–`E6.5` and `E7` `not_started`).
+- **Next Authorized Action:** Begin **AcademIQ** `E6.2` non-destructively (using verified `3`-custom + `research`/`self` fallback; optionally re-probing the `4` `v0.6.3` agents in a fresh session) and review `H9`/`H10` externally.
 
 ## 2. Ordered Reading Sequence
 

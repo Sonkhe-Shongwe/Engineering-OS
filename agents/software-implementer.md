@@ -12,7 +12,6 @@ tools:
   - write_file
   - edit_file
   - run_command
-  - call_mcp_tool
   - send_message
 skills:
   - skills/engineering-router

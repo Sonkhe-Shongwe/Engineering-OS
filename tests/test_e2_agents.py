@@ -107,7 +107,8 @@ class EngineeringAgentsTests(unittest.TestCase):
             fm, _ = self.parsed_agents[no_shell_mcp]
             self.assertEqual(fm["commandExecutionPolicy"], "off")
             self.assertNotIn("run_command", fm["tools"])
-            self.assertIn("call_mcp_tool", fm["tools"])
+            self.assertIs(fm["inheritMcp"], True)
+            self.assertNotIn("call_mcp_tool", fm["tools"])
 
         rev_fm, rev_body = self.parsed_agents["security-integration-reviewer"]
         self.assertEqual(rev_fm["commandExecutionPolicy"], "sandbox")
@@ -116,6 +117,14 @@ class EngineeringAgentsTests(unittest.TestCase):
         self.assertNotIn("call_mcp_tool", rev_fm["tools"])
         self.assertIn("behaviourally non-editing", rev_body.lower())
         self.assertIn("git status --porcelain", rev_body)
+
+    def test_no_agent_declares_invalid_call_mcp_tool(self) -> None:
+        for stem, (fm, _) in self.parsed_agents.items():
+            self.assertNotIn(
+                "call_mcp_tool",
+                fm["tools"],
+                f"{stem}.md must rely on inheritMcp rather than call_mcp_tool in tools:",
+            )
 
     def test_agent_bodies_avoid_workspace_relative_router_paths(self) -> None:
         for stem, (_, body) in self.parsed_agents.items():

@@ -49,7 +49,6 @@
           "edit_file",
           "run_command",
           "search_web",
-          "call_mcp_tool",
           "send_message",
           "list_plugin_accounts",
           "list_resources",

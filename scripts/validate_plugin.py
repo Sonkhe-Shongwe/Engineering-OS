@@ -127,7 +127,6 @@ VERIFIED_AGENT_TOOLS = frozenset(
         "edit_file",
         "run_command",
         "search_web",
-        "call_mcp_tool",
         "send_message",
         "list_plugin_accounts",
         "list_resources",
@@ -913,8 +912,10 @@ def validate_agents(report: ValidationReport) -> None:
                 tiers_ok = False
                 errors.append(f"{rel}: violates Tier 1 strict read-only boundary")
         elif name in NON_EDITING_MCP_AGENTS:
-            if fm["commandExecutionPolicy"] != "off" or any(
-                t in tool_set for t in ("write_file", "edit_file", "run_command")
+            if (
+                fm["commandExecutionPolicy"] != "off"
+                or fm.get("inheritMcp") is not True
+                or any(t in tool_set for t in ("write_file", "edit_file", "run_command"))
             ):
                 tiers_ok = False
                 errors.append(f"{rel}: violates Tier 2 no-edit/no-shell boundary")

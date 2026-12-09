@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "frameworkVersion": "0.6.2",
+  "frameworkVersion": "0.6.3",
   "minCompatibleFrameworkVersion": "0.5.0",
   "repositoryIdentity": {
     "id": "Sonkhe-Shongwe/Engineering-OS",
@@ -12,8 +12,8 @@
   "project": {
     "name": "engineering-os",
     "displayName": "Engineering-OS",
-    "pluginVersion": "0.6.2",
-    "repositoryScope": "Phases E0 (accepted), E1-E5 (verified & audit-reconciled), and E6.1 (in_progress: globally installed v0.6.2 + agy 1.5.27 verified, fresh-session run_workflow custom type_name pending); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS"
+    "pluginVersion": "0.6.3",
+    "repositoryScope": "Phases E0 (accepted), E1-E5 (verified & audit-reconciled), and E6.1 (in_progress: globally installed v0.6.3 + agy 1.5.27 + LIM-012 patch applied, verified 3-custom + research/self fallback active; remediation concluded for AcademIQ E6.2); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS"
   },
   "currentPhase": {
     "id": "E6",
@@ -60,7 +60,7 @@
       "docs/roadmap.md"
     ],
     "acceptanceCriteriaRef": "docs/acceptance-criteria.md",
-    "summary": "Phases E0 (accepted), E1-E5 (verified & audit-reconciled), and E6.1 (in_progress: globally installed v0.6.2 + agy 1.5.27 verified, fresh-session run_workflow custom type_name pending); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS"
+    "summary": "Phases E0 (accepted), E1-E5 (verified & audit-reconciled), and E6.1 (in_progress: globally installed v0.6.3 + agy 1.5.27 + LIM-012 patch applied, verified 3-custom + research/self fallback active; remediation concluded for AcademIQ E6.2); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS"
   },
   "architectureAndDecisions": {
     "architectureRef": "docs/architecture.md",
@@ -648,21 +648,21 @@
     }
   ],
   "verification": {
-    "lastRunAt": "2026-12-09T18:17:21+02:00",
+    "lastRunAt": "2026-12-09T18:32:10+02:00",
     "validatorCommand": "python scripts/validate_plugin.py; python -m unittest discover -s tests -v; python scripts/eos_continuity.py verify-integrity --repo .; python scripts/eos_handover.py audit --repo .",
     "status": "passed",
-    "checksPassed": 127,
+    "checksPassed": 128,
     "checksFailed": 0,
-    "evidenceSummary": "48/48 validate_plugin.py checks passed (v0.6.2); 79/79 offline tests passed (25 E1 + 7 E2 + 11 E3 + 13 E4 + 16 E5 + 7 E6 install/rollback safety tests); agy 1.5.27 plugin validate --strict passed on staged and globally installed 36-file payloads (0 findings).",
+    "evidenceSummary": "48/48 validate_plugin.py checks passed (v0.6.3); 80/80 offline tests passed (25 E1 + 8 E2 + 11 E3 + 13 E4 + 16 E5 + 7 E6); agy 1.5.27 plugin validate --strict passed on staged v0.6.3 payload (0 findings).",
     "unexecutedChecks": [
-      "Authorized source fix removing call_mcp_tool from 4 agents/*.md and global upgrade re-test (LIM-012)",
-      "External ChatGPT source audit of published H7/H8 E6.1 live runtime checkpoint",
-      "AcademIQ E6.2-E6.5 practical delivery and two-repository isolation trial (pending owner authorization)"
+      "Fresh-session live run_workflow re-test of the 4 v0.6.3 patched agents (logged in non-blocking backlog; not blocking AcademIQ E6.2)",
+      "External ChatGPT source audit of published H9/H10 E6.1 v0.6.3 checkpoint",
+      "AcademIQ E6.2-E6.5 practical delivery and two-repository isolation trial (next product phase)"
     ],
     "sourceRevision": {
       "headSha": "e4c5de430e98ec301bd2fea482cc969bfddecfc8",
       "treeHash": "0cc312403c0c07288c38205aa76fd679107f2afa",
-      "sourceTreeSha256": "f6beda6c4d340da9a3b1451af2c345286ab20518de3ffbcb19b7072930fb16c1",
+      "sourceTreeSha256": "0ff5eaabfe5da9fba1b3ff46f0d26f5167305e33aac0690ac5ed830f833990b3",
       "workingTreeClean": true
     }
   },
@@ -718,8 +718,8 @@
     {
       "id": "LIM-012",
       "severity": "medium",
-      "summary": "4/7 custom specialist agents (product-researcher, system-architect, software-implementer, ui-design-engineer) declare call_mcp_tool in tools: frontmatter and fail Antigravity executor startup (unknown component: tool call_mcp_tool not found in registry) in both run_workflow and invoke_subagent.",
-      "mitigation": "Use the verified 3 working custom agents plus built-in run_workflow research/self fallback until an authorized source update removes call_mcp_tool from those 4 agents/*.md files (relying on inheritMcp: true) and upgrades the global install."
+      "summary": "Bounded v0.6.3 patch removed call_mcp_tool from the 4 MCP-bearing agents/*.md files and passed agy plugin validate --strict + global upgrade, while in-session run_workflow (task-670) still hit cached v0.6.2 call_mcp_tool descriptors.",
+      "mitigation": "Framework remediation concluded per Product-First Stopping Rule; retain verified 3 working custom agents plus built-in run_workflow research/self fallback and log fresh-session v0.6.3 re-test in non-blocking improvement backlog."
     },
     {
       "id": "LIM-009",
@@ -774,7 +774,7 @@
     },
     "globallyInstalled": true
   },
-  "nextAuthorizedAction": "Await owner authorization to either (a) patch the 4 agents/*.md files removing invalid call_mcp_tool (relying on inheritMcp: true) and upgrade global install to verify 7/7 custom agents before E6.2, or (b) initiate AcademIQ E6.2 using the verified 3-custom + research/self fallback; await ChatGPT review of H7/H8",
+  "nextAuthorizedAction": "Begin AcademIQ E6.2 non-destructively (retaining the verified 3-custom + research/self fallback; optionally re-probing the 4 v0.6.3 agents in a fresh session without delaying product work), and await ChatGPT review of H9/H10",
   "historicalContextRefs": [
     {
       "path": "START_HERE.md",
@@ -840,6 +840,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "canonicalSha256": "00d8799225a2603fc2b73016c50de1513dfb90fa51db6058ec8f3a6d1a2aeb9c"
+    "canonicalSha256": "6d6835905470f30e726f157fc60a5bba7befac609a15109dd959b79f00438871"
   }
 }

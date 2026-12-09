@@ -9,7 +9,6 @@ inheritMcp: true
 inheritCustomizations: true
 tools:
   - read_file
-  - call_mcp_tool
   - send_message
 skills:
   - skills/engineering-router

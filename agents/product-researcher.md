@@ -10,7 +10,6 @@ inheritCustomizations: true
 tools:
   - read_file
   - search_web
-  - call_mcp_tool
   - send_message
 skills:
   - skills/engineering-router

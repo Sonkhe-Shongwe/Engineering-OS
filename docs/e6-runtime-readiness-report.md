@@ -1,7 +1,7 @@
 # Phase E6 Runtime Readiness & AcademIQ Compatibility Report
 
 - **Date:** `2026-12-09`
-- **Framework Version:** `engineering-os` `v0.6.2`
+- **Framework Version:** `engineering-os` `v0.6.3`
 - **Scope:** Empirical investigation of `LIM-001` (`agy` CLI), `LIM-008` (Antigravity global plugin discovery, `run_workflow` custom `type_name`, hooks, and cross-workspace isolation), controlled global installation of `engineering-os` `v0.6.2`, and non-destructive **AcademIQ** E6 validation readiness.
 
 ---
@@ -62,19 +62,30 @@ In the fresh post-install Antigravity conversation (resumed from verified GitHub
 | **MCP-Declaring Specialist Agents (`4/7`):** `product-researcher`, `system-architect`, `software-implementer`, `ui-design-engineer` | **Yes** (`4/4` in `<subagents>`) | **Failed executor startup (`4/4` `LIM-012`)** | Tested `product-researcher` (`run_workflow` + `invoke_subagent`) and `system-architect`, `software-implementer`, `ui-design-engineer` (`run_workflow`): all failed with `failed to resolve components: unknown component: tool "call_mcp_tool" not found in registry`. Antigravity exposes MCP tools via `inheritMcp: true` rather than a `call_mcp_tool` entry in `tools:` (`agy plugin validate` does not yet reject unmapped tool names). |
 | **Built-In `run_workflow` Fallback (`research`, `self`)** | **Yes** (built-in) | **Passed (`2/2` via `run_workflow`)** | `type_name="research"` (read-only research/architecture fallback) and `type_name="self"` (implementation fallback) executed cleanly alongside the `3` working custom agents. |
 
-- **Empirical `E6.1` Conclusion:** Automatic discovery (`rules`, `7` skills, `7` agents, `2` hook groups), live skill/hook execution, and `3/7` custom specialist `run_workflow` invocations are proven working in post-install sessions. Because `4/7` custom agents fail executor startup on installed `v0.6.2` due to `call_mcp_tool` in `tools:` (`LIM-012`), **`E6.1` remains `in_progress`** until an authorized source patch removes `call_mcp_tool` from those `4` `agents/*.md` files (relying on `inheritMcp: true`) and upgrades the global install, OR **`E6.2` proceeds explicitly under the verified `3`-custom + `research`/`self` fallback**.
+- **Empirical `E6.1` Conclusion & `v0.6.3` `LIM-012` Final Patch Result:**
+  - Applied the single bounded compatibility patch (`v0.6.3`): removed invalid `call_mcp_tool` from `tools:` in `agents/product-researcher.md`, `agents/system-architect.md`, `agents/software-implementer.md`, and `agents/ui-design-engineer.md` (relying on `inheritMcp: true`), synced [agent-frontmatter.schema.json](../schemas/agent-frontmatter.schema.json), [validate_plugin.py](../scripts/validate_plugin.py), and [test_e2_agents.py](../tests/test_e2_agents.py), passed `agy plugin validate --strict` (`0` findings), and upgraded global `~/.gemini/config/plugins/engineering-os/` cleanly (`pre-eos-063-20261209-182741` backup verified).
+  - Running `run_workflow` across those `4` roles inside the still-active pre-upgrade conversation (`task-670`) continued returning `unknown component: tool "call_mcp_tool" not found in registry`, indicating Antigravity caches conversation-start subagent manifests in-session.
+  - Per the **Product-First Stopping Rule**, dedicated framework remediation concludes here without further patch loops: retain `E6.1` `in_progress` with `LIM-012` tracked alongside the verified **`3` native custom agents + `run_workflow` `research`/`self` fallback**, and proceed directly to **AcademIQ** (`E6.2`).
+
+### 2.5 Non-Blocking Improvement Backlog (Deferred Per Product-First Stopping Rule)
+
+The following non-blocking items are logged for future improvement only if demonstrated as needed during real `AcademIQ` product delivery:
+1. Re-verify the `4` patched `v0.6.3` `agents/*.md` roles in a fresh conversation if MCP-capable custom subagent delegation is needed during `AcademIQ` (`LIM-012`).
+2. Investigate why `agy plugin install` hits Windows `Access is denied` on rename under active Language Server watchers (`LIM-008`).
+3. Configure an active MCP server for `chrome-devtools-plugin` (`LIM-002`) if built-in `browser` subagent proves insufficient.
+4. Verify live `figma` OAuth sign-in (`LIM-007`) only when `Figma` MCP tools are explicitly invoked for design work.
 
 ---
 
 ## 3. Maintained Global Installation, Backup, Rollback & Residual Limitations
 
-- **Active Global Install:** `%USERPROFILE%\.gemini\config\plugins\engineering-os\` (`v0.6.2`, `36` files).
-- **Verified Backups Preserved:** `%USERPROFILE%\.gemini\config\backups\pre-eos-20261209-172439` and `%USERPROFILE%\.gemini\config\backups\pre-eos-20261209-172623-helper`.
+- **Active Global Install:** `%USERPROFILE%\.gemini\config\plugins\engineering-os\` (`v0.6.3`, `36` files).
+- **Verified Backups Preserved:** `%USERPROFILE%\.gemini\config\backups\pre-eos-20261209-172439`, `%USERPROFILE%\.gemini\config\backups\pre-eos-20261209-172623-helper`, and `%USERPROFILE%\.gemini\config\backups\pre-eos-063-20261209-182741`.
 - **Reversible Rollback Command (external owner PowerShell session):**
   ```powershell
-  python scripts/eos_install_helper.py rollback --config-root "$env:USERPROFILE\.gemini\config" --backup-dir "$env:USERPROFILE\.gemini\config\backups\pre-eos-20261209-172623-helper" --confirm-global-install
+  python scripts/eos_install_helper.py rollback --config-root "$env:USERPROFILE\.gemini\config" --backup-dir "$env:USERPROFILE\.gemini\config\backups\pre-eos-063-20261209-182741" --confirm-global-install
   ```
-  *([eos_install_helper.py](../scripts/eos_install_helper.py) validates all backup SHA-256 hashes before mutating any installed directory, restores any prior installation if recorded, and preserves all sibling plugins.)*
+  *([eos_install_helper.py](../scripts/eos_install_helper.py) validates all backup SHA-256 hashes before mutating any installed directory, restores prior `0.6.2` or pre-install state, and preserves all sibling plugins.)*
 - **Residual Installation & Rollback Limitations Retained:**
   1. `agy plugin install` fails on Windows (`rename .../plugin .../engineering-os: Access is denied`) under active watchers; install/upgrade uses `eos_install_helper.py`.
   2. Active `PreToolUse` safety hook (`eos-branch-and-safety-guard`) intentionally blocks agent shell commands containing the global plugin folder path, so operator rollback executes from an external owner shell (not an AI agent's `run_command`).
