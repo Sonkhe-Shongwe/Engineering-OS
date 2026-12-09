@@ -25,7 +25,7 @@ A reusable, technology-independent engineering orchestration plugin for **Google
 
 ```text
 Engineering-OS/
-├── plugin.json                              # Strict Antigravity v1 plugin manifest (v0.6.1)
+├── plugin.json                              # Strict Antigravity v1 plugin manifest (v0.6.2)
 ├── hooks.json                               # Root Windows-native Antigravity lifecycle hooks
 ├── README.md                                # Plugin overview (this file)
 ├── AGENTS.md                                # Repository-scoped always-on rule (no frontmatter)
@@ -74,13 +74,15 @@ Engineering-OS/
 ├── scripts/
 │   ├── validate_plugin.py                   # Zero-dependency Windows-native repository validator
 │   ├── eos_continuity.py                    # Universal v2.0.0 continuation & isolation CLI
-│   └── eos_handover.py                      # Bidirectional handover export/ingest/acknowledge & audit CLI
+│   ├── eos_handover.py                      # Bidirectional handover export/ingest/acknowledge & audit CLI
+│   └── eos_install_helper.py                # Reversible runtime payload install, backup & rollback CLI
 ├── tests/
 │   ├── test_e1_routing.py                   # 25 unit tests (coverage, CLI, 16 scenarios & audit fixes)
 │   ├── test_e2_agents.py                    # 7 unit tests (agent schema, permission tiers & portability)
 │   ├── test_e3_workflows.py                 # 11 socket-free E3 workflow & audit regression tests
 │   ├── test_e4_continuity.py                # 13 E4 continuity, two-repo isolation, hook & audit fix tests
-│   └── test_e5_collaboration.py             # 13 E5 handover, trust-boundary, audit hardening & read-only audit tests
+│   ├── test_e5_collaboration.py             # 16 E5 handover, trust-boundary, audit hardening & R2 tests
+│   └── test_e6_install_rollback.py          # 4 E6 runtime payload & isolated rollback fixture tests
 └── docs/
     ├── architecture.md                      # Layered system, Antigravity topology & multi-repo isolation
     ├── capability-registry.md               # Empirical inventory of local runtime, plugins & skills

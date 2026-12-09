@@ -22,7 +22,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterator
 
-FRAMEWORK_VERSION = "0.6.1"
+FRAMEWORK_VERSION = "0.6.2"
 MIN_COMPATIBLE_FRAMEWORK_VERSION = "0.5.0"
 SCHEMA_VERSION = "2.0.0"
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
@@ -379,6 +379,95 @@ def compute_source_tree_sha256(repo: Path) -> str:
         if not fpath.is_file():
             continue
         raw = fpath.read_bytes()
+        normalized = raw.replace(b"\r\n", b"\n") if b"\x00" not in raw else raw
+        file_hash = hashlib.sha256(normalized).hexdigest()
+        digest.update(f"{rel}:{file_hash}\n".encode("utf-8"))
+    return digest.hexdigest()
+
+
+def get_commit_tree_hash(repo: Path, commit_sha: str) -> str | None:
+    """Return the 40-char tree hash for a specific Git commit SHA."""
+    if not SHA40_RE.fullmatch(commit_sha) or not (repo / ".git").exists():
+        return None
+    proc = _run_git(repo, ["rev-parse", f"{commit_sha}^{{tree}}"])
+    val = proc.stdout.strip()
+    return val if proc.returncode == 0 and SHA40_RE.fullmatch(val) else None
+
+
+def compute_commit_source_tree_sha256(repo: Path, commit_sha: str) -> str:
+    """Hash committed source files at commit_sha excluding CONTINUATION_STATE.json and whitelisted .eos metadata."""
+    if not SHA40_RE.fullmatch(commit_sha):
+        raise ValueError(f"Invalid commit SHA {commit_sha!r}; expected 40-char lowercase hex")
+    if not (repo / ".git").exists():
+        raise ValueError("Cannot hash commit tree without a .git repository")
+
+    safe_dir = repo.resolve().as_posix()
+    ls_proc = subprocess.run(
+        ["git", "-c", f"safe.directory={safe_dir}", "ls-tree", "-r", "-z", commit_sha],
+        cwd=str(repo),
+        capture_output=True,
+        check=False,
+        timeout=15,
+    )
+    if ls_proc.returncode != 0:
+        err = ls_proc.stderr.decode("utf-8", errors="ignore").strip()
+        raise ValueError(f"git ls-tree failed for {commit_sha}: {err}")
+
+    skip_dirs = {".git", "__pycache__", ".venv", "node_modules"}
+    entries: list[tuple[str, str]] = []
+    for raw_item in ls_proc.stdout.split(b"\x00"):
+        if not raw_item:
+            continue
+        meta_part, sep, path_part = raw_item.partition(b"\t")
+        if not sep:
+            continue
+        meta_tokens = meta_part.decode("utf-8", errors="replace").split()
+        if len(meta_tokens) < 3 or meta_tokens[1] != "blob":
+            continue
+        blob_sha = meta_tokens[2]
+        rel = path_part.decode("utf-8", errors="replace").replace("\\", "/").strip("/")
+        if not rel or is_continuity_metadata_path(rel):
+            continue
+        parts = rel.split("/")
+        if any(part in skip_dirs for part in parts) or rel.endswith((".pyc", ".pyo")):
+            continue
+        entries.append((rel, blob_sha))
+
+    entries.sort(key=lambda item: item[0])
+    digest = hashlib.sha256()
+    if not entries:
+        return digest.hexdigest()
+
+    batch_input = ("\n".join(blob_sha for _, blob_sha in entries) + "\n").encode("utf-8")
+    cat_proc = subprocess.run(
+        ["git", "-c", f"safe.directory={safe_dir}", "cat-file", "--batch"],
+        cwd=str(repo),
+        input=batch_input,
+        capture_output=True,
+        check=False,
+        timeout=30,
+    )
+    if cat_proc.returncode != 0:
+        err = cat_proc.stderr.decode("utf-8", errors="ignore").strip()
+        raise ValueError(f"git cat-file --batch failed for {commit_sha}: {err}")
+
+    out_bytes = cat_proc.stdout
+    pos = 0
+    for rel, expected_blob_sha in entries:
+        nl = out_bytes.find(b"\n", pos)
+        if nl == -1:
+            raise ValueError(f"Truncated git cat-file header while hashing {rel} at {commit_sha}")
+        hdr = out_bytes[pos:nl].decode("utf-8", errors="replace")
+        hdr_parts = hdr.split()
+        if len(hdr_parts) != 3 or hdr_parts[0] != expected_blob_sha or hdr_parts[1] != "blob":
+            raise ValueError(f"Unexpected git cat-file header {hdr!r} for {rel} at {commit_sha}")
+        size = int(hdr_parts[2])
+        start = nl + 1
+        end = start + size
+        if end > len(out_bytes):
+            raise ValueError(f"Truncated git cat-file blob payload for {rel} at {commit_sha}")
+        raw = out_bytes[start:end]
+        pos = end + 1 if end < len(out_bytes) and out_bytes[end : end + 1] == b"\n" else end
         normalized = raw.replace(b"\r\n", b"\n") if b"\x00" not in raw else raw
         file_hash = hashlib.sha256(normalized).hexdigest()
         digest.update(f"{rel}:{file_hash}\n".encode("utf-8"))

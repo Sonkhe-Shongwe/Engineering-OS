@@ -2,7 +2,7 @@
 
 - **Date:** `2026-12-09`
 - **Audited Baseline:** Commit `69b8cc2db7a09dc0989b21cb17995c2a1a2b192e` (`e5-collaboration` on `Sonkhe-Shongwe/Engineering-OS`)
-- **Framework Version:** `engineering-os` `v0.6.1`
+- **Framework Version:** `engineering-os` `v0.6.2`
 - **Audit Method:** Source-level reproduction against [eos_handover.py](../scripts/eos_handover.py), [eos_continuity.py](../scripts/eos_continuity.py), and [handover-packet.schema.json](../schemas/handover-packet.schema.json), followed by hardened fixes and regression tests in [test_e5_collaboration.py](../tests/test_e5_collaboration.py) and [test_e4_continuity.py](../tests/test_e4_continuity.py).
 
 ---
@@ -21,7 +21,21 @@
 
 ---
 
-## 2. Genuine Residual Limitations Retained
+## 2. Round 2 ChatGPT Independent Audit Reconciliation (`15bb9bb` / `36a6121`)
+
+ChatGPT's independent audit of `15bb9bbd500f6bc5c9f2a7294ec18a6965e7695f` (source baseline `36a6121c70e0426dd9c7f508a3acb360b26161ee`) returned `CONDITIONAL` with five residual findings, all reproduced and resolved cleanly in `v0.6.2`:
+
+| # | Residual Finding | Disposition | Implemented Fix | Regression / Fixture Verification |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Exporting an existing `handoverId` could overwrite the previously exported packet and ledger entry. | **Confirmed — Fixed** | `cmd_export` in [eos_handover.py](../scripts/eos_handover.py) checks `.eos/handover-ledger.json` and existing `packetPath` before mutating disk: identical semantic retries (`_export_semantic_payload`) return `status: "already_exported"`, `idempotent: True`, `overwritten: False`; conflicting retries or unowned target paths raise `ValueError` without modifying files. | `test_regression_e5_08_export_preserves_immutable_identity_and_safe_idempotency` |
+| 2 | `cmd_acknowledge` bound verification evidence to current working-tree verification rather than the nominated `--resolution-commit`. | **Confirmed — Fixed** | Added `compute_commit_source_tree_sha256()` and `get_commit_tree_hash()` in [eos_continuity.py](../scripts/eos_continuity.py); `cmd_acknowledge` refuses `reconciled`/`resolved` unless the nominated resolution commit's committed `sourceTreeSha256` matches `verification.sourceRevision.sourceTreeSha256`, and records `resolutionCommitSha`, `resolutionCommitTreeHash`, and `resolutionCommitSourceTreeSha256` inside `verificationEvidence`. | `test_regression_e5_09_acknowledge_binds_verification_to_nominated_resolution_commit` |
+| 3 | `cmd_audit` did not reconcile `.eos/acknowledgements/*.json` bidirectionally against ledger `acknowledgementHistory`. | **Confirmed — Fixed** | Added `_reconcile_ledger_and_acknowledgements()` in [eos_handover.py](../scripts/eos_handover.py) validating contiguous sequence numbers, summary-vs-history alignment, cross-record fields, missing referenced records (`acknowledgement_record_missing`), conflicting records (`acknowledgement_ledger_conflict`), and unreferenced disk files (`acknowledgement_record_orphaned`). | `test_regression_e5_10_audit_reconciles_missing_conflicting_and_orphaned_ack_records` |
+| 4 | Proposed global runtime installation payload omitted `workflows/` (and `README.md`). | **Confirmed — Fixed** | Added [eos_install_helper.py](../scripts/eos_install_helper.py) and updated [e6-runtime-readiness-report.md](e6-runtime-readiness-report.md) to include all `11` runtime entries (`plugin.json`, `README.md`, `hooks.json`, `assets/`, `rules/`, `skills/`, `agents/`, `workflows/`, `hooks/`, `scripts/`, `schemas/`) and verify `35` required runtime paths (`36` files total). | `test_runtime_payload_includes_workflows_and_all_runtime_dependencies` |
+| 5 | Documented rollback deleted `~/.gemini/config/plugins/engineering-os` without restoring any prior Engineering-OS installation. | **Confirmed — Fixed** | Updated [eos_install_helper.py](../scripts/eos_install_helper.py) (`backup` / `install` / `rollback`) and PowerShell rollback commands in [e6-runtime-readiness-report.md](e6-runtime-readiness-report.md) to restore any backed-up prior `engineering-os` directory (`hadPriorInstall`) and `config.json` with SHA-256 verification and sibling plugin preservation. | `test_rollback_restores_previous_engineering_os_installation_and_preserves_siblings` & PowerShell 5.1 fixture |
+
+---
+
+## 3. Genuine Residual Limitations Retained
 
 1. **`git ls-remote` Transport Scope:** `eos_handover.py --verify-remote` verifies live branch `HEAD` directly against `origin` via `git ls-remote`, which proves remote ref state at export/audit time but does not fetch GitHub PR review metadata or GPG/SSH commit-signature attestation. On Windows Standard Sandbox, local filesystem `git ls-remote` / `git push` triggers Git for Windows' MSYS2 `sh.exe` (`0xC0000022`), so sandboxed unit tests mock `_probe_live_remote_head` while live verification against `https://github.com/Sonkhe-Shongwe/Engineering-OS` executes outside the sandbox (`BypassSandbox: true`).
 2. **External ChatGPT Execution Boundary:** Engineering-OS prepares and publishes live-verified outbound handover packets on GitHub, while genuine external review requires a separate human-mediated ChatGPT session reading the published revision.

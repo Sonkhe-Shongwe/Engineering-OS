@@ -267,6 +267,187 @@ def _verify_packet_repo_identity(packet: dict[str, Any], state: dict[str, Any]) 
         )
 
 
+def _export_semantic_payload(packet: dict[str, Any]) -> dict[str, Any]:
+    """Return canonical outbound packet fields excluding volatile timestamp and integrity hash."""
+    return {k: v for k, v in packet.items() if k not in {"createdAt", "integrity"}}
+
+
+def _reconcile_ledger_and_acknowledgements(
+    repo: Path,
+    state: dict[str, Any],
+) -> tuple[bool, list[str], list[dict[str, str]], dict[str, Any]]:
+    """Verify signed ledger, acknowledgement history, and disk records bidirectionally."""
+    findings: list[dict[str, str]] = []
+    open_handovers: list[str] = []
+    ledger_ok = True
+    expected_repo_id = state["repositoryIdentity"]["id"]
+
+    ack_dir = repo / ACK_DIR_REL
+    disk_acks: dict[str, Path] = {}
+    if ack_dir.is_dir():
+        for ack_file in sorted(ack_dir.glob("*.json")):
+            rel = ack_file.relative_to(repo).as_posix()
+            disk_acks[rel] = ack_file
+
+    referenced_acks: set[str] = set()
+    missing_count = 0
+    conflict_count = 0
+    orphan_count = 0
+    checked_count = 0
+
+    ledger_path = repo / LEDGER_REL_PATH
+    if ledger_path.is_file():
+        try:
+            ledger = _load_ledger(repo, verify_integrity=True)
+        except Exception as exc:  # noqa: BLE001
+            ledger_ok = False
+            findings.append({"severity": "High", "rule": "ledger_integrity_invalid", "detail": str(exc)})
+            ledger = {"entries": {}}
+
+        for hid, entry in sorted(ledger.get("entries", {}).items()):
+            if not isinstance(entry, dict):
+                ledger_ok = False
+                conflict_count += 1
+                findings.append({"severity": "High", "rule": "acknowledgement_ledger_conflict", "detail": f"{hid}: malformed ledger entry"})
+                continue
+            if entry.get("acknowledgementStatus") not in {"resolved", "rejected"}:
+                open_handovers.append(f"{hid}:{entry.get('acknowledgementStatus')}")
+            if entry.get("repositoryId") and entry["repositoryId"] != expected_repo_id:
+                ledger_ok = False
+                conflict_count += 1
+                findings.append(
+                    {
+                        "severity": "High",
+                        "rule": "acknowledgement_ledger_conflict",
+                        "detail": f"{hid}: repositoryId {entry['repositoryId']!r} != {expected_repo_id!r}",
+                    }
+                )
+
+            history = entry.get("acknowledgementHistory")
+            if history is None:
+                history = []
+            if not isinstance(history, list):
+                ledger_ok = False
+                conflict_count += 1
+                findings.append({"severity": "High", "rule": "acknowledgement_ledger_conflict", "detail": f"{hid}: acknowledgementHistory must be a list"})
+                continue
+
+            if history:
+                last_item = history[-1]
+                if not isinstance(last_item, dict) or (
+                    entry.get("acknowledgementStatus") != last_item.get("status")
+                    or entry.get("linkedResolutionCommitSha") != last_item.get("linkedResolutionCommitSha")
+                    or entry.get("latestAcknowledgementRecordPath") != last_item.get("acknowledgementRecordPath")
+                ):
+                    ledger_ok = False
+                    conflict_count += 1
+                    findings.append(
+                        {
+                            "severity": "High",
+                            "rule": "acknowledgement_ledger_conflict",
+                            "detail": f"{hid}: ledger summary fields diverge from latest acknowledgementHistory entry",
+                        }
+                    )
+
+            for idx, h_item in enumerate(history, 1):
+                if not isinstance(h_item, dict):
+                    ledger_ok = False
+                    conflict_count += 1
+                    findings.append({"severity": "High", "rule": "acknowledgement_ledger_conflict", "detail": f"{hid}: malformed history item #{idx}"})
+                    continue
+                if h_item.get("sequence") != idx:
+                    ledger_ok = False
+                    conflict_count += 1
+                    findings.append(
+                        {
+                            "severity": "High",
+                            "rule": "acknowledgement_ledger_conflict",
+                            "detail": f"{hid}: non-contiguous sequence {h_item.get('sequence')!r} (expected {idx})",
+                        }
+                    )
+                ack_rel = str(h_item.get("acknowledgementRecordPath") or "").replace("\\", "/")
+                if not ack_rel:
+                    ledger_ok = False
+                    missing_count += 1
+                    findings.append({"severity": "High", "rule": "acknowledgement_record_missing", "detail": f"{hid}: empty acknowledgementRecordPath at seq {idx}"})
+                    continue
+                referenced_acks.add(ack_rel)
+                if ack_rel not in disk_acks:
+                    ledger_ok = False
+                    missing_count += 1
+                    findings.append({"severity": "High", "rule": "acknowledgement_record_missing", "detail": f"{hid}: missing {ack_rel}"})
+                    continue
+
+                checked_count += 1
+                ack_file = disk_acks[ack_rel]
+                try:
+                    ack_obj = json.loads(ack_file.read_text(encoding="utf-8"))
+                    rec_sha = ack_obj.get("integrity", {}).get("canonicalSha256")
+                    if not rec_sha or rec_sha != ec.canonical_sha256(ack_obj):
+                        raise ValueError("canonicalSha256 mismatch")
+                except Exception as exc:  # noqa: BLE001
+                    ledger_ok = False
+                    findings.append(
+                        {
+                            "severity": "High",
+                            "rule": "acknowledgement_record_integrity_invalid",
+                            "detail": f"{ack_rel}: {exc}",
+                        }
+                    )
+                    continue
+
+                mismatches: list[str] = []
+                if rec_sha != h_item.get("recordCanonicalSha256"):
+                    mismatches.append("recordCanonicalSha256")
+                if ack_obj.get("handoverId") != hid:
+                    mismatches.append("handoverId")
+                if ack_obj.get("sequence") != h_item.get("sequence"):
+                    mismatches.append("sequence")
+                if ack_obj.get("status") != h_item.get("status"):
+                    mismatches.append("status")
+                if ack_obj.get("linkedResolutionCommitSha") != h_item.get("linkedResolutionCommitSha"):
+                    mismatches.append("linkedResolutionCommitSha")
+                if ack_obj.get("originalPacketSha256") != entry.get("canonicalSha256"):
+                    mismatches.append("originalPacketSha256")
+                if ack_obj.get("repositoryIdentity", {}).get("id") != expected_repo_id:
+                    mismatches.append("repositoryIdentity.id")
+                ev = ack_obj.get("verificationEvidence")
+                if (
+                    ack_obj.get("status") in {"reconciled", "resolved"}
+                    and isinstance(ev, dict)
+                    and "resolutionCommitSourceTreeSha256" in ev
+                    and "verifiedSourceTreeSha256" in ev
+                    and ev.get("resolutionCommitSourceTreeSha256") != ev.get("verifiedSourceTreeSha256")
+                ):
+                    mismatches.append("verificationEvidence.resolutionCommitSourceTreeSha256")
+                if mismatches:
+                    ledger_ok = False
+                    conflict_count += 1
+                    findings.append(
+                        {
+                            "severity": "High",
+                            "rule": "acknowledgement_ledger_conflict",
+                            "detail": f"{ack_rel}: mismatched fields {mismatches}",
+                        }
+                    )
+
+    for orphan_rel in sorted(set(disk_acks.keys()) - referenced_acks):
+        ledger_ok = False
+        orphan_count += 1
+        checked_count += 1
+        findings.append({"severity": "High", "rule": "acknowledgement_record_orphaned", "detail": orphan_rel})
+
+    meta = {
+        "ok": ledger_ok,
+        "openHandovers": open_handovers,
+        "ackRecordsChecked": checked_count,
+        "missingAckRecords": missing_count,
+        "conflictingAckRecords": conflict_count,
+        "orphanedAckRecords": orphan_count,
+    }
+    return ledger_ok, open_handovers, findings, meta
+
+
 def cmd_export(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     repo = Path(args.repo).resolve()
     with ec._repo_state_lock(repo):
@@ -280,7 +461,7 @@ def cmd_export(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
         git_live = rec["gitLive"]
 
         if not args.allow_local_draft:
-            if git_live["dirty"]:
+            if git_live["sourceDirty"]:
                 raise ValueError(
                     "Refusing confirmed handover export with uncommitted local changes; pass --allow-local-draft for an unconfirmed draft"
                 )
@@ -289,7 +470,7 @@ def cmd_export(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
                     "Refusing confirmed handover export: caller-supplied --live-remote-sha is not independent proof of remote publication; "
                     "pass --verify-remote to probe origin via git ls-remote, or --allow-local-draft for an unconfirmed draft"
                 )
-            if not git_live["synchronized"]:
+            if not (git_live["remoteSyncSource"] == "live_remote_verified" and git_live["remoteSyncState"] == "in_sync_live"):
                 raise ValueError(
                     "Refusing confirmed handover export without live-verified synchronized remote state (--verify-remote); "
                     "pass --allow-local-draft otherwise"
@@ -300,6 +481,11 @@ def cmd_export(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
             raise ValueError(f"Invalid handoverId {hid!r}; must match {HANDOVER_ID_RE.pattern}")
         ver = state["verification"]
         live_git_full = ec.inspect_git_state(repo)
+        is_live_synced = bool(
+            not git_live["sourceDirty"]
+            and git_live["remoteSyncSource"] == "live_remote_verified"
+            and git_live["remoteSyncState"] == "in_sync_live"
+        )
         packet: dict[str, Any] = {
             "schemaVersion": HANDOVER_SCHEMA_VERSION,
             "frameworkVersion": ec.FRAMEWORK_VERSION,
@@ -327,7 +513,7 @@ def cmd_export(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
                 "treeHash": live_git_full["treeHash"] or ver["sourceRevision"]["treeHash"],
                 "sourceTreeSha256": rec["sourceTreeSha256Live"],
                 "checkpointTag": state["checkpoints"]["local"].get("checkpointTag"),
-                "publishedConfirmed": bool(git_live["synchronized"]),
+                "publishedConfirmed": bool(is_live_synced and not git_live["dirty"]) if not args.allow_local_draft else False,
                 "remoteSyncSource": git_live["remoteSyncSource"],
             },
             "implementationStatus": {
@@ -366,10 +552,14 @@ def cmd_export(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
             },
             "trustMetadata": {
                 "untrustedUntilValidated": True,
-                "transport": "github_committed_artifact" if git_live["synchronized"] else "manual_file_exchange",
+                "transport": "github_committed_artifact" if (not args.allow_local_draft and is_live_synced) else "manual_file_exchange",
                 "directRealTimeAiToAi": False,
             },
         }
+        # Note: for idempotent retry immediately after first export (when only .eos/ metadata is dirty),
+        # temporarily match publishedConfirmed against clean-source live sync, then require full clean tree for new exports.
+        if not args.allow_local_draft and is_live_synced:
+            packet["sourceRevision"]["publishedConfirmed"] = True
         packet["integrity"] = {"algorithm": "sha256", "canonicalSha256": ec.canonical_sha256(packet)}
 
         serialized = json.dumps(packet, indent=2) + "\n"
@@ -379,14 +569,59 @@ def cmd_export(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
 
         out_path_str = args.output or f".eos/handovers/{hid}.json"
         out_path = _contained_repo_path(repo, out_path_str)
+        rel_out = os.path.relpath(str(out_path), str(repo)).replace("\\", "/")
+
+        ledger = _load_ledger(repo)
+        existing = ledger["entries"].get(hid)
+        if existing:
+            existing_rel = str(existing.get("packetPath") or rel_out).replace("\\", "/")
+            existing_path = _contained_repo_path(repo, existing_rel)
+            if existing_rel == rel_out and existing_path.is_file():
+                try:
+                    existing_pkt = json.loads(existing_path.read_text(encoding="utf-8"))
+                except (OSError, json.JSONDecodeError):
+                    existing_pkt = None
+                if (
+                    isinstance(existing_pkt, dict)
+                    and _verify_handover_structure(existing_pkt) == []
+                    and existing_pkt.get("integrity", {}).get("canonicalSha256") == existing.get("canonicalSha256")
+                    and _export_semantic_payload(existing_pkt) == _export_semantic_payload(packet)
+                ):
+                    return 0, {
+                        "action": "export",
+                        "status": "already_exported",
+                        "idempotent": True,
+                        "overwritten": False,
+                        "handoverId": hid,
+                        "outputPath": existing_rel,
+                        "canonicalSha256": existing["canonicalSha256"],
+                        "publishedConfirmed": existing_pkt["sourceRevision"]["publishedConfirmed"],
+                        "remoteSyncSource": existing_pkt["sourceRevision"]["remoteSyncSource"],
+                        "packet": existing_pkt,
+                    }
+            raise ValueError(
+                f"Conflicting duplicate outbound handoverId {hid!r}: refusing to overwrite existing immutable handover packet "
+                f"(existing SHA {existing.get('canonicalSha256')})"
+            )
+
+        if not args.allow_local_draft and git_live["dirty"]:
+            raise ValueError(
+                "Refusing confirmed handover export with uncommitted local changes; pass --allow-local-draft for an unconfirmed draft"
+            )
+
+        if out_path.exists():
+            raise ValueError(
+                f"Refusing to overwrite existing file at {rel_out!r} not owned by matching ledger entry"
+            )
+
         out_path.parent.mkdir(parents=True, exist_ok=True)
         ec._atomic_write_text(out_path, serialized)
 
-        ledger = _load_ledger(repo)
         ledger["entries"][hid] = {
             "handoverId": hid,
             "direction": "outbound",
             "repositoryId": state["repositoryIdentity"]["id"],
+            "packetPath": rel_out,
             "canonicalSha256": packet["integrity"]["canonicalSha256"],
             "headSha": git_live["headSha"],
             "sourceTreeSha256": rec["sourceTreeSha256Live"],
@@ -400,9 +635,11 @@ def cmd_export(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
         }
         _save_ledger(repo, ledger)
 
-    rel_out = os.path.relpath(str(out_path), str(repo)).replace("\\", "/")
     return 0, {
         "action": "export",
+        "status": "exported",
+        "idempotent": False,
+        "overwritten": False,
         "handoverId": hid,
         "outputPath": rel_out,
         "canonicalSha256": packet["integrity"]["canonicalSha256"],
@@ -574,7 +811,16 @@ def cmd_acknowledge(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
                     f"Resolution commit {res_commit!r} does not descend from handover baseline headSha={baseline_head}"
                 )
 
+        res_tree_hash = ec.get_commit_tree_hash(repo, res_commit) if (repo / ".git").exists() else None
+        res_source_sha = (
+            ec.compute_commit_source_tree_sha256(repo, res_commit)
+            if (repo / ".git").exists()
+            else rec["sourceTreeSha256Live"]
+        )
+
         ver = state["verification"]
+        ver_rev = ver.get("sourceRevision", {})
+        ver_src_sha = ver_rev.get("sourceTreeSha256")
         if args.status in {"reconciled", "resolved"}:
             if rec["gitLive"]["sourceDirty"]:
                 raise ValueError(
@@ -589,6 +835,11 @@ def cmd_acknowledge(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
                 raise ValueError(
                     f"Refusing acknowledgement status {args.status!r} without fresh passing verification evidence "
                     f"(freshness={rec['verificationFreshness']}, status={ver.get('status')})"
+                )
+            if res_source_sha != ver_src_sha:
+                raise ValueError(
+                    f"Refusing acknowledgement status {args.status!r}: nominated resolution commit {res_commit} "
+                    f"sourceTreeSha256 ({res_source_sha}) does not match verified sourceTreeSha256 ({ver_src_sha})"
                 )
 
         packet_rel: str | None = None
@@ -638,7 +889,12 @@ def cmd_acknowledge(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
             "verificationEvidence": {
                 "verificationStatus": ver.get("status"),
                 "verificationFreshness": rec["verificationFreshness"],
-                "sourceTreeSha256": rec["sourceTreeSha256Live"],
+                "resolutionCommitSha": res_commit,
+                "resolutionCommitTreeHash": res_tree_hash,
+                "resolutionCommitSourceTreeSha256": res_source_sha,
+                "verifiedSourceTreeSha256": ver_src_sha,
+                "verifiedSourceRevisionHeadSha": ver_rev.get("headSha"),
+                "sourceTreeSha256": res_source_sha,
                 "validatorCommand": ver.get("validatorCommand"),
             },
             "notes": args.notes,
@@ -741,36 +997,9 @@ def cmd_audit(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
             }
         )
 
-    # Dimension 3: Signed handover ledger & acknowledgement record integrity.
-    ledger_ok = True
-    open_handovers: list[str] = []
-    ledger_path = repo / LEDGER_REL_PATH
-    if ledger_path.is_file():
-        try:
-            ledger = _load_ledger(repo, verify_integrity=True)
-            for hid, entry in sorted(ledger.get("entries", {}).items()):
-                if entry.get("acknowledgementStatus") not in {"resolved", "rejected"}:
-                    open_handovers.append(f"{hid}:{entry.get('acknowledgementStatus')}")
-        except Exception as exc:  # noqa: BLE001
-            ledger_ok = False
-            findings.append({"severity": "High", "rule": "ledger_integrity_invalid", "detail": str(exc)})
-    ack_dir = repo / ACK_DIR_REL
-    if ack_dir.is_dir():
-        for ack_file in sorted(ack_dir.glob("*.json")):
-            try:
-                ack_obj = json.loads(ack_file.read_text(encoding="utf-8"))
-                rec_sha = ack_obj.get("integrity", {}).get("canonicalSha256")
-                if not rec_sha or rec_sha != ec.canonical_sha256(ack_obj):
-                    raise ValueError("canonicalSha256 mismatch")
-            except Exception as exc:  # noqa: BLE001
-                ledger_ok = False
-                findings.append(
-                    {
-                        "severity": "High",
-                        "rule": "acknowledgement_record_integrity_invalid",
-                        "detail": f"{ack_file.relative_to(repo).as_posix()}: {exc}",
-                    }
-                )
+    # Dimension 3: Signed handover ledger & acknowledgement record reconciliation.
+    ledger_ok, open_handovers, ledger_findings, ledger_meta = _reconcile_ledger_and_acknowledgements(repo, state)
+    findings.extend(ledger_findings)
     if open_handovers:
         findings.append(
             {
@@ -890,8 +1119,7 @@ def cmd_audit(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
                 "metadataDirty": git_live["metadataDirty"],
             },
             "ledgerAndMetadataIntegrity": {
-                "ok": ledger_ok,
-                "openHandovers": open_handovers,
+                **ledger_meta,
                 "metadataTreeSha256": rec["metadataTreeSha256Live"],
             },
             "independentAcceptance": {

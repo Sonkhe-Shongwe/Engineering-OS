@@ -4,7 +4,7 @@ Welcome to **Engineering-OS**. This file provides a deterministic starting point
 
 ## 1. Current State (60-Second Orientation)
 
-- **Repository:** Public Antigravity plugin repository (`engineering-os` `v0.6.1`) — https://github.com/Sonkhe-Shongwe/Engineering-OS.
+- **Repository:** Public Antigravity plugin repository (`engineering-os` `v0.6.2`) — https://github.com/Sonkhe-Shongwe/Engineering-OS.
 - **Completed Scope:** **Phase E0 (`accepted`)** and **Phases E1–E5 (`verified`, audit-reconciled including `AUD-E5-01`–`AUD-E5-07`)**.
 - **Active Scope:** **Phase E6 (`in_progress`)** — `E6.1` Antigravity runtime readiness & non-destructive **AcademIQ** compatibility baseline (`E6.2`–`E6.5` and `E7` `not_started`).
 - **Next Authorized Action:** Owner decision on global plugin installation / `agy` CLI and live external ChatGPT audit of published `E5`/`E6.1` handover checkpoint before initiating AcademIQ `E6.2`.
@@ -58,11 +58,13 @@ Read these files in order at the start of any new session:
 | [scripts/validate_plugin.py](scripts/validate_plugin.py) | Automated Windows-native schema, link, budget, hook, and state validator |
 | [scripts/eos_continuity.py](scripts/eos_continuity.py) | Universal `v2.0.0` continuation, migration, integrity & checkpoint CLI |
 | [scripts/eos_handover.py](scripts/eos_handover.py) | Bidirectional handover (`export`/`ingest`/`acknowledge`) & read-only `audit` CLI |
+| [scripts/eos_install_helper.py](scripts/eos_install_helper.py) | Reversible plugin payload inventory, backup, atomic install & prior-install rollback CLI |
 | [tests/test_e1_routing.py](tests/test_e1_routing.py) | Deterministic coverage, CLI, 16 scenarios, and audit regression tests |
 | [tests/test_e2_agents.py](tests/test_e2_agents.py) | E2 agent schema, 4-tier tool boundary, and portability tests |
 | [tests/test_e3_workflows.py](tests/test_e3_workflows.py) | E3 socket-free offline workflow, adaptive gate, and audit regression tests |
 | [tests/test_e4_continuity.py](tests/test_e4_continuity.py) | E4 `v2.0.0` schema, non-destructive overlay, two-repo, hook & audit fix tests |
-| [tests/test_e5_collaboration.py](tests/test_e5_collaboration.py) | E5 handover round-trip, trust-boundary, cross-repo & read-only audit tests |
+| [tests/test_e5_collaboration.py](tests/test_e5_collaboration.py) | E5 handover round-trip, trust-boundary, cross-repo & `AUD-E5-01`–`10` regression tests |
+| [tests/test_e6_install_rollback.py](tests/test_e6_install_rollback.py) | Isolated runtime payload (`workflows/`) and prior-install rollback fixture tests |
 
 ## 4. Local Verification Commands
 

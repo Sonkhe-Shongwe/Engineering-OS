@@ -116,6 +116,8 @@ REQUIRED_E5_FILES = (
 REQUIRED_E6_FILES = (
     "docs/e5-audit-reconciliation.md",
     "docs/e6-runtime-readiness-report.md",
+    "scripts/eos_install_helper.py",
+    "tests/test_e6_install_rollback.py",
 )
 
 VERIFIED_AGENT_TOOLS = frozenset(

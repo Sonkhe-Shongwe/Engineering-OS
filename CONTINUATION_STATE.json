@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "frameworkVersion": "0.6.1",
+  "frameworkVersion": "0.6.2",
   "minCompatibleFrameworkVersion": "0.5.0",
   "repositoryIdentity": {
     "id": "Sonkhe-Shongwe/Engineering-OS",
@@ -12,7 +12,7 @@
   "project": {
     "name": "engineering-os",
     "displayName": "Engineering-OS",
-    "pluginVersion": "0.6.1",
+    "pluginVersion": "0.6.2",
     "repositoryScope": "Phases E0 (accepted), E1-E5 (verified & audit-reconciled), and E6.1 (in_progress: runtime readiness & AcademIQ baseline); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS; not globally installed"
   },
   "currentPhase": {
@@ -293,7 +293,7 @@
   "artifacts": [
     {
       "path": "plugin.json",
-      "purpose": "Strict Antigravity v1 plugin manifest (v0.6.1)",
+      "purpose": "Strict Antigravity v1 plugin manifest (v0.6.2)",
       "status": "verified"
     },
     {
@@ -603,7 +603,7 @@
     },
     {
       "path": "tests/test_e5_collaboration.py",
-      "purpose": "13 E5 tests covering 8-step handover, trust boundaries, AUD-E5-01..07 regressions & read-only audit",
+      "purpose": "16 E5 tests covering 8-step handover, trust boundaries, AUD-E5-01..07 & Round 2 audit regressions",
       "status": "verified"
     },
     {
@@ -635,26 +635,36 @@
       "path": "docs/e6-runtime-readiness-report.md",
       "purpose": "Empirical Antigravity runtime readiness (LIM-001/LIM-008) & non-destructive AcademIQ strategy",
       "status": "verified"
+    },
+    {
+      "path": "scripts/eos_install_helper.py",
+      "purpose": "Reversible runtime payload inventory, backup, atomic install & prior-install-restoring rollback CLI",
+      "status": "verified"
+    },
+    {
+      "path": "tests/test_e6_install_rollback.py",
+      "purpose": "4 isolated fixture tests verifying workflows/ runtime payload completeness & prior-install rollback restoration",
+      "status": "verified"
     }
   ],
   "verification": {
-    "lastRunAt": "2026-12-09T16:33:29+02:00",
+    "lastRunAt": "2026-12-09T16:59:41+02:00",
     "validatorCommand": "python scripts/validate_plugin.py; python -m unittest discover -s tests -v; python scripts/eos_continuity.py verify-integrity --repo .; python scripts/eos_handover.py audit --repo .",
     "status": "passed",
-    "checksPassed": 117,
+    "checksPassed": 124,
     "checksFailed": 0,
-    "evidenceSummary": "48/48 validate_plugin.py checks passed (v0.6.1 manifest, v2.0.0 continuity schema + SHA-256 integrity, v1.0.0 handover schema, 7 skills, 7 agents across 4 permission tiers, 4 workflows + v1.1.0 schema, root hooks.json, zero local paths, E6.2-E6.5 and E7 strictly not_started) and 69/69 offline unit tests passed (25 E1 + 7 E2 + 11 E3 + 13 E4 + 13 E5 covering AUD-E5-01..07); reversible GetAllPlugins / run_workflow / hook runtime probes completed.",
+    "evidenceSummary": "48/48 validate_plugin.py checks passed (v0.6.2) and 76/76 offline tests passed (25 E1 + 7 E2 + 11 E3 + 13 E4 + 16 E5 + 4 E6 install/rollback fixture tests), plus PowerShell 5.1 backup/restore fixture verified.",
     "unexecutedChecks": [
       "agy plugin validate --strict . (LIM-001: agy CLI not installed on host)",
-      "Live global plugin installation (~/.gemini/config/plugins/engineering-os/) and run_workflow custom type_name resolution (LIM-008; requires explicit owner approval)",
-      "Genuine external ChatGPT source-level audit of published E5/E6.1 handover checkpoint",
+      "Live global plugin installation (~/.gemini/config/plugins/engineering-os/) and run_workflow custom type_name resolution (LIM-008; awaiting owner final approval)",
+      "Live post-install verification and ChatGPT external audit of H3/H4",
       "AcademIQ E6.2-E6.5 practical delivery and two-repository isolation trial (pending owner authorization)"
     ],
     "sourceRevision": {
-      "headSha": "36a6121c70e0426dd9c7f508a3acb360b26161ee",
-      "treeHash": "856a5a5a893e42aa5dad1dcd72aa9e178353bc7b",
-      "sourceTreeSha256": "41646539d982ab0db0c75697067dbfaacbb89317635f68d36daebd25a2c8cd56",
-      "workingTreeClean": true
+      "headSha": "15bb9bbd500f6bc5c9f2a7294ec18a6965e7695f",
+      "treeHash": "11668fcf7f76521df07d5e64792cbe4f30721ce0",
+      "sourceTreeSha256": "0e39c7a19d378ebabb9ce6131393924a9fde95f9c7d9435fcc9a798a8e1b577c",
+      "workingTreeClean": false
     }
   },
   "knownLimitations": [
@@ -759,7 +769,7 @@
     },
     "globallyInstalled": false
   },
-  "nextAuthorizedAction": "Obtain owner decision on global plugin installation / agy CLI and run external ChatGPT audit of published E5 reconciliation & E6 readiness handover before starting AcademIQ E6.2",
+  "nextAuthorizedAction": "Await owner final approval for reversible global Engineering-OS installation and agy CLI installation; verify live global runtime readiness before starting AcademIQ E6.2",
   "historicalContextRefs": [
     {
       "path": "START_HERE.md",
@@ -825,6 +835,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "canonicalSha256": "784667e11d048d7f83070f2e49d331e73dfaf68a81960a129c6f470e5b6d196b"
+    "canonicalSha256": "39efc39bb20dabe7e2759df23bd4becf72fa16f4b4e895321b8620dba240b944"
   }
 }

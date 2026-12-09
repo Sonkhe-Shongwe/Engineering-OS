@@ -986,6 +986,240 @@ class PhaseE5CollaborationTests(unittest.TestCase):
             self.assertEqual(fail_json["verdict"], "FAIL")
             self.assertIn("interrupted_operation_pending", {f["rule"] for f in fail_json["findings"]})
 
+    def test_regression_e5_08_export_preserves_immutable_identity_and_safe_idempotency(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "idem-export"
+            head_1 = _setup_verified_repo(
+                repo,
+                "idem-export",
+                repo_id="idem-export",
+                remote_url="https://github.com/org/idem-export.git",
+                visibility="private",
+            )
+            first = _run_handover_with_remote(
+                head_1,
+                "export",
+                "--repo", str(repo),
+                "--verify-remote",
+                "--handover-id", "ho-idem-1",
+                "--summary", "Initial snapshot",
+            )
+            self.assertEqual(first.returncode, 0, first.stderr)
+            first_json = json.loads(first.stdout)
+            self.assertEqual(first_json["status"], "exported")
+            self.assertFalse(first_json["idempotent"])
+            self.assertFalse(first_json["overwritten"])
+
+            pkt_path = repo / first_json["outputPath"]
+            pkt_bytes_before = pkt_path.read_bytes()
+            ledger_bytes_before = (repo / ".eos" / "handover-ledger.json").read_bytes()
+
+            # Repeat identical export with same parameters -> safe idempotent return, zero overwrite.
+            second = _run_handover_with_remote(
+                head_1,
+                "export",
+                "--repo", str(repo),
+                "--verify-remote",
+                "--handover-id", "ho-idem-1",
+                "--summary", "Initial snapshot",
+            )
+            self.assertEqual(second.returncode, 0, second.stderr)
+            second_json = json.loads(second.stdout)
+            self.assertEqual(second_json["status"], "already_exported")
+            self.assertTrue(second_json["idempotent"])
+            self.assertFalse(second_json["overwritten"])
+            self.assertEqual(second_json["canonicalSha256"], first_json["canonicalSha256"])
+            self.assertEqual(pkt_path.read_bytes(), pkt_bytes_before)
+            self.assertEqual((repo / ".eos" / "handover-ledger.json").read_bytes(), ledger_bytes_before)
+
+            # Conflicting export under existing handoverId -> rejected without mutating packet or ledger.
+            conflict = _run_handover_with_remote(
+                head_1,
+                "export",
+                "--repo", str(repo),
+                "--verify-remote",
+                "--handover-id", "ho-idem-1",
+                "--summary", "Altered summary",
+            )
+            self.assertEqual(conflict.returncode, 2)
+            self.assertIn("Conflicting duplicate outbound handoverId", conflict.stderr)
+            self.assertEqual(pkt_path.read_bytes(), pkt_bytes_before)
+            self.assertEqual((repo / ".eos" / "handover-ledger.json").read_bytes(), ledger_bytes_before)
+
+            # Commit ho-idem-1 cleanly, then export a new handoverId targeting existing unowned file path -> rejected!
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-m", "chore: commit ho-idem-1")
+            head_2 = _git(repo, "rev-parse", "HEAD")
+            unowned_rej = _run_handover_with_remote(
+                head_2,
+                "export",
+                "--repo", str(repo),
+                "--verify-remote",
+                "--handover-id", "ho-idem-2",
+                "--output", first_json["outputPath"],
+            )
+            self.assertEqual(unowned_rej.returncode, 2)
+            self.assertIn("Refusing to overwrite existing file", unowned_rej.stderr)
+            self.assertEqual(pkt_path.read_bytes(), pkt_bytes_before)
+
+    def test_regression_e5_09_acknowledge_binds_verification_to_nominated_resolution_commit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "res-bind"
+            head_1 = _setup_verified_repo(
+                repo,
+                "res-bind",
+                repo_id="res-bind",
+                remote_url="https://github.com/org/res-bind.git",
+                visibility="private",
+            )
+            exp = _run_handover_with_remote(head_1, "export", "--repo", str(repo), "--verify-remote", "--handover-id", "ho-bind-1")
+            self.assertEqual(exp.returncode, 0, exp.stderr)
+
+            # Commit H2: intermediate source change, NOT verified.
+            (repo / "app.py").write_text('APP = "res-bind"\nSTEP = 2\n', encoding="utf-8")
+            _git(repo, "add", "app.py")
+            _git(repo, "commit", "-m", "wip: unverified intermediate H2")
+            head_2 = _git(repo, "rev-parse", "HEAD")
+
+            # Commit H3: final source change, verified cleanly at H3.
+            (repo / "app.py").write_text('APP = "res-bind"\nSTEP = 3\n', encoding="utf-8")
+            eos_continuity.cmd_checkpoint(
+                type(
+                    "Args",
+                    (),
+                    {
+                        "repo": str(repo),
+                        "expected_repo_id": "res-bind",
+                        "expected_integrity": None,
+                        "live_remote_sha": None,
+                        "verify_remote": False,
+                        "summary": "Verified at H3",
+                        "verify_cmd": "python test_app.py",
+                        "criteria_checked": ["AC-1"],
+                        "promote_status": "verified",
+                        "owner": None,
+                        "owned_path": None,
+                        "interrupted_step": None,
+                        "pending_step": None,
+                        "resume_hint": None,
+                        "clear_interruption": False,
+                        "next_action": "Acknowledge H3",
+                        "tag": "v0.1.2",
+                    },
+                )()
+            )
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-m", "fix: verified H3")
+            head_3 = _git(repo, "rev-parse", "HEAD")
+
+            # Even though working tree verification is fresh (for H3), acknowledging unverified H2 MUST fail!
+            rej_h2 = _run_handover_cli(
+                "acknowledge",
+                "--repo", str(repo),
+                "--handover-id", "ho-bind-1",
+                "--status", "resolved",
+                "--resolution-commit", head_2,
+            )
+            self.assertEqual(rej_h2.returncode, 2)
+            self.assertIn("does not match verified sourceTreeSha256", rej_h2.stderr)
+
+            # Acknowledging H3 succeeds and binds evidence to H3's commit hash and source tree SHA.
+            ok_h3 = _run_handover_cli(
+                "acknowledge",
+                "--repo", str(repo),
+                "--handover-id", "ho-bind-1",
+                "--status", "resolved",
+                "--resolution-commit", head_3,
+                "--packet", ".eos/handovers/ho-bind-1.json",
+            )
+            self.assertEqual(ok_h3.returncode, 0, ok_h3.stderr)
+            ack_data = json.loads(ok_h3.stdout)
+            ack_rec = json.loads((repo / ack_data["acknowledgementRecordPath"]).read_text(encoding="utf-8"))
+            ev = ack_rec["verificationEvidence"]
+            self.assertEqual(ev["resolutionCommitSha"], head_3)
+            self.assertEqual(ev["resolutionCommitTreeHash"], eos_continuity.get_commit_tree_hash(repo, head_3))
+            self.assertEqual(ev["resolutionCommitSourceTreeSha256"], ev["verifiedSourceTreeSha256"])
+
+            # Metadata-only descendant commit H4 does not alter sourceTreeSha256, so H3 remains acknowledgeable.
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-m", "chore: commit ack metadata H4")
+            ok_h3_after_h4 = _run_handover_cli(
+                "acknowledge",
+                "--repo", str(repo),
+                "--handover-id", "ho-bind-1",
+                "--status", "resolved",
+                "--resolution-commit", head_3,
+            )
+            self.assertEqual(ok_h3_after_h4.returncode, 0, ok_h3_after_h4.stderr)
+
+    def test_regression_e5_10_audit_reconciles_missing_conflicting_and_orphaned_ack_records(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "ack-reconcile"
+            head_1 = _setup_verified_repo(
+                repo,
+                "ack-reconcile",
+                repo_id="ack-reconcile",
+                remote_url="https://github.com/org/ack-reconcile.git",
+                visibility="private",
+            )
+            exp = _run_handover_with_remote(head_1, "export", "--repo", str(repo), "--verify-remote", "--handover-id", "ho-rec-1")
+            self.assertEqual(exp.returncode, 0, exp.stderr)
+            ack = _run_handover_cli(
+                "acknowledge",
+                "--repo", str(repo),
+                "--handover-id", "ho-rec-1",
+                "--status", "resolved",
+                "--resolution-commit", head_1,
+            )
+            self.assertEqual(ack.returncode, 0, ack.stderr)
+            ack_rel = json.loads(ack.stdout)["acknowledgementRecordPath"]
+            ack_path = repo / ack_rel
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-m", "chore: commit resolved handover and ack")
+            head_2 = _git(repo, "rev-parse", "HEAD")
+
+            # (a) Clean baseline passes reconciliation.
+            clean_aud = _run_handover_with_remote(head_2, "audit", "--repo", str(repo), "--verify-remote")
+            self.assertEqual(clean_aud.returncode, 0, clean_aud.stderr)
+            clean_json = json.loads(clean_aud.stdout)
+            self.assertEqual(clean_json["verdict"], "PASS")
+            self.assertTrue(clean_json["dimensions"]["ledgerAndMetadataIntegrity"]["ok"])
+            self.assertEqual(clean_json["dimensions"]["ledgerAndMetadataIntegrity"]["ackRecordsChecked"], 1)
+
+            # (b) Conflicting ack record (validly re-signed with status="rejected" disagreeing with ledger) -> FAIL.
+            orig_bytes = ack_path.read_bytes()
+            conf_obj = json.loads(orig_bytes.decode("utf-8"))
+            conf_obj["status"] = "rejected"
+            conf_obj["integrity"]["canonicalSha256"] = eos_continuity.canonical_sha256(conf_obj)
+            ack_path.write_text(json.dumps(conf_obj, indent=2) + "\n", encoding="utf-8")
+            conf_aud = _run_handover_with_remote(head_2, "audit", "--repo", str(repo), "--verify-remote")
+            self.assertEqual(conf_aud.returncode, 1)
+            conf_json = json.loads(conf_aud.stdout)
+            self.assertIn("acknowledgement_ledger_conflict", {f["rule"] for f in conf_json["findings"]})
+            self.assertEqual(conf_json["dimensions"]["ledgerAndMetadataIntegrity"]["conflictingAckRecords"], 1)
+
+            # (c) Missing ack record referenced by ledger -> FAIL.
+            ack_path.unlink()
+            miss_aud = _run_handover_with_remote(head_2, "audit", "--repo", str(repo), "--verify-remote")
+            self.assertEqual(miss_aud.returncode, 1)
+            miss_json = json.loads(miss_aud.stdout)
+            self.assertIn("acknowledgement_record_missing", {f["rule"] for f in miss_json["findings"]})
+            self.assertEqual(miss_json["dimensions"]["ledgerAndMetadataIntegrity"]["missingAckRecords"], 1)
+
+            # (d) Restore referenced record and add an orphaned ack file on disk -> FAIL.
+            ack_path.write_bytes(orig_bytes)
+            orphan_obj = json.loads(orig_bytes.decode("utf-8"))
+            orphan_obj["handoverId"] = "ho-orphan"
+            orphan_obj["integrity"]["canonicalSha256"] = eos_continuity.canonical_sha256(orphan_obj)
+            (repo / ".eos" / "acknowledgements" / "ho-orphan-ack-001.json").write_text(
+                json.dumps(orphan_obj, indent=2) + "\n", encoding="utf-8"
+            )
+            orph_aud = _run_handover_with_remote(head_2, "audit", "--repo", str(repo), "--verify-remote")
+            self.assertEqual(orph_aud.returncode, 1)
+            orph_json = json.loads(orph_aud.stdout)
+            self.assertIn("acknowledgement_record_orphaned", {f["rule"] for f in orph_json["findings"]})
+            self.assertEqual(orph_json["dimensions"]["ledgerAndMetadataIntegrity"]["orphanedAckRecords"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
