@@ -66,7 +66,8 @@ This registry records the **empirically inspected** capabilities on this worksta
 
 ## 7. Summary Totals & Degradation Ledger
 
-- **Discovered Skills Total:** `92` (`13` built-in + `42` plugin-bundled + `37` standalone global).
+- **Discovered Global/Built-In Skills Total:** `92` (`13` built-in + `42` plugin-bundled + `37` standalone global).
+- **Engineering-OS Plugin Skills (Repository-Local Only, `globallyInstalled: false`):** `7` (`engineering-router`, `eos-init`, `eos-continue`, `eos-checkpoint`, `eos-status`, `eos-handover`, `eos-audit`).
 - **Active MCP Servers:** `3` (`context7_context7`, `parallel_parallel-search`, `figma_figma`).
 - **Immediate Attention / Degradation Items:**
   1. `chrome-devtools-plugin` lacks an active MCP server (`LIM-002`) — route runtime UI inspection to `browser` subagent until configured.
@@ -74,3 +75,4 @@ This registry records the **empirically inspected** capabilities on this worksta
   3. `python3.exe` alias failure in shell (`LIM-003`) — `run_workflow` runtime resolved this via bundled Python `3.13.18` (`E3.1`); standalone scripts continue using `python`.
   4. Windows Standard Sandbox `asyncio` / `socket.socketpair` loopback block (`LIM-009`) — offline Python tests use socket-free bounded coroutine execution instead of `asyncio.run()`.
   5. `run_workflow` `agent()` lacks native per-call wall-clock timeout (`LIM-010`) — hard OS timeouts apply to local `subprocess.run()` and `hooks.json` handlers while multi-agent workflows use cooperative `deadline_sec` bounds.
+  6. `PreToolUse` hook enforcement boundary (`LIM-011`) — hook guards prevent targeted accidental mutations but do not isolate arbitrary indirect terminal commands; OS workspace sandbox and `sourceTreeSha256` freshness verification remain the authoritative integrity controls.

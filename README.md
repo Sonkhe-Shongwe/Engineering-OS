@@ -6,9 +6,9 @@ A reusable, technology-independent engineering orchestration plugin for **Google
 
 | Dimension | Current State |
 | :--- | :--- |
-| **Current Phase** | **E4 — Project Intelligence and Continuity** (`verified` locally; awaiting human acceptance) |
-| **Completed Phases** | `E0` (`accepted`), `E1` (`verified` & audit-reconciled), `E2` (`verified` & audit-reconciled), `E3` (`verified` & audit-reconciled), `E4` (`verified`) |
-| **Planned Phases (Not Implemented)** | `E5` ChatGPT & GitHub Collaboration, `E6` Practical Validation, `E7` Optimization & Distribution |
+| **Current Phase** | **E5 — ChatGPT and GitHub Collaboration** (`verified` locally; awaiting human acceptance) |
+| **Completed Phases** | `E0` (`accepted`), `E1`–`E4` (`verified` & audit-reconciled), `E5` (`verified`) |
+| **Planned Phases (Not Implemented)** | `E6` Practical Validation, `E7` Optimization & Distribution |
 | **Global Installation** | Not installed globally yet (`git.globallyInstalled: false`) |
 | **Remote Repository** | Public GitHub repository: https://github.com/Sonkhe-Shongwe/Engineering-OS (`origin`, `git.remotePublished: true`) |
 
@@ -25,7 +25,7 @@ A reusable, technology-independent engineering orchestration plugin for **Google
 
 ```text
 Engineering-OS/
-├── plugin.json                              # Strict Antigravity v1 plugin manifest (v0.5.0)
+├── plugin.json                              # Strict Antigravity v1 plugin manifest (v0.6.0)
 ├── hooks.json                               # Root Windows-native Antigravity lifecycle hooks
 ├── README.md                                # Plugin overview (this file)
 ├── AGENTS.md                                # Repository-scoped always-on rule (no frontmatter)
@@ -62,20 +62,25 @@ Engineering-OS/
 │   ├── eos-init/SKILL.md                    # E4 non-destructive continuity init & v2 migration
 │   ├── eos-continue/SKILL.md                # E4 cross-environment state recovery skill
 │   ├── eos-checkpoint/SKILL.md              # E4 atomic verification-tied checkpoint skill
-│   └── eos-status/SKILL.md                  # E4 deterministic integrity & freshness status skill
+│   ├── eos-status/SKILL.md                  # E4 deterministic integrity & freshness status skill
+│   ├── eos-handover/SKILL.md                # E5 bidirectional Antigravity/ChatGPT handover skill
+│   └── eos-audit/SKILL.md                   # E5 read-only independent audit skill
 ├── schemas/
 │   ├── continuation-state.schema.json       # JSON Schema (Draft 2020-12) for v2.0.0 continuity state
+│   ├── handover-packet.schema.json          # JSON Schema (Draft 2020-12) for v1.0.0 handover packets
 │   ├── routing-matrix.schema.json           # JSON Schema (Draft 2020-12) for routing-matrix.json
 │   ├── agent-frontmatter.schema.json        # JSON Schema (Draft 2020-12) for agents/*.md
 │   └── workflow-output.schema.json          # JSON Schema (Draft 2020-12) for E3 v1.1.0 workflow outputs
 ├── scripts/
 │   ├── validate_plugin.py                   # Zero-dependency Windows-native repository validator
-│   └── eos_continuity.py                    # Universal v2.0.0 continuation & isolation CLI
+│   ├── eos_continuity.py                    # Universal v2.0.0 continuation & isolation CLI
+│   └── eos_handover.py                      # Bidirectional handover export/ingest/acknowledge & audit CLI
 ├── tests/
 │   ├── test_e1_routing.py                   # 25 unit tests (coverage, CLI, 16 scenarios & audit fixes)
 │   ├── test_e2_agents.py                    # 7 unit tests (agent schema, permission tiers & portability)
 │   ├── test_e3_workflows.py                 # 11 socket-free E3 workflow & audit regression tests
-│   └── test_e4_continuity.py                # 7 E4 continuity, two-repo isolation & hook tests
+│   ├── test_e4_continuity.py                # 13 E4 continuity, two-repo isolation, hook & audit fix tests
+│   └── test_e5_collaboration.py             # 6 E5 handover round-trip, trust-boundary & audit tests
 └── docs/
     ├── architecture.md                      # Layered system, Antigravity topology & multi-repo isolation
     ├── capability-registry.md               # Empirical inventory of local runtime, plugins & skills
@@ -84,6 +89,10 @@ Engineering-OS/
     ├── agent-architecture.md                # E2 7-agent role architecture & 4-tier tool boundaries
     ├── workflow-architecture.md             # E3 dynamic workflow architecture, timeouts & safeguards
     ├── continuity-protocol.md               # E4 universal v2.0.0 continuation & recovery protocol
+    ├── collaboration-protocol.md            # E5 8-step asynchronous Antigravity <-> GitHub <-> ChatGPT loop
+    ├── templates/
+    │   ├── pr-audit-checklist.md            # GitHub PR/review checklist preserving branch ownership
+    │   └── handover-summary.md              # GitHub comment/artifact handover summary template
     ├── e1-verification-report.md            # Executed E1 verification & budget evidence
     ├── e1-audit-reconciliation.md           # Triage & resolution of 6 independent E1 audit findings
     ├── e2-verification-report.md            # Executed E2 validation & bounded live subagent report
@@ -91,13 +100,13 @@ Engineering-OS/
     ├── e3-verification-report.md            # Executed E3 live workflows, root-cause fix & unit evidence
     ├── e3-audit-reconciliation.md           # Triage & resolution of 6 independent E3 audit findings
     ├── e4-verification-report.md            # Executed E4 continuity, isolation, hook & recovery evidence
-    ├── engineering-decision-register.md     # Architectural Decision Records (ADR-001 through ADR-017)
+    ├── e4-audit-reconciliation.md           # Triage & resolution of 7 independent E4 audit findings
+    ├── e5-verification-report.md            # Executed E5 handover, trust-boundary & audit evidence
+    ├── engineering-decision-register.md     # Architectural Decision Records (ADR-001 through ADR-018)
     ├── roadmap.md                           # Phased E0–E7 decomposition into measurable packages
-    ├── acceptance-criteria.md               # Measurable pass/fail gates for E0–E4 & planned phases
+    ├── acceptance-criteria.md               # Measurable pass/fail gates for E0–E5 & planned phases
     └── validation-strategy.md               # Multi-layer local, schema, and CLI validation strategy
 ```
-
-> **Note on deferred plugin components:** `skills/eos-handover/` and `skills/eos-audit/` are intentionally omitted until Phase `E5`.
 
 ## Quick Verification
 
@@ -114,7 +123,7 @@ When the Antigravity CLI (`agy`) is available on `PATH`, run strict native manif
 agy plugin validate --strict .
 ```
 
-## Boundaries & Non-Goals (Current Phase E4)
+## Boundaries & Non-Goals (Current Phase E5)
 
 - Does **not** modify the global `Universal Software Engineering Constitution` (`RULE[user_global]`), `~/.gemini/config/`, installed plugins, or third-party skills.
 - Does **not** install `engineering-os` globally yet.

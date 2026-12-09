@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "frameworkVersion": "0.5.0",
+  "frameworkVersion": "0.6.0",
   "minCompatibleFrameworkVersion": "0.5.0",
   "repositoryIdentity": {
     "id": "Sonkhe-Shongwe/Engineering-OS",
@@ -12,17 +12,17 @@
   "project": {
     "name": "engineering-os",
     "displayName": "Engineering-OS",
-    "pluginVersion": "0.5.0",
-    "repositoryScope": "Phases E0 (accepted), E1 (verified & audit-reconciled), E2 (verified & audit-reconciled), E3 (verified & audit-reconciled), and E4 (verified); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS; not globally installed"
+    "pluginVersion": "0.6.0",
+    "repositoryScope": "Phases E0 (accepted), E1-E4 (verified & audit-reconciled), and E5 (verified offline); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS; not globally installed"
   },
   "currentPhase": {
-    "id": "E4",
-    "name": "Project Intelligence and Continuity",
+    "id": "E5",
+    "name": "ChatGPT and GitHub Collaboration",
     "status": "verified"
   },
   "activePackage": {
-    "id": "E4.4",
-    "title": "Cross-Environment Interruption-Recovery Drill & Context Budget Audit",
+    "id": "E5.3",
+    "title": "External Input Trust-Boundary, Secret-Leak & Non-Assumption Verification",
     "status": "verified"
   },
   "authorization": {
@@ -31,16 +31,17 @@
       "E1",
       "E2",
       "E3",
-      "E4"
+      "E4",
+      "E5"
     ],
     "nextAuthorizedPackage": {
-      "id": "E5.1",
-      "phase": "E5",
-      "title": "Structured Bidirectional Handover Protocol & Reusable Handover/Audit Commands",
+      "id": "E6.1",
+      "phase": "E6",
+      "title": "Reference Multi-Stack Validation Project",
       "prerequisites": [
-        "Phase E4 validation, continuity/hook/two-repo tests passed with 0 failures",
-        "Public GitHub checkpoint tag e4-continuity published and reconciled",
-        "Explicit user authorization to begin Phase E5"
+        "Phase E5 validation, handover round-trip, trust-boundary, and E1-E5 tests passed with 0 failures",
+        "Public GitHub checkpoint tag e5-collaboration published and reconciled",
+        "Explicit user authorization to begin Phase E6"
       ],
       "authorizationRequired": true
     },
@@ -58,12 +59,12 @@
       "docs/roadmap.md"
     ],
     "acceptanceCriteriaRef": "docs/acceptance-criteria.md",
-    "summary": "Phases E0 (accepted), E1 (verified & audit-reconciled), E2 (verified & audit-reconciled), and E3 (verified); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS; not globally installed"
+    "summary": "Phases E0 (accepted), E1-E4 (verified & audit-reconciled), and E5 (verified offline); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS; not globally installed"
   },
   "architectureAndDecisions": {
     "architectureRef": "docs/architecture.md",
     "decisionRegisterRef": "docs/engineering-decision-register.md",
-    "latestAdr": "ADR-017"
+    "latestAdr": "ADR-018"
   },
   "phases": [
     {
@@ -209,22 +210,22 @@
     {
       "id": "E5",
       "name": "ChatGPT and GitHub Collaboration",
-      "status": "not_started",
+      "status": "verified",
       "packages": [
         {
           "id": "E5.1",
           "title": "Structured Bidirectional Handover Protocol & Reusable Handover/Audit Commands",
-          "status": "not_started"
+          "status": "verified"
         },
         {
           "id": "E5.2",
-          "title": "Private GitHub Authoritative Checkpoint, Branch Ownership & PR/Audit Playbooks",
-          "status": "not_started"
+          "title": "GitHub Authoritative Checkpoint, Branch Ownership & PR/Audit Playbooks",
+          "status": "verified"
         },
         {
           "id": "E5.3",
           "title": "External Input Trust-Boundary, Secret-Leak & Non-Assumption Verification",
-          "status": "not_started"
+          "status": "verified"
         }
       ]
     },
@@ -291,7 +292,7 @@
   "artifacts": [
     {
       "path": "plugin.json",
-      "purpose": "Strict Antigravity v1 plugin manifest (v0.5.0)",
+      "purpose": "Strict Antigravity v1 plugin manifest (v0.6.0)",
       "status": "verified"
     },
     {
@@ -347,6 +348,11 @@
     {
       "path": "schemas/workflow-output.schema.json",
       "purpose": "JSON Schema (Draft 2020-12) for E3 dynamic workflow outputs (v1.1.0)",
+      "status": "verified"
+    },
+    {
+      "path": "schemas/handover-packet.schema.json",
+      "purpose": "JSON Schema (Draft 2020-12) for v1.0.0 bidirectional handover packets",
       "status": "verified"
     },
     {
@@ -425,8 +431,33 @@
       "status": "verified"
     },
     {
+      "path": "docs/e4-audit-reconciliation.md",
+      "purpose": "Triage and resolution of 7 independent E4 audit findings (AUD-E4-01..07)",
+      "status": "verified"
+    },
+    {
+      "path": "docs/collaboration-protocol.md",
+      "purpose": "Phase E5 8-step asynchronous Antigravity <-> GitHub <-> ChatGPT collaboration protocol",
+      "status": "verified"
+    },
+    {
+      "path": "docs/templates/pr-audit-checklist.md",
+      "purpose": "GitHub PR and independent audit checklist preserving branch ownership",
+      "status": "verified"
+    },
+    {
+      "path": "docs/templates/handover-summary.md",
+      "purpose": "Standardized GitHub PR/comment summary template linked to canonical handover packets",
+      "status": "verified"
+    },
+    {
+      "path": "docs/e5-verification-report.md",
+      "purpose": "Executed E5 handover, trust-boundary, cross-repo & read-only audit evidence",
+      "status": "verified"
+    },
+    {
       "path": "docs/engineering-decision-register.md",
-      "purpose": "Architectural Decision Records ADR-001 through ADR-017",
+      "purpose": "Architectural Decision Records ADR-001 through ADR-018",
       "status": "verified"
     },
     {
@@ -490,6 +521,16 @@
       "status": "verified"
     },
     {
+      "path": "skills/eos-handover/SKILL.md",
+      "purpose": "E5 bidirectional Antigravity/ChatGPT handover skill",
+      "status": "verified"
+    },
+    {
+      "path": "skills/eos-audit/SKILL.md",
+      "purpose": "E5 strictly read-only independent audit skill",
+      "status": "verified"
+    },
+    {
       "path": "agents/product-researcher.md",
       "purpose": "Read-only product intelligence & SDK documentation subagent",
       "status": "verified"
@@ -535,6 +576,11 @@
       "status": "verified"
     },
     {
+      "path": "scripts/eos_handover.py",
+      "purpose": "Bidirectional handover (export/ingest/acknowledge) and read-only audit CLI",
+      "status": "verified"
+    },
+    {
       "path": "tests/test_e1_routing.py",
       "purpose": "25 unit tests covering 100% ecosystem mapping, CLI, 16 scenarios & audit fixes",
       "status": "verified"
@@ -551,7 +597,12 @@
     },
     {
       "path": "tests/test_e4_continuity.py",
-      "purpose": "7 E4 tests covering v2.0.0 integrity, non-destructive overlay, two-repo isolation, Windows cmd hooks & recovery",
+      "purpose": "13 E4 tests covering v2.0.0 integrity, non-destructive overlay, two-repo isolation, hooks & AUD-E4-01..07 regressions",
+      "status": "verified"
+    },
+    {
+      "path": "tests/test_e5_collaboration.py",
+      "purpose": "6 E5 tests covering 8-step handover round-trip, trust boundaries, cross-repo isolation & read-only audit",
       "status": "verified"
     },
     {
@@ -576,12 +627,12 @@
     }
   ],
   "verification": {
-    "lastRunAt": "2026-12-09T13:26:29+02:00",
-    "validatorCommand": "python scripts/validate_plugin.py; python -m unittest discover -s tests -v; python scripts/eos_continuity.py verify-integrity --repo .",
+    "lastRunAt": "2026-12-09T13:48:11+02:00",
+    "validatorCommand": "python scripts/validate_plugin.py; python -m unittest discover -s tests -v; python scripts/eos_continuity.py verify-integrity --repo .; python scripts/eos_handover.py audit --repo .",
     "status": "passed",
-    "checksPassed": 97,
+    "checksPassed": 110,
     "checksFailed": 0,
-    "evidenceSummary": "47/47 validate_plugin.py checks passed (v0.5.0 manifest, v2.0.0 continuity schema + SHA-256 integrity, 5 skills, 7 agents across 4 permission tiers, 4 workflows + v1.1.0 schema, root hooks.json, zero local paths, E5-E7 strictly not_started) and 50/50 offline unit tests passed (25 E1 + 7 E2 + 11 E3 + 7 E4), plus 5 bounded live E3 run_workflow executions.",
+    "evidenceSummary": "48/48 validate_plugin.py checks passed (v0.6.0 manifest, v2.0.0 continuity schema + SHA-256 integrity, v1.0.0 handover schema, 7 skills, 7 agents across 4 permission tiers, 4 workflows + v1.1.0 schema, root hooks.json, zero local paths, E6-E7 strictly not_started) and 62/62 offline unit tests passed (25 E1 + 7 E2 + 11 E3 + 13 E4 + 6 E5).",
     "unexecutedChecks": [
       "agy plugin validate --strict . (agy CLI not on PATH)",
       "Live global plugin auto-discovery (~/.gemini/config/plugins/) for skills/, rules/, and agents/*.md deferred per ADR-008",
@@ -589,9 +640,9 @@
       "Live multi-wave code-editing branch merge-back trial on an isolated client repository (deferred to E6)"
     ],
     "sourceRevision": {
-      "headSha": "83d73d9c94aaa2ebf11682c48500d626322cdbcc",
-      "treeHash": "732845145d58d91474a41c96da871b0e6c83627f",
-      "sourceTreeSha256": "14b2e92ad15b4cacc52c21b0d5a8441b664135f882b1d7bf6eeb451d8f5e281f",
+      "headSha": "2de3d83a31cce08caa42ad0b7b504c2fa8f1baa4",
+      "treeHash": "bb85a32e2a63b33064375503de0b543c3233ad1b",
+      "sourceTreeSha256": "bbb6f60d56c5584c0b6705dc8708d8055d9f994affccd3cdd68f6f6267607fb5",
       "workingTreeClean": false
     }
   },
@@ -655,6 +706,12 @@
       "severity": "low",
       "summary": "Antigravity run_workflow agent() provides no native per-call wall-clock timeout argument.",
       "mitigation": "Enforce hard OS timeouts on local subprocesses and hooks.json handlers, and enforce cooperative deadline_sec bounds between workflow stages, waves, and retries."
+    },
+    {
+      "id": "LIM-011",
+      "severity": "low",
+      "summary": "PreToolUse hooks inspect targeted tool parameters cleanly but cannot guarantee isolation against indirect mutations executed inside arbitrary terminal commands (AUD-E4-06).",
+      "mitigation": "Treat hooks as defense-in-depth alongside Windows Standard Sandbox boundaries and sourceTreeSha256 freshness validation."
     }
   ],
   "blockers": [],
@@ -674,20 +731,20 @@
       "treeHash": "732845145d58d91474a41c96da871b0e6c83627f",
       "dirty": true,
       "unpushedCommits": 1,
-      "checkpointTag": "e4-continuity"
+      "checkpointTag": "e5-collaboration"
     },
     "published": {
       "remoteName": "origin",
       "remoteUrl": "https://github.com/Sonkhe-Shongwe/Engineering-OS",
       "visibility": "public",
-      "remoteHeadSha": "58a085afeb83cc2526feca3056123595013c82b5",
-      "publishedTag": "e3-workflows",
+      "remoteHeadSha": "829ce3d9ce26c77bb1ab20e1674d98088f0eed58",
+      "publishedTag": "e4-continuity",
       "remotePublished": true,
       "synchronized": false
     },
     "globallyInstalled": false
   },
-  "nextAuthorizedAction": "Await explicit Phase E5 authorization before building /eos-handover and /eos-audit",
+  "nextAuthorizedAction": "Await explicit Phase E6 authorization before beginning E6.1 Reference Multi-Stack Validation Project and two-repository trial",
   "historicalContextRefs": [
     {
       "path": "START_HERE.md",
@@ -753,6 +810,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "canonicalSha256": "15d3f25b10db7d7a10f9099b93e5471a96828d1adf41b67c6ede24f22b2f2164"
+    "canonicalSha256": "ba79195ce3abcf18eb22b1032b9dc39cb47ecb265c85f2429c16ae0603af75db"
   }
 }

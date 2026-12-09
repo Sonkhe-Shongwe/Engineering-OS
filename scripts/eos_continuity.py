@@ -28,7 +28,7 @@ SCHEMA_VERSION = "2.0.0"
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_STATE_FILE = "CONTINUATION_STATE.json"
 LOCAL_LEAK_RE = re.compile(
-    r"(?:[A-Za-z]:[/\\]Users[/\\]|file:///+[A-Za-z]:/|\.gemini[/\\]antigravity[/\\]brain[/\\]|transcript(?:_full)?\.jsonl)",
+    r"(?:[A-Za-z]:[/\\]+Users[/\\]+|file:///+[A-Za-z]:/|\.gemini[/\\]+antigravity[/\\]+brain[/\\]+|transcript(?:_full)?\.jsonl)",
     re.IGNORECASE,
 )
 GOVERNANCE_FILES = ("AGENTS.md", "GEMINI.md", "START_HERE.md", "CLAUDE.md")

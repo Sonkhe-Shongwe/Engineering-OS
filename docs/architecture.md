@@ -50,7 +50,7 @@ Per [engineering-decision-register.md](engineering-decision-register.md) (`ADR-0
 
 | Component Path | Phase Status | Antigravity Discovery & Format Constraint |
 | :--- | :--- | :--- |
-| `skills/<skill-name>/SKILL.md` | `E1`, `E4` (`E5` planned) | One-level scan inside `skills/`; YAML frontmatter `name` must match folder name |
+| `skills/<skill-name>/SKILL.md` | `E1`, `E4`, `E5` (`verified`) | One-level scan inside `skills/`; YAML frontmatter `name` must match folder name (`7` skills) |
 | `rules/AGENTS.md` | `E1` (`verified`) | Plain Markdown, no YAML frontmatter, `<= 8,000` bytes (`<= 24,000` combined with root `AGENTS.md`) |
 | `agents/<agent-name>.md` | `E2` (`verified`) | One-level scan; 4-tier tool allowlists, `mainAgent: false`, portable skill references |
 | `workflows/*.py` | `E3` (`verified`) | Self-contained `run_workflow` scripts (`schemas/workflow-output.schema.json` `1.1.0`, containment & dependency gates) |
@@ -87,7 +87,7 @@ Cross-platform project continuity and asynchronous multi-agent collaboration are
 6. **Compatibility with Existing Repositories & Governance:** Non-destructive adoption/overlay mode detects and preserves existing `AGENTS.md` / `GEMINI.md`, ADR logs, CI workflows, and branch protection policies without overwriting established project governance.
 7. **Lifecycle Commands (`E4` Implemented / `E5` Planned):**
    - `/eos-init`, `/eos-continue`, `/eos-checkpoint`, `/eos-status`: Implemented in `E4` via native Antigravity plugin skills (`skills/eos-*/SKILL.md`) backed by [scripts/eos_continuity.py](../scripts/eos_continuity.py) and protected by [hooks.json](../hooks.json).
-   - `/eos-handover`, `/eos-audit`: **Planned (`E5`, `not_started`)** — secret-scrubbed bidirectional handover packets and independent audit commands.
+   - `/eos-handover`, `/eos-audit`: Implemented in `E5` (`verified` offline) via [skills/eos-handover/SKILL.md](../skills/eos-handover/SKILL.md) and [skills/eos-audit/SKILL.md](../skills/eos-audit/SKILL.md) backed by [scripts/eos_handover.py](../scripts/eos_handover.py), [schemas/handover-packet.schema.json](../schemas/handover-packet.schema.json), and [collaboration-protocol.md](collaboration-protocol.md).
 8. **Architectural Implications for Phases `E1`–`E3` (Design Constraints Only — Not Implemented in E0):**
    - **`E1` (Skill Routing):** Reserve clean intent categories in the routing taxonomy for continuity, handover, repository reconciliation, and existing-repo governance preservation without duplicating or overwriting host rules.
    - **`E2` (Specialist Agents):** Enforce strict separation between implementer subagents and the read-only independent Acceptance Auditor (`tools` omit file-edit tools), and require subagents to cite committed/verifiable repository evidence rather than ephemeral chat context.

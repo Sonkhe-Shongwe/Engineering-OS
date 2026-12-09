@@ -92,26 +92,30 @@ Engineering-OS strictly separates lifecycle states and never promotes a delivera
 
 ---
 
-## 7. Planned Exit Gates & Acceptance Criteria for Future Phases (`E5`–`E7`)
+## 7. Phase E5 Acceptance Matrix (ChatGPT and GitHub Collaboration — `verified`)
 
-All gates and criteria below are **planned** (`not_started`) and carry zero completion credit in Phase E4:
+> Note: All `AC-E5-01`–`AC-E5-07` criteria are `verified` locally against offline schema, CLI, round-trip, and negative security tests; live global `/` auto-discovery and live external GitHub PR execution remain deferred under `LIM-008`.
+
+| ID | Criterion | Verification Method | Current State |
+| :--- | :--- | :--- | :--- |
+| `AC-E5-01` | GitHub repository workflow (supporting isolated private client repos and explicitly authorized public repos) acts as the authoritative shared checkpoint layer at zero additional financial expenditure. | [collaboration-protocol.md](collaboration-protocol.md) & `tests/test_e5_collaboration.py` | `verified` |
+| `AC-E5-02` | Structured bidirectional handover packets enable deterministic outbound/inbound collaboration via [eos-handover](../skills/eos-handover/SKILL.md) and `eos_handover.py` with idempotent ledger tracking and linked resolution commits. | `tests/test_e5_collaboration.py` & `validate_handover_schema` | `verified` |
+| `AC-E5-03` | Handover tooling distinguishes local uncommitted/draft state from `publishedConfirmed` GitHub state, rejects stale ancestor commits, and enforces `directRealTimeAiToAi: false`. | `test_stale_handover_uncommitted_assumption_and_realtime_claim_rejection` | `verified` |
+| `AC-E5-04` | Independent read-only audit CLI (`eos_handover.py audit`) and `/eos-audit` verify `fresh` revision evidence without mutating working-tree files and fail on stale or dirty modifications. | `test_independent_readonly_audit_cli_and_e5_skills_budget` | `verified` |
+| `AC-E5-05` | GitHub PR/audit playbooks and templates preserve target-repo branch ownership, review checklists, and strict skill portability/size budgets. | `validate_plugin.py` (`validate_markdown_links`) & `tests/test_e5_collaboration.py` | `verified` |
+| `AC-E5-06` | Trust-boundary scanner blocks secrets, credentialed URLs, JSON-escaped local paths, prompt-injection markers, phase escalation, and self-declared `accepted` status across both ingest and export. | `test_trust_boundary_blocks_secrets_local_paths_prompt_injection_and_self_escalation` | `verified` |
+| `AC-E5-07` | Handover packets encode `schemaVersion`, `frameworkVersion`, and `repositoryIdentity`, and reject cross-repository or spoofed-remote packets with zero state written into `engineering-os`. | `test_cross_repository_public_private_isolation_and_stateless_plugin` | `verified` |
+
+---
+
+## 8. Planned Exit Gates & Acceptance Criteria for Future Phases (`E6`–`E7`)
+
+All gates and criteria below are **planned** (`not_started`) and carry zero completion credit in Phase E5:
 
 ### Summary Exit Gates (`E6`–`E7`)
 
 - **Phase E6 Exit Gate:** End-to-end autonomous delivery trial on an isolated reference project plus mandatory two-repository isolation and continuation drill (`AC-E6-05`) pass automated test/runtime checks and an independent acceptance audit.
 - **Phase E7 Exit Gate:** `agy plugin validate --strict .` exits `0`, token/latency targets are measured, and human release sign-off is granted prior to any global install or GitHub publish.
-
-### Planned Acceptance Criteria — Phase E5: ChatGPT and GitHub Collaboration (`not_started`)
-
-| ID | Criterion | Verification Method | Target Phase |
-| :--- | :--- | :--- | :--- |
-| `AC-E5-01` | Private GitHub repository workflow acts as the authoritative shared checkpoint and communication layer for published state (`remote SHA/tag`-anchored), at zero additional financial expenditure. | GitHub collaboration workflow & metadata check | `E5.2` |
-| `AC-E5-02` | Structured bidirectional handover packets enable deterministic outbound and inbound engineering collaboration across Antigravity, ChatGPT, and compatible agents via `/eos-handover`. | Round-trip schema & reconciliation tests | `E5.1` |
-| `AC-E5-03` | Handover and reconciliation tooling explicitly distinguishes local uncommitted state from published GitHub state and makes zero claims of direct real-time inter-agent communication. | Negative test asserting uncommitted-work & real-time-claim rejection | `E5.1`, `E5.3` |
-| `AC-E5-04` | Independent implementation vs acceptance auditing (`/eos-audit`) enforces read-only auditor separation and requires verifiable repository evidence before marking acceptance. | Auditor boundary & regression-detection test | `E5.1`, `E5.2` |
-| `AC-E5-05` | GitHub issue, PR, and CI playbooks integrate `receiving-code-review` and `github-actions-templates` while preserving target-repo branch ownership and review gates. | Template validation & PR-review dry run | `E5.2` |
-| `AC-E5-06` | Trust-boundary scanner scrubs secrets and flags untrusted prompt-injection markers across inbound/outbound handover packets prior to ingestion or export. | Automated secret-leak & injection negative tests | `E5.3` |
-| `AC-E5-07` | Handover packets declare `schemaVersion`, `frameworkVersion`, and `repositoryIdentity` and deterministically reject cross-repository or incompatible-framework packets before ingestion. | Cross-repo & framework-mismatch negative tests | `E5.1`, `E5.3` |
 
 ### Planned Acceptance Criteria — Phase E6: Comprehensive Practical Validation (`not_started`)
 

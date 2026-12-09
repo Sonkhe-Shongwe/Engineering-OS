@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/handover-packet.schema.json",
+  "title": "Engineering-OS Bidirectional Handover Packet (v1.0.0)",
+  "description": "Provider-neutral, versioned asynchronous handover contract for Antigravity, ChatGPT, and GitHub collaboration.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "frameworkVersion",
+    "protocol",
+    "handoverId",
+    "createdAt",
+    "direction",
+    "sender",
+    "recipient",
+    "repositoryIdentity",
+    "sourceRevision",
+    "implementationStatus",
+    "changesAndEvidence",
+    "auditFindings",
+    "requiredRemediation",
+    "outstandingBlockers",
+    "authorizationBoundaries",
+    "nextAction",
+    "acknowledgement",
+    "trustMetadata",
+    "integrity"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "frameworkVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "protocol": {
+      "type": "string",
+      "const": "engineering-os-handover"
+    },
+    "handoverId": {
+      "type": "string",
+      "minLength": 4
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "direction": {
+      "type": "string",
+      "enum": ["outbound", "inbound"]
+    },
+    "sender": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platform", "role"],
+      "properties": {
+        "platform": { "type": "string", "minLength": 1 },
+        "role": { "type": "string", "minLength": 1 },
+        "model": { "type": ["string", "null"] }
+      }
+    },
+    "recipient": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platform", "role"],
+      "properties": {
+        "platform": { "type": "string", "minLength": 1 },
+        "role": { "type": "string", "minLength": 1 }
+      }
+    },
+    "repositoryIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "remoteUrl", "branch", "visibility"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "remoteUrl": { "type": ["string", "null"] },
+        "branch": { "type": "string", "minLength": 1 },
+        "visibility": {
+          "type": ["string", "null"],
+          "enum": ["local", "private", "public", "unknown", null]
+        }
+      }
+    },
+    "sourceRevision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headSha",
+        "treeHash",
+        "sourceTreeSha256",
+        "checkpointTag",
+        "publishedConfirmed",
+        "remoteSyncSource"
+      ],
+      "properties": {
+        "headSha": { "type": ["string", "null"] },
+        "treeHash": { "type": ["string", "null"] },
+        "sourceTreeSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "checkpointTag": { "type": ["string", "null"] },
+        "publishedConfirmed": { "type": "boolean" },
+        "remoteSyncSource": {
+          "type": "string",
+          "enum": ["live_remote_verified", "cached_tracking_ref", "none"]
+        }
+      }
+    },
+    "implementationStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["phaseId", "packageId", "lifecycleState", "verificationStatus", "verificationFreshness"],
+      "properties": {
+        "phaseId": { "type": "string" },
+        "packageId": { "type": "string" },
+        "lifecycleState": {
+          "type": "string",
+          "enum": ["not_started", "in_progress", "implemented", "tested", "verified", "accepted"]
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["pending", "passed", "failed"]
+        },
+        "verificationFreshness": {
+          "type": "string",
+          "enum": ["fresh", "stale", "unverified"]
+        }
+      }
+    },
+    "changesAndEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "modifiedArtifacts", "commandsRun", "evidenceRefs"],
+      "properties": {
+        "summary": { "type": "string" },
+        "modifiedArtifacts": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "commandsRun": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "evidenceRefs": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "auditFindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "severity", "summary", "file", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "type": "string", "enum": ["Critical", "High", "Medium", "Low", "Info"] },
+          "summary": { "type": "string" },
+          "file": { "type": "string" },
+          "status": { "type": "string", "enum": ["open", "confirmed", "fixed", "rejected", "deferred"] }
+        }
+      }
+    },
+    "requiredRemediation": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "outstandingBlockers": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "authorizationBoundaries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authorizedPhases",
+        "selfGrantProhibited",
+        "approvalRequiredFor",
+        "humanSignOffRequiredForAcceptance"
+      ],
+      "properties": {
+        "authorizedPhases": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "selfGrantProhibited": { "const": true },
+        "approvalRequiredFor": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "humanSignOffRequiredForAcceptance": { "const": true }
+      }
+    },
+    "nextAction": {
+      "type": "string",
+      "minLength": 1
+    },
+    "acknowledgement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "acknowledgedAt", "acknowledgedBy", "linkedResolutionCommitSha", "notes"],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["pending", "acknowledged", "reconciled", "resolved", "rejected"]
+        },
+        "acknowledgedAt": { "type": ["string", "null"] },
+        "acknowledgedBy": { "type": ["string", "null"] },
+        "linkedResolutionCommitSha": { "type": ["string", "null"] },
+        "notes": { "type": ["string", "null"] }
+      }
+    },
+    "trustMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["untrustedUntilValidated", "transport", "directRealTimeAiToAi"],
+      "properties": {
+        "untrustedUntilValidated": { "const": true },
+        "transport": { "type": "string", "enum": ["github_committed_artifact", "git_bundle_or_pr", "manual_file_exchange"] },
+        "directRealTimeAiToAi": { "const": false }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "canonicalSha256"],
+      "properties": {
+        "algorithm": { "type": "string", "const": "sha256" },
+        "canonicalSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}

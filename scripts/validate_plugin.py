@@ -101,6 +101,18 @@ REQUIRED_E4_FILES = (
     "skills/eos-status/SKILL.md",
     "tests/test_e4_continuity.py",
 )
+REQUIRED_E5_FILES = (
+    "docs/e4-audit-reconciliation.md",
+    "schemas/handover-packet.schema.json",
+    "scripts/eos_handover.py",
+    "skills/eos-handover/SKILL.md",
+    "skills/eos-audit/SKILL.md",
+    "docs/collaboration-protocol.md",
+    "docs/templates/pr-audit-checklist.md",
+    "docs/templates/handover-summary.md",
+    "docs/e5-verification-report.md",
+    "tests/test_e5_collaboration.py",
+)
 
 VERIFIED_AGENT_TOOLS = frozenset(
     {
@@ -362,6 +374,8 @@ def validate_required_files_and_rules(report: ValidationReport, active_phase: st
         required.extend(REQUIRED_E3_FILES)
     if active_phase not in {"E0", "E1", "E2", "E3"}:
         required.extend(REQUIRED_E4_FILES)
+    if active_phase not in {"E0", "E1", "E2", "E3", "E4"}:
+        required.extend(REQUIRED_E5_FILES)
 
     missing_or_empty: list[str] = []
     for rel in required:
@@ -944,7 +958,7 @@ def validate_agents(report: ValidationReport) -> None:
 def validate_markdown_links(report: ValidationReport) -> None:
     """Verify all relative Markdown file links resolve inside the repository."""
     md_files = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "START_HERE.md"]
-    md_files.extend(sorted((ROOT / "docs").glob("*.md")))
+    md_files.extend(sorted((ROOT / "docs").rglob("*.md")))
     if (ROOT / "rules" / "AGENTS.md").is_file():
         md_files.append(ROOT / "rules" / "AGENTS.md")
     if (ROOT / "skills").is_dir():
@@ -1023,7 +1037,7 @@ def validate_windows_script_hygiene(report: ValidationReport) -> None:
 def validate_no_local_paths(report: ValidationReport) -> None:
     """Verify no machine-specific local paths or recovery artifact references leak into tracked files."""
     local_path_re = re.compile(
-        r"(?:[A-Za-z]:[/\\]Users[/\\]|file:///+[A-Za-z]:/|\.gemini[/\\]antigravity[/\\]brain[/\\]|transcript(?:_full)?\.jsonl)",
+        r"(?:[A-Za-z]:[/\\]+Users[/\\]+|file:///+[A-Za-z]:/|\.gemini[/\\]+antigravity[/\\]+brain[/\\]+|transcript(?:_full)?\.jsonl)",
         re.IGNORECASE,
     )
     self_path = Path(__file__).resolve()
@@ -1143,6 +1157,36 @@ def validate_hooks(report: ValidationReport) -> None:
     )
 
 
+def validate_handover_schema(report: ValidationReport) -> None:
+    """Validate schemas/handover-packet.schema.json E5 handover contract when present."""
+    schema_path = ROOT / "schemas" / "handover-packet.schema.json"
+    if not schema_path.is_file():
+        return
+    data, err = load_json(schema_path)
+    report.check(
+        "handover-packet.schema.json valid JSON",
+        err is None and isinstance(data, dict),
+        err or "Expected JSON object",
+    )
+    if not isinstance(data, dict):
+        return
+    props = data.get("properties", {})
+    auth_props = props.get("authorizationBoundaries", {}).get("properties", {})
+    trust_props = props.get("trustMetadata", {}).get("properties", {})
+    ok = (
+        data.get("additionalProperties") is False
+        and auth_props.get("selfGrantProhibited", {}).get("const") is True
+        and auth_props.get("humanSignOffRequiredForAcceptance", {}).get("const") is True
+        and trust_props.get("untrustedUntilValidated", {}).get("const") is True
+        and trust_props.get("directRealTimeAiToAi", {}).get("const") is False
+    )
+    report.check(
+        "handover-packet.schema.json enforces strict trust and non-escalation constants",
+        ok,
+        "Missing strict additionalProperties or non-escalation const flags",
+    )
+
+
 def main() -> int:
     report = ValidationReport()
     validate_plugin_manifest(report)
@@ -1152,6 +1196,7 @@ def main() -> int:
     validate_agents(report)
     validate_workflows(report)
     validate_hooks(report)
+    validate_handover_schema(report)
     validate_markdown_links(report)
     validate_windows_script_hygiene(report)
     validate_no_local_paths(report)
