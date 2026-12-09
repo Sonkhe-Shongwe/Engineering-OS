@@ -54,7 +54,7 @@
         "defaultBranch": { "type": "string", "minLength": 1 },
         "visibility": {
           "type": ["string", "null"],
-          "enum": ["local", "private", "public", null]
+          "enum": ["local", "private", "public", "unknown", null]
         }
       }
     },
@@ -222,6 +222,14 @@
           "type": "array",
           "items": { "type": "string" }
         },
+        "approvedVerificationCommands": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "checkedCriteria": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
         "sourceRevision": {
           "type": "object",
           "additionalProperties": false,
@@ -333,6 +341,20 @@
             "treeHash": { "type": ["string", "null"] },
             "dirty": { "type": "boolean" },
             "unpushedCommits": { "type": "integer", "minimum": 0 },
+            "behindCommits": { "type": "integer", "minimum": 0 },
+            "remoteSyncState": {
+              "type": "string",
+              "enum": [
+                "in_sync_cached",
+                "in_sync_live",
+                "ahead",
+                "behind",
+                "diverged",
+                "missing_tracking_ref",
+                "no_remote",
+                "unknown"
+              ]
+            },
             "checkpointTag": { "type": ["string", "null"] }
           }
         },
@@ -353,12 +375,29 @@
             "remoteUrl": { "type": ["string", "null"] },
             "visibility": {
               "type": ["string", "null"],
-              "enum": ["local", "private", "public", null]
+              "enum": ["local", "private", "public", "unknown", null]
             },
             "remoteHeadSha": { "type": ["string", "null"] },
             "publishedTag": { "type": ["string", "null"] },
             "remotePublished": { "type": "boolean" },
-            "synchronized": { "type": "boolean" }
+            "synchronized": { "type": "boolean" },
+            "remoteSyncSource": {
+              "type": "string",
+              "enum": ["cached_tracking_ref", "live_remote_verified", "none"]
+            },
+            "remoteSyncState": {
+              "type": "string",
+              "enum": [
+                "in_sync_cached",
+                "in_sync_live",
+                "ahead",
+                "behind",
+                "diverged",
+                "missing_tracking_ref",
+                "no_remote",
+                "unknown"
+              ]
+            }
           }
         },
         "globallyInstalled": { "type": "boolean" }

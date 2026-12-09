@@ -29,9 +29,12 @@ To prevent stale verification claims from sticking to modified code *and* allow 
 
 ## 3. Multi-Project Isolation & Existing-Repo Adoption
 
-- **Stateless Plugin Directory:** `eos_continuity.py` refuses writes inside `PLUGIN_ROOT` when operating on an external `--repo` target, and checks `--expected-repo-id` plus `remoteUrl` before loading, modifying, or checkpointing.
+- **Stale Evidence & Promotion Governance:** Modifying source bytes leaves `verificationFreshness: "stale"`; metadata checkpoints without `--verify-cmd` never overwrite `verification.sourceRevision`, and `verified` promotion requires an authorized phase, approved/non-trivial test command, `pre_hash == post_hash` stability, and acceptance criteria linkage (`AUD-E4-01`, `AUD-E4-07`).
+- **Stateless Plugin Directory & Credential Hygiene:** `eos_continuity.py` refuses writes inside `PLUGIN_ROOT`, strips embedded credentials from remote URLs via `sanitize_remote_url()`, normalizes SSH/HTTPS origin comparisons, and classifies unverified remote visibility as `"unknown"` (`AUD-E4-04`).
+- **Cached Tracking Ref vs. Live Remote:** `inspect_git_state` distinguishes offline `cached_tracking_ref` (`in_sync_cached`, `ahead`, `behind`, `diverged`, `missing_tracking_ref`) from confirmed `live_remote_verified` (`synchronized: true` only when live-confirmed).
 - **Non-Destructive Overlay (`init` / `init --migrate`):** Preserves host `AGENTS.md`, `GEMINI.md`, `START_HERE.md`, and CI workflows intact, creates `START_HERE.md` only when absent, and upgrades `v1.0.0` state only when `--migrate` is explicitly specified.
-- **Optimistic Concurrency & Atomic Persistence:** Every state write uses temp-file creation, `flush()`, `os.fsync()`, and atomic `os.replace()`. Concurrent checkpoint callers pass `--expected-integrity` so out-of-date writes fail fast (`exit 2`) rather than silently overwriting newer checkpoints.
+- **Cross-Process Lock & Atomic Persistence:** State mutations run under an exclusive cross-process temp lock (`_repo_state_lock` via `O_CREAT | O_EXCL`) paired with `fsync` + `os.replace()` and `--expected-integrity` CAS checks (`AUD-E4-02`).
+- **Hook Trust & Enforcement Boundary (`AUD-E4-05`, `AUD-E4-06`):** Lifecycle hooks verify SHA-256 integrity and repo identity before injecting sanitized tokens (never interpolating free-form repo text), and serve strictly as defense-in-depth alongside OS sandbox boundaries, `sourceTreeSha256`, and Git status.
 
 ## 4. Provider-Neutral GitHub & ChatGPT Consumption (`E5` Readiness)
 

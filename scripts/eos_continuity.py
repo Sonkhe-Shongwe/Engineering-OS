@@ -16,11 +16,13 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import time
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
-FRAMEWORK_VERSION = "0.5.0"
+FRAMEWORK_VERSION = "0.6.0"
 MIN_COMPATIBLE_FRAMEWORK_VERSION = "0.5.0"
 SCHEMA_VERSION = "2.0.0"
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
@@ -30,6 +32,10 @@ LOCAL_LEAK_RE = re.compile(
     re.IGNORECASE,
 )
 GOVERNANCE_FILES = ("AGENTS.md", "GEMINI.md", "START_HERE.md", "CLAUDE.md")
+TRIVIAL_NOOP_CMD_RE = re.compile(
+    r"(?:^\s*(?:cmd\s+/c\s+)?echo\b|python(?:\.exe)?\s+-c\s+['\"]?(?:pass|True|None|exit\(0\)|sys\.exit\(0\))['\"]?\s*$)",
+    re.IGNORECASE,
+)
 
 
 def _now_iso() -> str:
@@ -50,18 +56,74 @@ def canonical_sha256(state: dict[str, Any]) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
+def sanitize_remote_url(raw_url: str | None) -> tuple[str | None, str | None]:
+    """Strip embedded credentials and return (clean_url, canonical_identity_key)."""
+    if not raw_url or not raw_url.strip():
+        return None, None
+    val = raw_url.strip()
+    scp = re.match(r"^(?:[A-Za-z0-9_.-]+@)?([A-Za-z0-9.-]+):(.+)$", val)
+    if scp and "://" not in val:
+        host = scp.group(1).lower()
+        path = scp.group(2).strip("/").removesuffix(".git")
+        clean = f"https://{host}/{path}" if host == "github.com" else f"ssh://{host}/{path}"
+        return clean, f"{host}/{path}".lower()
+
+    no_cred = re.sub(r"^(https?|ssh)://[^/@]+@", r"\1://", val, flags=re.IGNORECASE)
+    clean_no_git = no_cred.rstrip("/")
+    if clean_no_git.lower().endswith(".git"):
+        clean_no_git = clean_no_git[:-4]
+    if clean_no_git.lower().startswith("ssh://github.com/"):
+        clean_no_git = "https://github.com/" + clean_no_git[len("ssh://github.com/") :]
+    key = re.sub(r"^(?:https?|ssh)://", "", clean_no_git, flags=re.IGNORECASE).strip("/").lower()
+    return clean_no_git, key
+
+
 def _normalize_remote_url(url: str | None) -> str | None:
-    if not url:
-        return None
-    return url.strip().rstrip("/").removesuffix(".git").lower()
+    _, key = sanitize_remote_url(url)
+    return key
 
 
 def _infer_repo_id(repo: Path, remote_url: str | None, fallback_name: str) -> str:
-    if remote_url and "github.com/" in remote_url:
-        slug = remote_url.split("github.com/", 1)[1].strip("/").removesuffix(".git")
+    clean_url, key = sanitize_remote_url(remote_url)
+    if key and key.startswith("github.com/"):
+        slug = key[len("github.com/") :]
+        if slug:
+            return slug
+    if clean_url and "github.com/" in clean_url:
+        slug = clean_url.split("github.com/", 1)[1].strip("/")
         if slug:
             return slug
     return f"repo:{fallback_name or repo.name}"
+
+
+@contextmanager
+def _repo_state_lock(repo: Path, timeout_sec: float = 10.0) -> Iterator[None]:
+    """Exclusive cross-process temp lock guarding read-compare-mutate-replace CAS updates."""
+    repo_key = hashlib.sha256(os.path.normcase(os.path.realpath(str(repo))).encode("utf-8")).hexdigest()[:16]
+    lock_path = Path(tempfile.gettempdir()) / f"eos_state_lock_{repo_key}.lock"
+    deadline = time.monotonic() + timeout_sec
+    acquired = False
+    while True:
+        try:
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            try:
+                os.write(fd, f"{os.getpid()}@{_now_iso()}\n".encode("utf-8"))
+            finally:
+                os.close(fd)
+            acquired = True
+            break
+        except FileExistsError:
+            if time.monotonic() >= deadline:
+                raise TimeoutError(f"Timed out waiting for continuity state lock: {lock_path}")
+            time.sleep(0.03)
+    try:
+        yield
+    finally:
+        if acquired and lock_path.exists():
+            try:
+                lock_path.unlink()
+            except OSError:
+                pass
 
 
 def _run_git(repo: Path, args: list[str], timeout_sec: int = 15) -> subprocess.CompletedProcess[str]:
@@ -77,8 +139,8 @@ def _run_git(repo: Path, args: list[str], timeout_sec: int = 15) -> subprocess.C
     )
 
 
-def inspect_git_state(repo: Path) -> dict[str, Any]:
-    """Read local and offline remote-tracking Git metadata without network access."""
+def inspect_git_state(repo: Path, live_remote_sha: str | None = None) -> dict[str, Any]:
+    """Read local and cached tracking-ref Git metadata, cleanly separated from live remote verification."""
     if not (repo / ".git").exists():
         return {
             "initialized": False,
@@ -87,9 +149,12 @@ def inspect_git_state(repo: Path) -> dict[str, Any]:
             "treeHash": None,
             "dirty": False,
             "unpushedCommits": 0,
+            "behindCommits": 0,
             "remoteName": None,
             "remoteUrl": None,
             "remoteHeadSha": None,
+            "remoteSyncSource": "none",
+            "remoteSyncState": "no_remote",
             "synchronized": False,
         }
 
@@ -103,19 +168,63 @@ def inspect_git_state(repo: Path) -> dict[str, Any]:
     dirty = bool(status_proc.stdout.strip()) if status_proc.returncode == 0 else True
 
     remote_proc = _run_git(repo, ["remote", "get-url", "origin"])
-    remote_url = remote_proc.stdout.strip() if remote_proc.returncode == 0 and remote_proc.stdout.strip() else None
+    raw_remote = remote_proc.stdout.strip() if remote_proc.returncode == 0 and remote_proc.stdout.strip() else None
+    remote_url, _ = sanitize_remote_url(raw_remote)
     remote_name = "origin" if remote_url else None
 
     remote_head_sha: str | None = None
     unpushed = 0
-    if remote_name:
+    behind = 0
+    sync_source = "none"
+    sync_state = "no_remote"
+
+    if live_remote_sha:
+        sync_source = "live_remote_verified"
+        remote_head_sha = live_remote_sha.strip()
+        if head_sha == remote_head_sha:
+            sync_state = "in_sync_live"
+        else:
+            lr_proc = _run_git(repo, ["rev-list", "--left-right", "--count", f"{remote_head_sha}...HEAD"])
+            if lr_proc.returncode == 0 and lr_proc.stdout.strip():
+                parts = lr_proc.stdout.strip().split()
+                if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
+                    behind, unpushed = int(parts[0]), int(parts[1])
+                    if behind > 0 and unpushed > 0:
+                        sync_state = "diverged"
+                    elif unpushed > 0:
+                        sync_state = "ahead"
+                    elif behind > 0:
+                        sync_state = "behind"
+                    else:
+                        sync_state = "in_sync_live"
+                else:
+                    sync_state = "unknown"
+            else:
+                sync_state = "unknown"
+    elif remote_name:
         r_ref = f"refs/remotes/origin/{branch}"
         ref_proc = _run_git(repo, ["rev-parse", "--verify", r_ref])
         if ref_proc.returncode == 0:
+            sync_source = "cached_tracking_ref"
             remote_head_sha = ref_proc.stdout.strip()
-            cnt_proc = _run_git(repo, ["rev-list", "--count", f"{r_ref}..HEAD"])
-            if cnt_proc.returncode == 0 and cnt_proc.stdout.strip().isdigit():
-                unpushed = int(cnt_proc.stdout.strip())
+            lr_proc = _run_git(repo, ["rev-list", "--left-right", "--count", f"{r_ref}...HEAD"])
+            if lr_proc.returncode == 0 and lr_proc.stdout.strip():
+                parts = lr_proc.stdout.strip().split()
+                if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
+                    behind, unpushed = int(parts[0]), int(parts[1])
+            if behind > 0 and unpushed > 0:
+                sync_state = "diverged"
+            elif unpushed > 0:
+                sync_state = "ahead"
+            elif behind > 0:
+                sync_state = "behind"
+            else:
+                sync_state = "in_sync_cached"
+        else:
+            sync_source = "none"
+            sync_state = "missing_tracking_ref"
+
+    synchronized = bool(sync_source == "live_remote_verified" and sync_state == "in_sync_live" and not dirty)
     return {
         "initialized": True,
         "branch": branch,
@@ -123,10 +232,13 @@ def inspect_git_state(repo: Path) -> dict[str, Any]:
         "treeHash": tree_hash,
         "dirty": dirty,
         "unpushedCommits": unpushed,
+        "behindCommits": behind,
         "remoteName": remote_name,
         "remoteUrl": remote_url,
         "remoteHeadSha": remote_head_sha,
-        "synchronized": bool(head_sha and remote_head_sha and head_sha == remote_head_sha and not dirty),
+        "remoteSyncSource": sync_source,
+        "remoteSyncState": sync_state,
+        "synchronized": synchronized,
     }
 
 
@@ -255,8 +367,10 @@ def build_v2_from_v1(
             active_pkg_obj = dict(chosen)
             break
 
-    remote_url = v1_git.get("remoteUrl") or git_live.get("remoteUrl")
+    raw_remote = v1_git.get("remoteUrl") or git_live.get("remoteUrl")
+    remote_url, _ = sanitize_remote_url(raw_remote)
     resolved_id = repo_id or _infer_repo_id(repo, remote_url, str(v1_proj.get("name", repo.name)))
+    inferred_visibility = v1_git.get("visibility") or ("unknown" if remote_url else "local")
     gov = detect_existing_governance(repo)
     gov["migratedFromSchemaVersion"] = str(v1_data.get("schemaVersion", "1.0.0"))
     src_hash = compute_source_tree_sha256(repo)
@@ -287,7 +401,7 @@ def build_v2_from_v1(
             "displayName": display_name or str(v1_proj.get("displayName", repo.name)),
             "remoteUrl": remote_url,
             "defaultBranch": str(v1_git.get("branch", git_live["branch"])),
-            "visibility": v1_git.get("visibility") or ("public" if remote_url else "local"),
+            "visibility": inferred_visibility,
         },
         "project": dict(v1_proj),
         "currentPhase": dict(cur_phase),
@@ -348,15 +462,19 @@ def build_v2_from_v1(
                 "treeHash": git_live["treeHash"],
                 "dirty": git_live["dirty"],
                 "unpushedCommits": git_live["unpushedCommits"],
+                "behindCommits": git_live["behindCommits"],
+                "remoteSyncState": git_live["remoteSyncState"],
                 "checkpointTag": v1_git.get("checkpointTag"),
             },
             "published": {
                 "remoteName": v1_git.get("remoteName") or git_live["remoteName"],
                 "remoteUrl": remote_url,
-                "visibility": v1_git.get("visibility") or ("public" if remote_url else "local"),
+                "visibility": inferred_visibility,
                 "remoteHeadSha": git_live["remoteHeadSha"],
                 "publishedTag": v1_git.get("checkpointTag") if v1_git.get("remotePublished") else None,
                 "remotePublished": bool(v1_git.get("remotePublished", False)),
+                "remoteSyncSource": git_live["remoteSyncSource"],
+                "remoteSyncState": git_live["remoteSyncState"],
                 "synchronized": git_live["synchronized"],
             },
             "globallyInstalled": bool(v1_git.get("globallyInstalled", False)),
@@ -374,6 +492,7 @@ def build_fresh_v2_state(
     repo: Path,
     repo_id: str | None = None,
     display_name: str | None = None,
+    visibility: str | None = None,
 ) -> dict[str, Any]:
     """Build a fresh provider-neutral v2.0.0 continuation state preserving existing governance."""
     git_live = inspect_git_state(repo)
@@ -382,6 +501,8 @@ def build_fresh_v2_state(
     resolved_id = repo_id or _infer_repo_id(repo, git_live["remoteUrl"], repo.name)
     dname = display_name or repo.name
     hist_refs = [{"path": p, "role": "Preserved repository governance/spec"} for p in gov["preservedFiles"]]
+    # AUD-E4-04: never assume private/public for unverified remotes; classify as "unknown".
+    resolved_vis = visibility or ("unknown" if git_live["remoteUrl"] else "local")
 
     state: dict[str, Any] = {
         "schemaVersion": SCHEMA_VERSION,
@@ -392,7 +513,7 @@ def build_fresh_v2_state(
             "displayName": dname,
             "remoteUrl": git_live["remoteUrl"],
             "defaultBranch": git_live["branch"],
-            "visibility": "private" if git_live["remoteUrl"] else "local",
+            "visibility": resolved_vis,
         },
         "project": {
             "name": re.sub(r"[^a-z0-9-]+", "-", repo.name.lower()).strip("-") or "project",
@@ -473,15 +594,19 @@ def build_fresh_v2_state(
                 "treeHash": git_live["treeHash"],
                 "dirty": git_live["dirty"],
                 "unpushedCommits": git_live["unpushedCommits"],
+                "behindCommits": git_live["behindCommits"],
+                "remoteSyncState": git_live["remoteSyncState"],
                 "checkpointTag": None,
             },
             "published": {
                 "remoteName": git_live["remoteName"],
                 "remoteUrl": git_live["remoteUrl"],
-                "visibility": "private" if git_live["remoteUrl"] else "local",
+                "visibility": resolved_vis,
                 "remoteHeadSha": git_live["remoteHeadSha"],
                 "publishedTag": None,
                 "remotePublished": False,
+                "remoteSyncSource": git_live["remoteSyncSource"],
+                "remoteSyncState": git_live["remoteSyncState"],
                 "synchronized": False,
             },
             "globallyInstalled": False,
@@ -495,7 +620,11 @@ def build_fresh_v2_state(
     return state
 
 
-def reconcile_state(repo: Path, expected_repo_id: str | None = None) -> dict[str, Any]:
+def reconcile_state(
+    repo: Path,
+    expected_repo_id: str | None = None,
+    live_remote_sha: str | None = None,
+) -> dict[str, Any]:
     """Load, verify integrity/identity/compatibility/git-reconciliation, and evaluate freshness."""
     _check_plugin_root_isolation(repo)
     state_path = repo / DEFAULT_STATE_FILE
@@ -529,7 +658,7 @@ def reconcile_state(repo: Path, expected_repo_id: str | None = None) -> dict[str
             f"Cross-repository isolation violation: expected {expected_repo_id!r}, found {actual_repo_id!r}"
         )
 
-    git_live = inspect_git_state(repo)
+    git_live = inspect_git_state(repo, live_remote_sha=live_remote_sha)
     declared_remote = _normalize_remote_url(data.get("repositoryIdentity", {}).get("remoteUrl"))
     live_remote = _normalize_remote_url(git_live.get("remoteUrl"))
     if declared_remote and live_remote and declared_remote != live_remote:
@@ -553,8 +682,11 @@ def reconcile_state(repo: Path, expected_repo_id: str | None = None) -> dict[str
         issues.append("Source files changed since recorded verification; prior test evidence is STALE")
     if git_live["dirty"]:
         issues.append("Uncommitted local working-tree modifications exist (not published externally)")
-    if git_live["unpushedCommits"] > 0:
-        issues.append(f"{git_live['unpushedCommits']} local commit(s) not yet synchronized with origin tracking ref")
+    if git_live["remoteSyncState"] in {"ahead", "behind", "diverged", "missing_tracking_ref"}:
+        issues.append(
+            f"Remote sync state ({git_live['remoteSyncSource']}): {git_live['remoteSyncState']} "
+            f"(ahead={git_live['unpushedCommits']}, behind={git_live['behindCommits']})"
+        )
     if data.get("interruptedOperation"):
         issues.append(f"Interrupted operation pending: {data['interruptedOperation'].get('operationId')}")
 
@@ -573,7 +705,10 @@ def reconcile_state(repo: Path, expected_repo_id: str | None = None) -> dict[str
             "branch": git_live["branch"],
             "dirty": git_live["dirty"],
             "unpushedCommits": git_live["unpushedCommits"],
+            "behindCommits": git_live["behindCommits"],
             "headSha": git_live["headSha"],
+            "remoteSyncSource": git_live["remoteSyncSource"],
+            "remoteSyncState": git_live["remoteSyncState"],
             "synchronized": git_live["synchronized"],
         },
         "branchOwnership": data["branchOwnership"],
@@ -581,6 +716,9 @@ def reconcile_state(repo: Path, expected_repo_id: str | None = None) -> dict[str
         "localVsPublished": {
             "localHeadSha": git_live["headSha"],
             "publishedRemoteHeadSha": git_live["remoteHeadSha"] or data["checkpoints"]["published"].get("remoteHeadSha"),
+            "remoteSyncSource": git_live["remoteSyncSource"],
+            "remoteSyncState": git_live["remoteSyncState"],
+            "synchronized": git_live["synchronized"],
             "uncommittedLocalWorkPresent": git_live["dirty"],
         },
         "nextAuthorizedAction": data["nextAuthorizedAction"],
@@ -616,38 +754,44 @@ def cmd_init(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     repo = Path(args.repo).resolve()
     _check_plugin_root_isolation(repo)
     state_path = repo / DEFAULT_STATE_FILE
-    if state_path.is_file():
-        existing = json.loads(state_path.read_text(encoding="utf-8"))
-        if not args.migrate:
-            raise FileExistsError(
-                f"{DEFAULT_STATE_FILE} already exists (schemaVersion={existing.get('schemaVersion')}); pass --migrate for non-destructive upgrade"
-            )
-        if str(existing.get("schemaVersion")) == "1.0.0":
-            state = build_v2_from_v1(repo, existing, repo_id=args.repo_id, display_name=args.display_name)
-        elif str(existing.get("schemaVersion")) == SCHEMA_VERSION:
-            state = dict(existing)
-            state["existingGovernance"] = detect_existing_governance(repo)
-            state["existingGovernance"]["migratedFromSchemaVersion"] = existing["existingGovernance"].get("migratedFromSchemaVersion")
-            state["integrity"] = {"algorithm": "sha256", "canonicalSha256": canonical_sha256(state)}
+    with _repo_state_lock(repo):
+        if state_path.is_file():
+            existing = json.loads(state_path.read_text(encoding="utf-8"))
+            if not args.migrate:
+                raise FileExistsError(
+                    f"{DEFAULT_STATE_FILE} already exists (schemaVersion={existing.get('schemaVersion')}); pass --migrate for non-destructive upgrade"
+                )
+            if str(existing.get("schemaVersion")) == "1.0.0":
+                state = build_v2_from_v1(repo, existing, repo_id=args.repo_id, display_name=args.display_name)
+            elif str(existing.get("schemaVersion")) == SCHEMA_VERSION:
+                state = dict(existing)
+                state["existingGovernance"] = detect_existing_governance(repo)
+                state["existingGovernance"]["migratedFromSchemaVersion"] = existing["existingGovernance"].get("migratedFromSchemaVersion")
+                state["integrity"] = {"algorithm": "sha256", "canonicalSha256": canonical_sha256(state)}
+            else:
+                raise ValueError(f"Unsupported existing schemaVersion {existing.get('schemaVersion')!r}")
         else:
-            raise ValueError(f"Unsupported existing schemaVersion {existing.get('schemaVersion')!r}")
-    else:
-        state = build_v2_from_v1_or_fresh(repo, args.repo_id, args.display_name)
+            state = build_fresh_v2_state(
+                repo,
+                repo_id=args.repo_id,
+                display_name=args.display_name,
+                visibility=getattr(args, "visibility", None),
+            )
 
-    _atomic_write_text(state_path, json.dumps(state, indent=2) + "\n")
-    start_here = repo / "START_HERE.md"
-    created_start_here = False
-    if not start_here.is_file():
-        _atomic_write_text(
-            start_here,
-            (
-                f"# START HERE — {state['repositoryIdentity']['displayName']}\n\n"
-                f"- **Repository ID:** `{state['repositoryIdentity']['id']}`\n"
-                "- **Authoritative State:** [CONTINUATION_STATE.json](CONTINUATION_STATE.json) (Universal Continuation Protocol `v2.0.0`)\n"
-                "- **Recovery Command:** `python <engineering-os>/scripts/eos_continuity.py continue --repo .`\n"
-            ),
-        )
-        created_start_here = True
+        _atomic_write_text(state_path, json.dumps(state, indent=2) + "\n")
+        start_here = repo / "START_HERE.md"
+        created_start_here = False
+        if not start_here.is_file():
+            _atomic_write_text(
+                start_here,
+                (
+                    f"# START HERE — {state['repositoryIdentity']['displayName']}\n\n"
+                    f"- **Repository ID:** `{state['repositoryIdentity']['id']}`\n"
+                    "- **Authoritative State:** [CONTINUATION_STATE.json](CONTINUATION_STATE.json) (Universal Continuation Protocol `v2.0.0`)\n"
+                    "- **Recovery Command:** `python <engineering-os>/scripts/eos_continuity.py continue --repo .`\n"
+                ),
+            )
+            created_start_here = True
 
     return 0, {
         "action": "init",
@@ -659,111 +803,170 @@ def cmd_init(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     }
 
 
-def build_v2_from_v1_or_fresh(repo: Path, repo_id: str | None, display_name: str | None) -> dict[str, Any]:
-    return build_fresh_v2_state(repo, repo_id=repo_id, display_name=display_name)
+def _is_approved_verification_command(cmd_text: str, state: dict[str, Any]) -> bool:
+    """Enforce AUD-E4-07: disallow trivial no-op commands and require approved/test verification commands."""
+    if TRIVIAL_NOOP_CMD_RE.search(cmd_text):
+        return False
+    ver = state.get("verification", {})
+    approved = [str(c).strip() for c in ver.get("approvedVerificationCommands", []) if str(c).strip()]
+    vcmd = str(ver.get("validatorCommand", "")).strip()
+    if approved:
+        return cmd_text.strip() in approved or cmd_text.strip() == vcmd
+    # If no explicit allowlist exists yet, require a real test/validator runner script, never trivial one-liners.
+    return bool(
+        re.search(r"(?:unittest|pytest|validate_[\w]+\.py|test_[\w]+\.py|npm\s+test|cargo\s+test)", cmd_text, re.IGNORECASE)
+        or cmd_text.strip() == vcmd
+    )
 
 
 def cmd_checkpoint(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
     repo = Path(args.repo).resolve()
-    rec = reconcile_state(repo, expected_repo_id=args.expected_repo_id)
-    state = rec["state"]
+    with _repo_state_lock(repo):
+        rec = reconcile_state(
+            repo,
+            expected_repo_id=args.expected_repo_id,
+            live_remote_sha=getattr(args, "live_remote_sha", None),
+        )
+        state = rec["state"]
 
-    if args.expected_integrity and args.expected_integrity != rec["canonicalSha256"]:
-        raise ValueError(
-            f"Concurrent checkpoint conflict: expected integrity {args.expected_integrity}, live is {rec['canonicalSha256']}"
+        if args.expected_integrity and args.expected_integrity != rec["canonicalSha256"]:
+            raise ValueError(
+                f"Concurrent checkpoint conflict: expected integrity {args.expected_integrity}, live is {rec['canonicalSha256']}"
+            )
+
+        promote = args.promote_status
+        if promote == "accepted":
+            raise ValueError("Cannot self-promote to 'accepted' in checkpoint; requires human or independent acceptance auditor")
+        if promote:
+            auth_phases = set(state.get("authorization", {}).get("authorizedPhases", []))
+            cur_phase_id = str(state.get("currentPhase", {}).get("id", ""))
+            if cur_phase_id not in auth_phases:
+                raise ValueError(
+                    f"Authorization boundary error: phase {cur_phase_id!r} is not in authorizedPhases {sorted(auth_phases)}"
+                )
+
+        # Branch/path ownership guard when updating an active lease.
+        ownership = state["branchOwnership"]
+        live_branch = rec["gitLive"]["branch"]
+        if ownership.get("concurrentModificationGuard") and args.owner:
+            existing_owner = str(ownership.get("ownerAgent", "unassigned"))
+            if existing_owner not in {"", "unassigned", args.owner}:
+                existing_paths = {p.replace("\\", "/").lower() for p in ownership.get("ownedPaths", [])}
+                requested_paths = {p.replace("\\", "/").lower() for p in (args.owned_path or [])}
+                if not existing_paths or (requested_paths & existing_paths) or existing_owner != args.owner:
+                    raise ValueError(
+                        f"Branch ownership conflict: locked by {existing_owner!r} on branch {ownership.get('activeBranch')!r}"
+                    )
+            ownership["ownerAgent"] = args.owner
+            ownership["activeBranch"] = live_branch
+            ownership["leaseAcquiredAt"] = _now_iso()
+            if args.owned_path is not None:
+                ownership["ownedPaths"] = list(args.owned_path)
+
+        ver = state["verification"]
+        criteria_checked = list(getattr(args, "criteria_checked", None) or [])
+        has_criteria_link = bool(
+            criteria_checked
+            or ver.get("checkedCriteria")
+            or state.get("requirementsAndAcceptance", {}).get("acceptanceCriteriaRef")
         )
 
-    promote = args.promote_status
-    if promote == "accepted":
-        raise ValueError("Cannot self-promote to 'accepted' in checkpoint; requires human or independent acceptance auditor")
+        # AUD-E4-01 & AUD-E4-07: Never update sourceRevision or verified status without running a real verification command.
+        if args.verify_cmd:
+            if promote == "verified":
+                if not _is_approved_verification_command(args.verify_cmd, state):
+                    raise ValueError(
+                        f"Verification command {args.verify_cmd!r} is trivial or not an approved test/validator command"
+                    )
+                if not has_criteria_link:
+                    raise ValueError(
+                        "Cannot promote to 'verified' without acceptance criteria linkage (--criteria-checked or acceptanceCriteriaRef)"
+                    )
+            pre_hash = compute_source_tree_sha256(repo)
+            ver["lastRunAt"] = _now_iso()
+            ver["validatorCommand"] = args.verify_cmd
+            ok, rc, tail = _run_verification_command(repo, args.verify_cmd)
+            post_hash = compute_source_tree_sha256(repo)
+            if pre_hash != post_hash:
+                ver["status"] = "failed"
+                ver["checksPassed"] = 0
+                ver["checksFailed"] = 1
+                ver["evidenceSummary"] = f"{args.summary} | REJECTED: source bytes changed during verification"
+                if promote == "verified":
+                    raise ValueError("Source files mutated during verification run; refusing 'verified' promotion")
+            elif ok:
+                ver["status"] = "passed"
+                ver["checksPassed"] = 1
+                ver["checksFailed"] = 0
+                ver["evidenceSummary"] = f"{args.summary} | verify_cmd rc={rc}: {tail}"
+                ver["sourceRevision"] = {
+                    "headSha": rec["gitLive"]["headSha"],
+                    "treeHash": inspect_git_state(repo)["treeHash"],
+                    "sourceTreeSha256": post_hash,
+                    "workingTreeClean": not inspect_git_state(repo)["dirty"],
+                }
+                if criteria_checked:
+                    ver["checkedCriteria"] = sorted(set(ver.get("checkedCriteria", [])) | set(criteria_checked))
+            else:
+                ver["status"] = "failed"
+                ver["checksPassed"] = 0
+                ver["checksFailed"] = 1
+                ver["evidenceSummary"] = f"{args.summary} | verify_cmd rc={rc}: {tail}"
+                if promote == "verified":
+                    raise ValueError(f"Refusing --promote-status verified because verification command exited {rc}")
+        elif promote == "verified":
+            raise ValueError("Refusing --promote-status verified without executing --verify-cmd cleanly on current revision")
 
-    # Branch/path ownership guard when updating an active lease.
-    ownership = state["branchOwnership"]
-    live_branch = rec["gitLive"]["branch"]
-    if ownership.get("concurrentModificationGuard") and args.owner:
-        existing_owner = str(ownership.get("ownerAgent", "unassigned"))
-        if existing_owner not in {"", "unassigned", args.owner}:
-            existing_paths = {p.replace("\\", "/").lower() for p in ownership.get("ownedPaths", [])}
-            requested_paths = {p.replace("\\", "/").lower() for p in (args.owned_path or [])}
-            if not existing_paths or (requested_paths & existing_paths) or existing_owner != args.owner:
-                raise ValueError(
-                    f"Branch ownership conflict: locked by {existing_owner!r} on branch {ownership.get('activeBranch')!r}"
-                )
-        ownership["ownerAgent"] = args.owner
-        ownership["activeBranch"] = live_branch
-        ownership["leaseAcquiredAt"] = _now_iso()
-        if args.owned_path is not None:
-            ownership["ownedPaths"] = list(args.owned_path)
+        git_live = inspect_git_state(repo, live_remote_sha=getattr(args, "live_remote_sha", None))
 
-    ver = state["verification"]
-    ver["lastRunAt"] = _now_iso()
-    ver["evidenceSummary"] = args.summary
+        if promote:
+            state["activePackage"]["status"] = promote
+            for ph in state["phases"]:
+                for pkg in ph["packages"]:
+                    if pkg["id"] == state["activePackage"]["id"]:
+                        pkg["status"] = promote
 
-    if args.verify_cmd:
-        ver["validatorCommand"] = args.verify_cmd
-        ok, rc, tail = _run_verification_command(repo, args.verify_cmd)
-        ver["status"] = "passed" if ok else "failed"
-        ver["checksPassed"] = 1 if ok else 0
-        ver["checksFailed"] = 0 if ok else 1
-        ver["evidenceSummary"] = f"{args.summary} | verify_cmd rc={rc}: {tail}"
-        if promote == "verified" and not ok:
-            raise ValueError(f"Refusing --promote-status verified because verification command exited {rc}")
-    elif promote == "verified":
-        raise ValueError("Refusing --promote-status verified without executing --verify-cmd cleanly on current revision")
+        if args.clear_interruption:
+            state["interruptedOperation"] = None
+        elif args.interrupted_step:
+            state["interruptedOperation"] = {
+                "operationId": f"op-{datetime.now().strftime('%Y%m%d-%H%M%S')}",
+                "phase": state["currentPhase"]["id"],
+                "package": state["activePackage"]["id"],
+                "startedAt": _now_iso(),
+                "lastSafeStep": args.interrupted_step,
+                "pendingSteps": list(args.pending_step or []),
+                "resumeHint": args.resume_hint or args.summary,
+            }
 
-    src_hash = compute_source_tree_sha256(repo)
-    git_live = inspect_git_state(repo)
-    ver["sourceRevision"] = {
-        "headSha": git_live["headSha"],
-        "treeHash": git_live["treeHash"],
-        "sourceTreeSha256": src_hash,
-        "workingTreeClean": not git_live["dirty"],
-    }
+        if args.next_action:
+            state["nextAuthorizedAction"] = args.next_action
 
-    if promote:
-        state["activePackage"]["status"] = promote
-        for ph in state["phases"]:
-            for pkg in ph["packages"]:
-                if pkg["id"] == state["activePackage"]["id"]:
-                    pkg["status"] = promote
-
-    if args.clear_interruption:
-        state["interruptedOperation"] = None
-    elif args.interrupted_step:
-        state["interruptedOperation"] = {
-            "operationId": f"op-{datetime.now().strftime('%Y%m%d-%H%M%S')}",
-            "phase": state["currentPhase"]["id"],
-            "package": state["activePackage"]["id"],
-            "startedAt": _now_iso(),
-            "lastSafeStep": args.interrupted_step,
-            "pendingSteps": list(args.pending_step or []),
-            "resumeHint": args.resume_hint or args.summary,
+        state["checkpoints"]["local"] = {
+            "initialized": git_live["initialized"],
+            "branch": git_live["branch"],
+            "headSha": git_live["headSha"],
+            "treeHash": git_live["treeHash"],
+            "dirty": git_live["dirty"],
+            "unpushedCommits": git_live["unpushedCommits"],
+            "behindCommits": git_live["behindCommits"],
+            "remoteSyncState": git_live["remoteSyncState"],
+            "checkpointTag": args.tag if args.tag is not None else state["checkpoints"]["local"].get("checkpointTag"),
         }
+        state["checkpoints"]["published"]["remoteSyncSource"] = git_live["remoteSyncSource"]
+        state["checkpoints"]["published"]["remoteSyncState"] = git_live["remoteSyncState"]
+        state["checkpoints"]["published"]["synchronized"] = git_live["synchronized"]
+        state["checkpoints"]["published"]["remoteHeadSha"] = (
+            git_live["remoteHeadSha"] or state["checkpoints"]["published"].get("remoteHeadSha")
+        )
+        state["integrity"] = {"algorithm": "sha256", "canonicalSha256": canonical_sha256(state)}
 
-    if args.next_action:
-        state["nextAuthorizedAction"] = args.next_action
-
-    state["checkpoints"]["local"] = {
-        "initialized": git_live["initialized"],
-        "branch": git_live["branch"],
-        "headSha": git_live["headSha"],
-        "treeHash": git_live["treeHash"],
-        "dirty": git_live["dirty"],
-        "unpushedCommits": git_live["unpushedCommits"],
-        "checkpointTag": args.tag if args.tag is not None else state["checkpoints"]["local"].get("checkpointTag"),
-    }
-    state["checkpoints"]["published"]["synchronized"] = git_live["synchronized"]
-    state["checkpoints"]["published"]["remoteHeadSha"] = (
-        git_live["remoteHeadSha"] or state["checkpoints"]["published"].get("remoteHeadSha")
-    )
-    state["integrity"] = {"algorithm": "sha256", "canonicalSha256": canonical_sha256(state)}
-
-    _atomic_write_text(repo / DEFAULT_STATE_FILE, json.dumps(state, indent=2) + "\n")
+        _atomic_write_text(repo / DEFAULT_STATE_FILE, json.dumps(state, indent=2) + "\n")
     return 0, {
         "action": "checkpoint",
         "repositoryIdentity": state["repositoryIdentity"]["id"],
         "verificationStatus": ver["status"],
-        "sourceTreeSha256": src_hash,
+        "sourceTreeSha256": ver["sourceRevision"]["sourceTreeSha256"],
         "canonicalSha256": state["integrity"]["canonicalSha256"],
         "interruptedOperation": state["interruptedOperation"],
     }
@@ -777,6 +980,7 @@ def main(argv: list[str] | None = None) -> int:
     p_init.add_argument("--repo", default=".")
     p_init.add_argument("--repo-id", default=None)
     p_init.add_argument("--display-name", default=None)
+    p_init.add_argument("--visibility", choices=["local", "private", "public", "unknown"], default=None)
     p_init.add_argument("--migrate", action="store_true")
     p_init.add_argument("--format", choices=["json", "markdown"], default="json")
 
@@ -784,14 +988,17 @@ def main(argv: list[str] | None = None) -> int:
         p = sub.add_parser(name, help=f"Execute {name} check against target repository")
         p.add_argument("--repo", default=".")
         p.add_argument("--expected-repo-id", default=None)
+        p.add_argument("--live-remote-sha", default=None)
         p.add_argument("--format", choices=["json", "markdown"], default="json")
 
     p_ckpt = sub.add_parser("checkpoint", help="Record an atomic, concurrency-checked checkpoint")
     p_ckpt.add_argument("--repo", default=".")
     p_ckpt.add_argument("--expected-repo-id", default=None)
     p_ckpt.add_argument("--expected-integrity", default=None)
+    p_ckpt.add_argument("--live-remote-sha", default=None)
     p_ckpt.add_argument("--summary", required=True)
     p_ckpt.add_argument("--verify-cmd", default=None)
+    p_ckpt.add_argument("--criteria-checked", action="append", default=None)
     p_ckpt.add_argument("--promote-status", choices=["implemented", "tested", "verified", "accepted"], default=None)
     p_ckpt.add_argument("--owner", default=None)
     p_ckpt.add_argument("--owned-path", action="append", default=None)
@@ -808,7 +1015,11 @@ def main(argv: list[str] | None = None) -> int:
         if parsed.command == "init":
             rc, payload = cmd_init(parsed)
         elif parsed.command in {"status", "continue", "verify-integrity"}:
-            rec = reconcile_state(Path(parsed.repo).resolve(), expected_repo_id=parsed.expected_repo_id)
+            rec = reconcile_state(
+                Path(parsed.repo).resolve(),
+                expected_repo_id=parsed.expected_repo_id,
+                live_remote_sha=parsed.live_remote_sha,
+            )
             rec_out = {k: v for k, v in rec.items() if k != "state"}
             rec_out["command"] = parsed.command
             if parsed.command == "verify-integrity" and rec["verificationFreshness"] == "stale":
