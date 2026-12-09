@@ -511,11 +511,25 @@ def validate_continuation_state(report: ValidationReport) -> str:
     )
 
     git_info = state.get("git", {})
+    remote_published = git_info.get("remotePublished") if isinstance(git_info, dict) else None
+    remote_url = git_info.get("remoteUrl") if isinstance(git_info, dict) else None
+    visibility = git_info.get("visibility") if isinstance(git_info, dict) else None
+    valid_remote = (
+        isinstance(remote_published, bool)
+        and (
+            not remote_published
+            or (
+                isinstance(remote_url, str)
+                and remote_url.startswith("https://github.com/")
+                and visibility in {"public", "private"}
+            )
+        )
+    )
     report.check(
-        "CONTINUATION_STATE respects no-publish / no-global-install guardrails",
+        "CONTINUATION_STATE respects no-global-install and remote metadata guardrails",
         isinstance(git_info, dict)
-        and git_info.get("remotePublished") is False
-        and git_info.get("globallyInstalled") is False,
+        and git_info.get("globallyInstalled") is False
+        and valid_remote,
         f"Unexpected git flags: {git_info!r}",
     )
 
@@ -652,6 +666,27 @@ def validate_windows_script_hygiene(report: ValidationReport) -> None:
     )
 
 
+def validate_no_local_paths(report: ValidationReport) -> None:
+    """Verify no machine-specific local filesystem paths leak into tracked files."""
+    local_path_re = re.compile(r"(?:[A-Za-z]:[/\\]Users[/\\]|file:///+[A-Za-z]:/)", re.IGNORECASE)
+    self_path = Path(__file__).resolve()
+    offenders: list[str] = []
+    for path in sorted(ROOT.rglob("*")):
+        if not path.is_file() or ".git" in path.parts or "__pycache__" in path.parts:
+            continue
+        if path.resolve() == self_path or path.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp", ".pyc"}:
+            continue
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        for idx, line in enumerate(text.splitlines(), 1):
+            if local_path_re.search(line):
+                offenders.append(f"{path.relative_to(ROOT)}:{idx}")
+    report.check(
+        "Repository contains zero machine-specific local user paths",
+        len(offenders) == 0,
+        f"Local paths found: {offenders}",
+    )
+
+
 def main() -> int:
     report = ValidationReport()
     validate_plugin_manifest(report)
@@ -660,6 +695,7 @@ def main() -> int:
     validate_routing_matrix(report)
     validate_markdown_links(report)
     validate_windows_script_hygiene(report)
+    validate_no_local_paths(report)
     return report.render()
 
 

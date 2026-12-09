@@ -90,7 +90,8 @@ Architectural Decision Records (ADRs) established in **Phase E0 (`ADR-001`–`AD
 - **Decision:** Keep Phase E0 strictly confined to the local Git repository on branch `main` with annotated tag `e0-foundation` and zero Git remotes. Defer global installation (`E7.2`) and remote distribution (`E7.4`) until Phases `E1`–`E6` are built and practically validated.
 - **Alternatives Considered:** Symlinking into `~/.gemini/config/plugins/` during E0. Rejected as violating explicit Phase E0 constraints.
 - **Consequences:** Zero side effects on the user's active global Antigravity workspace during foundation setup.
-- **Reconciliation Note (`2026-12-09`):** `ADR-008` governs the *Engineering-OS plugin repository itself during Phase E0* (strictly local-only, zero Git remotes, zero global install until authorized). It is reconciled with `ADR-009`, which establishes private GitHub repositories as the authoritative shared checkpoint and communication layer for *published project state* in Engineering-OS's `E4`/`E5` target architecture.
+- **Reconciliation Note (`2026-12-09` — E0):** `ADR-008` governed the *Engineering-OS plugin repository itself during Phase E0* (strictly local-only, zero Git remotes, zero global install until authorized). It was reconciled with `ADR-009`, which established private GitHub repositories as the authoritative shared checkpoint and communication layer for *published project state* in Engineering-OS's `E4`/`E5` target architecture.
+- **Reconciliation Note (`2026-12-09` — Public GitHub Sync):** On `2026-12-09`, the owner manually created and explicitly authorized public GitHub repository `https://github.com/Sonkhe-Shongwe/Engineering-OS`, superseding the deferred-GitHub-push and private-repo constraints for Engineering-OS itself while keeping global installation (`globallyInstalled: false`) and Phases `E2`–`E7` deferred.
 
 ---
 
@@ -102,6 +103,7 @@ Architectural Decision Records (ADRs) established in **Phase E0 (`ADR-001`–`AD
 - **Decision:** Establish local development paired with **private GitHub repositories** as durable shared project knowledge and the authoritative checkpoint and communication layer for published project state. Explicitly prohibit assuming any external agent has access to uncommitted local work or claiming direct real-time inter-agent communication.
 - **Alternatives Considered:** Paid hosted state databases or SaaS agent brokers; local-only files without remote authority; claiming live agent-to-agent RPC. Rejected due to cost, lack of cross-device recovery, or false runtime assumptions.
 - **Consequences:** All cross-platform state exchange occurs via committed, pushed repository artifacts, pull requests, issues, or versioned handover packets anchored to Git commit SHAs/tags; local work remains explicitly local-only until reconciled and checkpointed.
+- **Reconciliation Note (`2026-12-09`):** While Engineering-OS targets private GitHub repositories by default for client/team projects in `E4`/`E5`, the Engineering-OS framework repository itself (`https://github.com/Sonkhe-Shongwe/Engineering-OS`) is explicitly authorized by the owner as **public**.
 
 ---
 

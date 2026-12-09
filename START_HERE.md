@@ -4,7 +4,7 @@ Welcome to **Engineering-OS**. This file provides a deterministic starting point
 
 ## 1. Current State (60-Second Orientation)
 
-- **Repository:** Local Antigravity plugin repository (`engineering-os` `v0.2.0`).
+- **Repository:** Public Antigravity plugin repository (`engineering-os` `v0.2.0`) — https://github.com/Sonkhe-Shongwe/Engineering-OS.
 - **Completed Scope:** **Phase E0 (`accepted`)** and **Phase E1 — Intelligent Skill Routing (`verified`)** (`E1.1`–`E1.4`).
 - **Not Yet Implemented:** Phases `E2`–`E7` (specialist subagents, dynamic workflows, continuity hooks, ChatGPT/GitHub playbooks, practical validation trial, and distribution).
 - **Next Authorized Package:** `E2.1 — Agent Role Architecture & Tool Allowlist Design` (requires explicit user authorization to begin Phase E2).

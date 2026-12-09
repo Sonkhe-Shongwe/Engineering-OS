@@ -4,7 +4,7 @@
     "name": "engineering-os",
     "displayName": "Engineering-OS",
     "pluginVersion": "0.2.0",
-    "repositoryScope": "Phases E0 (accepted) and E1 (verified) only; local workspace, not globally installed or published"
+    "repositoryScope": "Phases E0 (accepted) and E1 (verified); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS; not globally installed"
   },
   "currentPhase": {
     "id": "E1",
@@ -25,8 +25,11 @@
   "git": {
     "initialized": true,
     "branch": "main",
-    "checkpointTag": "e1-routing",
-    "remotePublished": false,
+    "checkpointTag": "e1-github-sync",
+    "remoteName": "origin",
+    "remoteUrl": "https://github.com/Sonkhe-Shongwe/Engineering-OS",
+    "visibility": "public",
+    "remotePublished": true,
     "globallyInstalled": false
   },
   "environmentSnapshot": {
@@ -172,12 +175,12 @@
     { "path": "tests/test_e1_routing.py", "purpose": "19 unit tests covering 100% ecosystem mapping, CLI, and 16 routing scenarios", "status": "verified" }
   ],
   "verification": {
-    "lastRunAt": "2026-12-09T10:40:03+02:00",
+    "lastRunAt": "2026-12-09T11:20:26+02:00",
     "validatorCommand": "python scripts/validate_plugin.py; python -m unittest discover -s tests -v",
     "status": "passed",
-    "checksPassed": 53,
+    "checksPassed": 54,
     "checksFailed": 0,
-    "evidenceSummary": "34/34 validate_plugin.py checks passed (strict v1 plugin.json, 99-capability routing-matrix.json, one-level skills/ scan & SKILL.md frontmatter, combined rules 6250 bytes <= 24000, E2-E7 strictly not_started, link integrity, Windows hygiene) and 19/19 test_e1_routing.py unit tests passed in 0.311s (100% ecosystem coverage, CLI, and 16 scenarios).",
+    "evidenceSummary": "35/35 validate_plugin.py checks passed (including zero local user paths check, strict v1 plugin.json, 99-capability routing-matrix.json, E2-E7 strictly not_started) and 19/19 test_e1_routing.py unit tests passed in 0.369s.",
     "unexecutedChecks": [
       "agy plugin validate --strict . (agy CLI not on PATH)",
       "Live global plugin auto-discovery (~/.gemini/config/plugins/) deferred per ADR-008 and Phase E1 non-global-install constraint"

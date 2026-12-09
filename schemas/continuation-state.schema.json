@@ -75,6 +75,12 @@
         "initialized": { "type": "boolean" },
         "branch": { "type": "string" },
         "checkpointTag": { "type": ["string", "null"] },
+        "remoteName": { "type": ["string", "null"] },
+        "remoteUrl": { "type": ["string", "null"] },
+        "visibility": {
+          "type": ["string", "null"],
+          "enum": ["local", "private", "public", null]
+        },
         "remotePublished": { "type": "boolean" },
         "globallyInstalled": { "type": "boolean" }
       }

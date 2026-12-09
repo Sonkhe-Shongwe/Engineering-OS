@@ -10,7 +10,7 @@ A reusable, technology-independent engineering orchestration plugin for **Google
 | **Completed Phases** | `E0` (`accepted`), `E1` (`verified`) |
 | **Planned Phases (Not Implemented)** | `E2` Specialist Agents, `E3` Dynamic Workflows, `E4` Project Intelligence & Continuity, `E5` ChatGPT & GitHub Collaboration, `E6` Practical Validation, `E7` Optimization & Distribution |
 | **Global Installation** | Not installed globally yet (`git.globallyInstalled: false`) |
-| **Remote Publishing** | Not published to GitHub yet (`git.remotePublished: false`) |
+| **Remote Repository** | Public GitHub repository: https://github.com/Sonkhe-Shongwe/Engineering-OS (`origin`, `git.remotePublished: true`) |
 
 ## Core Philosophy
 
@@ -82,5 +82,5 @@ agy plugin validate --strict .
 ## Boundaries & Non-Goals (Current Phase E1)
 
 - Does **not** modify the global `Universal Software Engineering Constitution` (`RULE[user_global]`), `~/.gemini/config/`, installed plugins, or third-party skills.
-- Does **not** install `engineering-os` globally or publish to GitHub.
+- Does **not** install `engineering-os` globally yet.
 - Does **not** introduce paid services or unsupported Antigravity manifest fields.
