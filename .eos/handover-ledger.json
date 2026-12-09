@@ -66,15 +66,27 @@
       "sourceTreeSha256": "534449fa20f99456957cc6c76fb1b2935b850ff7e3dd2326140d3cb4bef0c95d",
       "findingsCount": 0,
       "requiredRemediationCount": 0,
-      "acknowledgementStatus": "pending",
-      "linkedResolutionCommitSha": null,
-      "acknowledgementHistory": [],
-      "latestAcknowledgementRecordPath": null,
-      "recordedAt": "2026-12-09T18:02:59+02:00"
+      "acknowledgementStatus": "reconciled",
+      "linkedResolutionCommitSha": "e4c5de430e98ec301bd2fea482cc969bfddecfc8",
+      "acknowledgementHistory": [
+        {
+          "sequence": 1,
+          "status": "reconciled",
+          "acknowledgedAt": "2026-12-09T18:18:34+02:00",
+          "acknowledgedBy": "Antigravity",
+          "linkedResolutionCommitSha": "e4c5de430e98ec301bd2fea482cc969bfddecfc8",
+          "acknowledgementRecordPath": ".eos/acknowledgements/ho-e6-1-runtime-readiness-ack-001.json",
+          "recordCanonicalSha256": "56135660fa0cb1c39679ced7867698d994de00f4686392faa2f344fa9c005690"
+        }
+      ],
+      "latestAcknowledgementRecordPath": ".eos/acknowledgements/ho-e6-1-runtime-readiness-ack-001.json",
+      "recordedAt": "2026-12-09T18:02:59+02:00",
+      "updatedAt": "2026-12-09T18:18:34+02:00",
+      "notes": "ChatGPT f9eacfe review reconciled; live post-install discovery/hooks/skills verified, 3/7 custom agents passed in run_workflow, 4/7 call_mcp_tool root cause (LIM-012) diagnosed and fallback verified in H7"
     }
   },
   "integrity": {
     "algorithm": "sha256",
-    "canonicalSha256": "86fd84f60507314b47495fcfa2aaee5b40ac08690d72521e68ac1be589967ab6"
+    "canonicalSha256": "adf290eee499c8434e0b7afbb65948df3a3f534a8600a9d3066ab439710e8932"
   }
 }
