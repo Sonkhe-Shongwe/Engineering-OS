@@ -111,10 +111,26 @@
       "recordedAt": "2026-12-09T18:18:39+02:00",
       "updatedAt": "2026-12-09T18:58:59+02:00",
       "notes": "Final bounded LIM-012 patch (v0.6.3) verified and checkpointed in H9"
+    },
+    "ho-e6-1-lim012-final": {
+      "handoverId": "ho-e6-1-lim012-final",
+      "direction": "outbound",
+      "repositoryId": "Sonkhe-Shongwe/Engineering-OS",
+      "packetPath": ".eos/handovers/ho-e6-1-lim012-final.json",
+      "canonicalSha256": "dfe625675b87aa9724b129840ace2a1e7cad48f39fafd8ea43f8ea89c9f22e19",
+      "headSha": "dbeb3730ca58ccfe0761718b790d6fd1487b9f25",
+      "sourceTreeSha256": "0ff5eaabfe5da9fba1b3ff46f0d26f5167305e33aac0690ac5ed830f833990b3",
+      "findingsCount": 0,
+      "requiredRemediationCount": 0,
+      "acknowledgementStatus": "pending",
+      "linkedResolutionCommitSha": null,
+      "acknowledgementHistory": [],
+      "latestAcknowledgementRecordPath": null,
+      "recordedAt": "2026-12-09T18:59:03+02:00"
     }
   },
   "integrity": {
     "algorithm": "sha256",
-    "canonicalSha256": "6453f46c617dad9f336b80ab7c6d6be23292f1e89005d2047b58898face180f6"
+    "canonicalSha256": "e3bdbcecbc98fee95e3e1700310462be2f49e093401beef8f4dfe13bbd63e85b"
   }
 }
