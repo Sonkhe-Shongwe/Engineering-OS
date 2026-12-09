@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/continuation-state.schema.json",
+  "title": "Engineering-OS Continuation State",
+  "description": "Machine-readable continuity, package progress, environment snapshot, and verification ledger for Engineering-OS.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "project",
+    "currentPhase",
+    "nextAuthorizedPackage",
+    "git",
+    "environmentSnapshot",
+    "phases",
+    "artifacts",
+    "verification",
+    "knownLimitations"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "displayName", "pluginVersion", "repositoryScope"],
+      "properties": {
+        "name": { "type": "string" },
+        "displayName": { "type": "string" },
+        "pluginVersion": { "type": "string" },
+        "repositoryScope": { "type": "string" }
+      }
+    },
+    "currentPhase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^E[0-7]$" },
+        "name": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["not_started", "in_progress", "implemented", "verified", "accepted"]
+        }
+      }
+    },
+    "nextAuthorizedPackage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "phase", "title", "prerequisites", "authorizationRequired"],
+      "properties": {
+        "id": { "type": "string" },
+        "phase": { "type": "string", "pattern": "^E[0-7]$" },
+        "title": { "type": "string" },
+        "prerequisites": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "authorizationRequired": { "type": "boolean" }
+      }
+    },
+    "git": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "initialized",
+        "branch",
+        "checkpointTag",
+        "remotePublished",
+        "globallyInstalled"
+      ],
+      "properties": {
+        "initialized": { "type": "boolean" },
+        "branch": { "type": "string" },
+        "checkpointTag": { "type": ["string", "null"] },
+        "remotePublished": { "type": "boolean" },
+        "globallyInstalled": { "type": "boolean" }
+      }
+    },
+    "environmentSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capturedAt", "os", "shell", "tools", "ecosystemCounts"],
+      "properties": {
+        "capturedAt": { "type": "string" },
+        "os": { "type": "string" },
+        "shell": { "type": "string" },
+        "tools": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "ecosystemCounts": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "phases": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "status", "packages"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^E[0-7]$" },
+          "name": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["not_started", "in_progress", "implemented", "verified", "accepted"]
+          },
+          "packages": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "title", "status"],
+              "properties": {
+                "id": { "type": "string" },
+                "title": { "type": "string" },
+                "status": {
+                  "type": "string",
+                  "enum": ["not_started", "in_progress", "implemented", "verified", "accepted"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "purpose", "status"],
+        "properties": {
+          "path": { "type": "string" },
+          "purpose": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["proposed", "implemented", "tested", "verified", "accepted"]
+          }
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lastRunAt",
+        "validatorCommand",
+        "status",
+        "checksPassed",
+        "checksFailed",
+        "evidenceSummary",
+        "unexecutedChecks"
+      ],
+      "properties": {
+        "lastRunAt": { "type": "string" },
+        "validatorCommand": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "passed", "failed"] },
+        "checksPassed": { "type": "integer", "minimum": 0 },
+        "checksFailed": { "type": "integer", "minimum": 0 },
+        "evidenceSummary": { "type": "string" },
+        "unexecutedChecks": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "knownLimitations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "severity", "summary", "mitigation"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "type": "string", "enum": ["low", "medium", "high"] },
+          "summary": { "type": "string" },
+          "mitigation": { "type": "string" }
+        }
+      }
+    }
+  }
+}

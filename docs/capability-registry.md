@@ -1,0 +1,74 @@
+# Engineering-OS Capability Registry
+
+This registry records the **empirically inspected** capabilities on this workstation as of `2026-12-09`. Nothing is marked operational unless verified directly in tool output or local filesystem inspection.
+
+## 1. Status Taxonomy
+
+| Status | Meaning |
+| :--- | :--- |
+| `verified-operational` | Invoked live during Phase E0 and confirmed working |
+| `active-connected` | Registered as an active MCP/runtime tool in this session; not yet invoked live |
+| `installed-operational` | Present on disk as pure Markdown guidance / local binary with no unmet runtime dependency |
+| `installed-sandbox-constrained` | Installed, but full execution requires network access or external binary access restricted in standard sandbox |
+| `registered-auth-unverified` | Registered in active MCP tool list, but account/auth status is unconfirmed |
+| `degraded` | Skills or definitions are installed, but a required companion MCP server or runtime tool is missing |
+| `unavailable` | Not installed or fails execution on this host |
+
+## 2. Host Environment & CLI Tools
+
+| Tool / Surface | Observed Version / State | Status | Notes & Workarounds |
+| :--- | :--- | :--- | :--- |
+| Operating System | Windows | `verified-operational` | Native target environment |
+| Shell | PowerShell `5.1.26100.9818` | `verified-operational` | Use `;` instead of `&&` / `||` |
+| `git` | `2.55.0.windows.5` | `verified-operational` | Configured identity: `Sonkhe-Shongwe` |
+| `python` | `Python 3.12.3` | `verified-operational` | Standard library available offline |
+| `python3` | WindowsApps alias (`ResourceUnavailable`) | `unavailable` | **Risk for E3:** `run_workflow` docs specify `python3` on PATH (`LIM-003`) |
+| `node` / `npm` / `npx` | Node `v24.22.0`, `npm.ps1`, `npx.ps1` | `installed-sandbox-constrained` | Local binary works; remote `@latest` installs need network |
+| `uv` | `uv.exe` (`~/.local/bin/uv.exe`) | `installed-operational` | Present on PATH |
+| `agy` (Antigravity CLI) | Not found on `PATH` | `unavailable` | Running inside Antigravity 2.0 App; `agy plugin validate` blocked (`LIM-001`) |
+| `gh` (GitHub CLI) | Installed; `config.yml` access denied in sandbox | `installed-sandbox-constrained` | Blocked in standard sandbox; remote publishing out of E0 scope |
+| `jq` | Not installed | `unavailable` | Replaced by Python `json` module |
+| `bash` | `WindowsApps\bash.exe` (WSL launcher) | `installed-sandbox-constrained` | Avoid in Engineering-OS scripts/hooks |
+
+## 3. Antigravity Native Runtime & Built-In Skills
+
+- **Execution Model:** Dual-phase Orchestrator (Planning + Execution) with `enter_plan_mode`, `update_steps`, `update_focus`, `ask_question`, `schedule`, and `swarm` (only when `/swarm` is active). Status: `verified-operational`.
+- **Built-In Subagents (`4`):** `self`, `research` (read-only sandbox), `browser` (built-in webview agent; `Model: "flash"` default), `image-generator`, plus runtime `define_subagent`. Status: `active-connected`.
+- **Dynamic Workflows (`run_workflow`):** Available tool; requires Python `>= 3.8` via `python3` per `~/.gemini/antigravity/builtin/skills/run-workflow/SKILL.md`. Status: `active-connected` (untested in E0; Windows `python3` alias requires `E3.1` verification).
+- **Built-In Skills (`13`):** `agy-customizations`, `antigravity-guide`, `automation`, `conversations`, `generative_ui`, `mcp-app-development`, `migrate-agent-settings`, `migrate-workflows`, `plugin`, `run-workflow`, `swarm_monitor`, `swarm_pane`, `ui-plugin-navigation`. Status: `installed-operational`.
+
+## 4. Global Governance
+
+- **Universal Software Engineering Constitution (`RULE[user_global]`):** Active across 11 sections (Engineering Autonomy, Ambition, Research & Technical Accuracy, Methodology, Intelligent Delegation, Design Quality, Verification & Correctness, Project Continuity, Cost & Resource Discipline, Security & Approval Boundaries, Definition of Completion). Status: `verified-operational`.
+
+## 5. Installed Plugins (`6` in `~/.gemini/config/plugins/`)
+
+| Plugin | Version | Skills | MCP Server | Empirical Status | Observations & Fallbacks |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `superpowers` | `7.0.2-agy.a9b6a98c` | `15` | None | `installed-operational` (with Windows hook caveat) | Skills: `brainstorming`, `diagnosing-superpowers`, `dispatching-parallel-agents`, `executing-plans`, `finishing-a-development-branch`, `receiving-code-review`, `requesting-code-review`, `subagent-driven-development`, `systematic-debugging`, `test-driven-development`, `using-git-worktrees`, `using-superpowers`, `verification-before-completion`, `writing-plans`, `writing-skills`. `hooks.json` invokes `bash ./hooks/session-start-jetski.sh` (`LIM-006`). |
+| `context7` | `1.0.1` | `1` | `context7_context7` (`resolve-library-id`, `query-docs` eager) | `active-connected` | Skill: `context7-mcp`. Streamable HTTP `https://mcp.context7.com/mcp`. |
+| `parallel` | `0.10.2` | `0` | `parallel_parallel-search` (7 lazy tools) | `verified-operational` | Streamable HTTP `https://mcp.parallel.ai/mcp`. `web_fetch` live-tested in E0 against official `antigravity.google` docs. |
+| `modern-web-guidance-plugin` | `1.0.4` | `2` | None | `installed-sandbox-constrained` | Skills: `modern-web-guidance`, `chrome-extensions`. `modern-web-guidance` invokes `npx -y modern-web-guidance@latest` (requires npm/network; `LIM-005`). |
+| `chrome-devtools-plugin` | `1.10.1` | `6` | **None configured** | `degraded` | Skills: `a11y-debugging`, `chrome-devtools`, `cookie-debugging`, `debug-optimize-lcp`, `memory-leak-debugging`, `troubleshooting`. No `mcp_config.json` in plugin, global `mcp_config.json` is empty, and no server appears in `<mcp_servers>`. Fallback: native `browser` subagent (`LIM-002`). |
+| `figma` | `2.2.239-agy.82ddeba0` | `18` | `figma_figma` (lazy tools via `.antigravity-plugin/mcp_config.json`) | `registered-auth-unverified` | 18 design/FigJam/Weave/SwiftUI/shader skills. `list_plugin_accounts` returned no declared sign-ins; `whoami` untested (`LIM-007`). |
+
+## 6. Standalone Global Skills (`37` in `~/.gemini/config/skills/`)
+
+| Ecosystem Family | Count | Skill Names | Status | Runtime Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| **Impeccable** | `1` | `impeccable` (`v4.13.2`, engine `0.1.36`) | `installed-sandbox-constrained` | Binary cached & SHA-256 verified (`25,366,408` bytes) at `%USERPROFILE%\.impeccable\bin\0.1.36\impeccable.exe`. Launcher outside workspace is sandbox-constrained; has documented "Launcher unavailable" fallback (`PRODUCT.md`, `DESIGN.md`, `reference/craft-floor.md`). |
+| **Emil Kowalski / Motion & Design** | `17` | `animate`, `animate-expo`, `animation-performance`, `animation-vocabulary`, `apple-design`, `ask-sonner`, `break-ui`, `choreograph`, `emil-design-eng`, `find-animation-opportunities`, `fix-layout-shift`, `gestures`, `improve-animations`, `interrupt-ui`, `mobile-native`, `remove-animations`, `write-swift` | `installed-operational` | Pure Markdown guidance & rubrics; zero external binary blockers. |
+| **Vercel Engineering** | `3` | `vercel-composition-patterns`, `vercel-react-best-practices`, `web-design-guidelines` | `installed-operational` | Pure Markdown guidance for React/Next.js and UI review. |
+| **Supabase** | `1` | `supabase-postgres-best-practices` | `installed-operational` | Pure Markdown Postgres/RLS/schema/index guidance. |
+| **Trail of Bits** | `8` | `code-maturity-assessor`, `differential-review`, `modern-cpp`, `modern-python`, `property-based-testing`, `rust-review`, `spec-to-code-compliance`, `supply-chain-risk-auditor` | `installed-operational` | Pure Markdown engineering & security review methodologies. |
+| **Wshobson** | `6` | `api-design-principles`, `architecture-patterns`, `deployment-pipeline-design`, `github-actions-templates`, `ml-pipeline-workflow`, `nodejs-backend-patterns` | `installed-operational` | Pure Markdown architecture, backend, ML, and CI/CD guidance. |
+| **Ecosystem Discovery** | `1` | `find-skills` | `installed-sandbox-constrained` | Uses `npx skills find/add/update` requiring network access (`LIM-005`). |
+
+## 7. Summary Totals & Degradation Ledger
+
+- **Discovered Skills Total:** `92` (`13` built-in + `42` plugin-bundled + `37` standalone global).
+- **Active MCP Servers:** `3` (`context7_context7`, `parallel_parallel-search`, `figma_figma`).
+- **Immediate Attention / Degradation Items:**
+  1. `chrome-devtools-plugin` lacks an active MCP server (`LIM-002`) — route runtime UI inspection to `browser` subagent until configured.
+  2. `agy` CLI is absent on `PATH` (`LIM-001`) — local Python validator enforces strict schema rules in the interim.
+  3. `python3.exe` alias failure (`LIM-003`) — test `run_workflow` runtime compatibility first in `E3.1`.

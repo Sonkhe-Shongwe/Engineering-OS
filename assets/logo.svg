@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Engineering-OS logo">
+  <title>Engineering-OS</title>
+  <!-- Outer hexagonal frame with ~10% margin (confined within 14..114) -->
+  <polygon
+    points="64,15 106.4,39.5 106.4,88.5 64,113 21.6,88.5 21.6,39.5"
+    fill="none"
+    stroke="#4F46E5"
+    stroke-width="6"
+    stroke-linejoin="round"
+  />
+  <!-- Internal orchestration spokes -->
+  <line x1="64" y1="64" x2="64" y2="27" stroke="#0EA5E9" stroke-width="5" stroke-linecap="round" />
+  <line x1="64" y1="64" x2="96" y2="82.5" stroke="#0EA5E9" stroke-width="5" stroke-linecap="round" />
+  <line x1="64" y1="64" x2="32" y2="82.5" stroke="#0EA5E9" stroke-width="5" stroke-linecap="round" />
+  <!-- Perimeter vertex nodes -->
+  <circle cx="64" cy="27" r="7" fill="#1E293B" stroke="#0EA5E9" stroke-width="3.5" />
+  <circle cx="96" cy="82.5" r="7" fill="#1E293B" stroke="#0EA5E9" stroke-width="3.5" />
+  <circle cx="32" cy="82.5" r="7" fill="#1E293B" stroke="#0EA5E9" stroke-width="3.5" />
+  <!-- Central orchestrator hub -->
+  <circle cx="64" cy="64" r="12" fill="#4F46E5" stroke="#0EA5E9" stroke-width="4" />
+</svg>

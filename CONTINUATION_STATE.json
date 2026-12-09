@@ -1,0 +1,220 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": {
+    "name": "engineering-os",
+    "displayName": "Engineering-OS",
+    "pluginVersion": "0.1.0",
+    "repositoryScope": "Phase E0 foundation only (local workspace; not globally installed or published)"
+  },
+  "currentPhase": {
+    "id": "E0",
+    "name": "Foundation and Architecture",
+    "status": "verified"
+  },
+  "nextAuthorizedPackage": {
+    "id": "E1.1",
+    "phase": "E1",
+    "title": "Routing Taxonomy & Intent Classification Matrix",
+    "prerequisites": [
+      "Phase E0 verification suite passes with 0 failures",
+      "Local Git checkpoint tag e0-foundation created",
+      "Explicit user authorization to begin Phase E1"
+    ],
+    "authorizationRequired": true
+  },
+  "git": {
+    "initialized": true,
+    "branch": "main",
+    "checkpointTag": "e0-foundation",
+    "remotePublished": false,
+    "globallyInstalled": false
+  },
+  "environmentSnapshot": {
+    "capturedAt": "2026-12-09T10:04:13+02:00",
+    "os": "Windows",
+    "shell": "PowerShell 5.1.26100.9818",
+    "tools": {
+      "git": "2.55.0.windows.5",
+      "python": "3.12.3",
+      "python3": "broken Windows Store alias (ResourceUnavailable)",
+      "node": "v24.22.0",
+      "npm": "present (npm.ps1 / npx.ps1)",
+      "uv": "present (uv.exe)",
+      "agy": "not found on PATH",
+      "jq": "not installed",
+      "gh": "installed on host; blocked inside sandbox (config.yml access denied)",
+      "bash": "WindowsApps\\bash.exe (WSL launcher)"
+    },
+    "ecosystemCounts": {
+      "totalDiscoveredSkills": 92,
+      "builtInSkills": 13,
+      "installedPlugins": 6,
+      "standaloneGlobalSkills": 37,
+      "activeMcpServers": 3,
+      "degradedPlugins": 1
+    }
+  },
+  "phases": [
+    {
+      "id": "E0",
+      "name": "Foundation and Architecture",
+      "status": "verified",
+      "packages": [
+        { "id": "E0.1", "title": "Plugin Manifest & Repository Scaffold", "status": "verified" },
+        { "id": "E0.2", "title": "Governance & Continuity Protocol", "status": "verified" },
+        { "id": "E0.3", "title": "Empirical Ecosystem Registry & Integration Strategy", "status": "verified" },
+        { "id": "E0.4", "title": "Architecture, ADRs, Roadmap, Criteria & Validation Docs", "status": "verified" },
+        { "id": "E0.5", "title": "Automated Validation & Local Git Checkpoint", "status": "verified" }
+      ]
+    },
+    {
+      "id": "E1",
+      "name": "Intelligent Skill Routing",
+      "status": "not_started",
+      "packages": [
+        { "id": "E1.1", "title": "Routing Taxonomy & Intent Classification Matrix", "status": "not_started" },
+        { "id": "E1.2", "title": "Engineering-OS Router Skill (skills/engineering-router/SKILL.md)", "status": "not_started" },
+        { "id": "E1.3", "title": "Plugin Runtime Rules (rules/AGENTS.md) Within Budget", "status": "not_started" },
+        { "id": "E1.4", "title": "Deterministic Routing Scenario Verification", "status": "not_started" }
+      ]
+    },
+    {
+      "id": "E2",
+      "name": "Specialist Engineering Agents",
+      "status": "not_started",
+      "packages": [
+        { "id": "E2.1", "title": "Agent Role Architecture & Tool Allowlist Design", "status": "not_started" },
+        { "id": "E2.2", "title": "Product, Requirements & Architecture Custom Subagents", "status": "not_started" },
+        { "id": "E2.3", "title": "Implementation, UI, Security & Integration Subagents", "status": "not_started" },
+        { "id": "E2.4", "title": "Independent Acceptance Auditor Subagent & Schema Verification", "status": "not_started" }
+      ]
+    },
+    {
+      "id": "E3",
+      "name": "Dynamic Engineering Workflows",
+      "status": "not_started",
+      "packages": [
+        { "id": "E3.1", "title": "Windows run_workflow Runtime Compatibility Verification", "status": "not_started" },
+        { "id": "E3.2", "title": "Discovery-to-Architecture Pipeline Script", "status": "not_started" },
+        { "id": "E3.3", "title": "Parallel Build-and-Verify Workflow Script", "status": "not_started" },
+        { "id": "E3.4", "title": "Independent Audit & Release-Readiness Workflow", "status": "not_started" }
+      ]
+    },
+    {
+      "id": "E4",
+      "name": "Project Intelligence and Continuity",
+      "status": "not_started",
+      "packages": [
+        { "id": "E4.1", "title": "Project Knowledge Schema & Decision Memory", "status": "not_started" },
+        { "id": "E4.2", "title": "Automated Checkpoint & State Sync Skill and Helper", "status": "not_started" },
+        { "id": "E4.3", "title": "Windows-Native Safeguard Hooks (hooks.json)", "status": "not_started" },
+        { "id": "E4.4", "title": "Interruption-Recovery Drill & Context Budget Audit", "status": "not_started" }
+      ]
+    },
+    {
+      "id": "E5",
+      "name": "ChatGPT and GitHub Collaboration",
+      "status": "not_started",
+      "packages": [
+        { "id": "E5.1", "title": "Structured Handoff & Review Packet Format for ChatGPT", "status": "not_started" },
+        { "id": "E5.2", "title": "GitHub Issue, PR & CI Collaboration Playbooks and Templates", "status": "not_started" },
+        { "id": "E5.3", "title": "External Input Trust-Boundary & Secret-Leak Verification", "status": "not_started" }
+      ]
+    },
+    {
+      "id": "E6",
+      "name": "Comprehensive Practical Validation",
+      "status": "not_started",
+      "packages": [
+        { "id": "E6.1", "title": "Reference Multi-Stack Validation Project", "status": "not_started" },
+        { "id": "E6.2", "title": "End-to-End Autonomous Delivery Trial", "status": "not_started" },
+        { "id": "E6.3", "title": "Degradation, Sandbox & Failure-Recovery Validation", "status": "not_started" },
+        { "id": "E6.4", "title": "Independent Acceptance Audit & Scorecard", "status": "not_started" }
+      ]
+    },
+    {
+      "id": "E7",
+      "name": "Optimization and Distribution",
+      "status": "not_started",
+      "packages": [
+        { "id": "E7.1", "title": "Token Budget & Routing Latency Optimization", "status": "not_started" },
+        { "id": "E7.2", "title": "Antigravity CLI Strict Validation & Global Installation Guide", "status": "not_started" },
+        { "id": "E7.3", "title": "Packaging, Versioning & Changelog Automation", "status": "not_started" },
+        { "id": "E7.4", "title": "Distribution Readiness & Release Sign-Off", "status": "not_started" }
+      ]
+    }
+  ],
+  "artifacts": [
+    { "path": "plugin.json", "purpose": "Strict Antigravity v1 plugin manifest", "status": "verified" },
+    { "path": "assets/logo.svg", "purpose": "Square 128x128 transparent plugin logo", "status": "verified" },
+    { "path": ".gitignore", "purpose": "Windows, Python, Node, IDE, and secret ignore rules", "status": "verified" },
+    { "path": "README.md", "purpose": "User-facing plugin overview and repository map", "status": "verified" },
+    { "path": "AGENTS.md", "purpose": "Always-on repository rules (plain Markdown, <= 24 KB)", "status": "verified" },
+    { "path": "START_HERE.md", "purpose": "Deterministic session onboarding and handoff guide", "status": "verified" },
+    { "path": "schemas/continuation-state.schema.json", "purpose": "JSON Schema (Draft 2020-12) for CONTINUATION_STATE.json", "status": "verified" },
+    { "path": "CONTINUATION_STATE.json", "purpose": "Machine-readable project state and checkpoint ledger", "status": "verified" },
+    { "path": "docs/architecture.md", "purpose": "Layered system architecture and Antigravity primitive mapping", "status": "verified" },
+    { "path": "docs/capability-registry.md", "purpose": "Empirical inventory of installed plugins, skills, MCPs, and CLIs", "status": "verified" },
+    { "path": "docs/skill-integration-strategy.md", "purpose": "Non-duplication routing, composition, and fallback rules", "status": "verified" },
+    { "path": "docs/engineering-decision-register.md", "purpose": "Architectural Decision Records ADR-001 through ADR-008", "status": "verified" },
+    { "path": "docs/roadmap.md", "purpose": "Phased E0-E7 implementation package breakdown", "status": "verified" },
+    { "path": "docs/acceptance-criteria.md", "purpose": "Measurable pass/fail criteria for E0 and summary gates for E1-E7", "status": "verified" },
+    { "path": "docs/validation-strategy.md", "purpose": "Multi-layer validation methodology and execution instructions", "status": "verified" },
+    { "path": "scripts/validate_plugin.py", "purpose": "Zero-dependency Python 3.12 repository and manifest validator", "status": "verified" }
+  ],
+  "verification": {
+    "lastRunAt": "2026-12-09T10:12:01+02:00",
+    "validatorCommand": "python scripts/validate_plugin.py",
+    "status": "passed",
+    "checksPassed": 23,
+    "checksFailed": 0,
+    "evidenceSummary": "23/23 checks passed (strict Antigravity v1 plugin.json schema, AGENTS.md 3251 bytes plain Markdown, CONTINUATION_STATE.json schema and E1-E7 not_started invariants, relative Markdown link integrity, Windows-native script hygiene).",
+    "unexecutedChecks": [
+      "agy plugin validate --strict . (agy CLI not on PATH)"
+    ]
+  },
+  "knownLimitations": [
+    {
+      "id": "LIM-001",
+      "severity": "medium",
+      "summary": "Antigravity CLI (agy) is not installed on PATH on this workstation.",
+      "mitigation": "Use scripts/validate_plugin.py enforcing the official Antigravity v1 JSON schema locally; run agy plugin validate --strict . once agy is installed."
+    },
+    {
+      "id": "LIM-002",
+      "severity": "medium",
+      "summary": "chrome-devtools-plugin (v1.10.1) skills are installed, but no Chrome DevTools MCP server is configured or active.",
+      "mitigation": "Mark chrome-devtools-plugin as degraded in capability-registry.md and route browser QA to the native Antigravity browser subagent until configured."
+    },
+    {
+      "id": "LIM-003",
+      "severity": "medium",
+      "summary": "python3.exe resolves to a broken Windows Store App Execution Alias (ResourceUnavailable), while python (3.12.3) works; run_workflow docs specify python3.",
+      "mitigation": "Use python exclusively in local scripts and verify run_workflow compatibility on Windows in package E3.1 before building E3 workflows."
+    },
+    {
+      "id": "LIM-004",
+      "severity": "low",
+      "summary": "Impeccable engine binary (0.1.36) is cached outside the workspace at %USERPROFILE%\\.impeccable\\bin\\0.1.36\\impeccable.exe, constrained under standard sandbox mode.",
+      "mitigation": "Use Impeccable's documented 'Launcher unavailable' fallback (reading PRODUCT.md, DESIGN.md, and reference/craft-floor.md) inside sandbox, or authorize unsandboxed invocation when needed."
+    },
+    {
+      "id": "LIM-005",
+      "severity": "low",
+      "summary": "modern-web-guidance and find-skills execute npx commands requiring network/registry access blocked in standard sandbox mode.",
+      "mitigation": "Use Parallel MCP or pre-cached/approved runs when network lookup is required; record offline fallback clearly."
+    },
+    {
+      "id": "LIM-006",
+      "severity": "low",
+      "summary": "superpowers plugin hooks.json invokes 'bash ./hooks/session-start-jetski.sh' via WindowsApps\\bash.exe (WSL launcher).",
+      "mitigation": "Do not modify third-party superpowers plugin; author Engineering-OS native hooks in Phase E4 using Windows-compatible cmd/python commands."
+    },
+    {
+      "id": "LIM-007",
+      "severity": "low",
+      "summary": "figma MCP server (figma_figma) is registered, but list_plugin_accounts reports no declared sign-ins and whoami was not tested.",
+      "mitigation": "Classify figma as registered / auth-unverified until tested in a design-to-code task."
+    }
+  ]
+}
