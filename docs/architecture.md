@@ -48,13 +48,13 @@ Engineering-OS conforms strictly to the official Antigravity plugin specificatio
 
 Per [engineering-decision-register.md](engineering-decision-register.md) (`ADR-003`), runtime plugin subdirectories are deferred until their governing phase to avoid shipping empty stubs:
 
-| Component Path | Planned Phase | Antigravity Discovery & Format Constraint |
+| Component Path | Phase Status | Antigravity Discovery & Format Constraint |
 | :--- | :--- | :--- |
-| `skills/<skill-name>/SKILL.md` | `E1`, `E4`, `E5` | One-level scan inside `skills/`; YAML frontmatter `name` must match folder name |
-| `rules/AGENTS.md` or `rules/<rule>.md` | `E1` | `AGENTS.md` uses no frontmatter; `rules/*.md` requires valid `trigger` (`always_on \| model_decision \| glob \| manual`) and string `globs` |
-| `agents/<agent-name>.md` | `E2` | One-level scan; YAML frontmatter (`name`, `description`, `model`, `tools`, `subagent`, `mainAgent`, `commandExecutionPolicy`) with exact verified built-in tool names |
-| `workflows/*.py` | `E3` | Dynamic workflow scripts using `phase`, `agent`, `parallel`, `pipeline`, `trajectory` after Windows `python3` alias verification (`E3.1`) |
-| `hooks.json` | `E4` | Must live directly at plugin root; executed via `cmd /c` on Windows; strict camelCase protojson stdin/stdout |
+| `skills/<skill-name>/SKILL.md` | `E1`, `E4` (`E5` planned) | One-level scan inside `skills/`; YAML frontmatter `name` must match folder name |
+| `rules/AGENTS.md` | `E1` (`verified`) | Plain Markdown, no YAML frontmatter, `<= 8,000` bytes (`<= 24,000` combined with root `AGENTS.md`) |
+| `agents/<agent-name>.md` | `E2` (`verified`) | One-level scan; 4-tier tool allowlists, `mainAgent: false`, portable skill references |
+| `workflows/*.py` | `E3` (`verified`) | Self-contained `run_workflow` scripts (`schemas/workflow-output.schema.json` `1.1.0`, containment & dependency gates) |
+| `hooks.json` | `E4` (`verified`) | Root `hooks.json` invoking `python hooks/eos_hook_handler.py` via `cmd /c` with strict camelCase protojson |
 
 ## 4. Target Capabilities Mapping
 
@@ -85,13 +85,9 @@ Cross-platform project continuity and asynchronous multi-agent collaboration are
 4. **Structured Bidirectional Engineering Handovers:** Outbound and inbound handover packets use a deterministic, secret-scrubbed, versioned format anchored to Git commit SHAs/tags, requiring repository reconciliation and trust-boundary validation before resuming or applying external proposals.
 5. **Branch Ownership, Concurrent Modification Safeguards & Independent Auditing:** Explicit branch ownership/lease metadata, divergence and dirty-tree reconciliation checks prior to checkpointing, interruption-safe atomic state updates, and strict separation between implementer roles and read-only independent acceptance auditing.
 6. **Compatibility with Existing Repositories & Governance:** Non-destructive adoption/overlay mode detects and preserves existing `AGENTS.md` / `GEMINI.md`, ADR logs, CI workflows, and branch protection policies without overwriting established project governance.
-7. **Planned Reusable Lifecycle Command Surface (`E4`–`E5`, via native Antigravity plugin skills `/<skill-name>` — not implemented in E0):**
-   - `/eos-init`: Non-destructive initialization in new or existing governed repositories.
-   - `/eos-continue`: Repository reconciliation, state loading, and interruption recovery across sessions, models, or machines.
-   - `/eos-checkpoint`: Dirty-tree/divergence checks, validation gate execution, and interruption-safe state checkpointing.
-   - `/eos-handover`: Secret-scrubbed outbound handover generation and reconciled inbound packet ingestion for Antigravity, ChatGPT, and compatible agents.
-   - `/eos-audit`: Independent implementation vs acceptance verification using read-only auditor boundaries.
-   - `/eos-status`: Concise, evidence-backed status reporting from machine-readable project state.
+7. **Lifecycle Commands (`E4` Implemented / `E5` Planned):**
+   - `/eos-init`, `/eos-continue`, `/eos-checkpoint`, `/eos-status`: Implemented in `E4` via native Antigravity plugin skills (`skills/eos-*/SKILL.md`) backed by [scripts/eos_continuity.py](../scripts/eos_continuity.py) and protected by [hooks.json](../hooks.json).
+   - `/eos-handover`, `/eos-audit`: **Planned (`E5`, `not_started`)** — secret-scrubbed bidirectional handover packets and independent audit commands.
 8. **Architectural Implications for Phases `E1`–`E3` (Design Constraints Only — Not Implemented in E0):**
    - **`E1` (Skill Routing):** Reserve clean intent categories in the routing taxonomy for continuity, handover, repository reconciliation, and existing-repo governance preservation without duplicating or overwriting host rules.
    - **`E2` (Specialist Agents):** Enforce strict separation between implementer subagents and the read-only independent Acceptance Auditor (`tools` omit file-edit tools), and require subagents to cite committed/verifiable repository evidence rather than ephemeral chat context.

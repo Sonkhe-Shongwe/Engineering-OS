@@ -1,6 +1,6 @@
 # Engineering-OS Implementation Roadmap
 
-Every phase (`E0`–`E7`) is decomposed into measurable implementation packages with explicit deliverables and verification gates. **Phase E0** is `accepted`; **Phase E1** (`e1-routing`), **Phase E2** (`e2-agents`, audit-reconciled), and **Phase E3** (`e3-workflows`) are `verified` locally; Phases `E4`–`E7` are `not_started`.
+Every phase (`E0`–`E7`) is decomposed into measurable implementation packages with explicit deliverables and verification gates. **Phase E0** is `accepted`; **Phase E1** (`e1-routing`), **Phase E2** (`e2-agents`), **Phase E3** (`e3-workflows`, audit-reconciled), and **Phase E4** (`e4-continuity`) are `verified` locally; Phases `E5`–`E7` are `not_started`.
 
 ---
 
@@ -73,12 +73,12 @@ Every phase (`E0`–`E7`) is decomposed into measurable implementation packages 
 
 ---
 
-## Phase E4: Project Intelligence and Continuity (`not_started`)
+## Phase E4: Project Intelligence and Continuity (`verified`)
 
-- **`E4.1` — Universal Versioned Continuation Protocol & Existing-Repo Compatibility:** Define the versioned machine-readable state schema (`PROJECT_MEMORY` / `CONTINUATION_STATE`) carrying `schemaVersion`, `frameworkVersion`, and `repositoryIdentity`, strict multi-project isolation, persistent ADRs/specs/acceptance-evidence/progress records, and non-destructive overlay compatibility preserving existing repository governance (`AGENTS.md`, `GEMINI.md`, CI, branch protections) at zero cost. *Gate:* Schema, framework-version compatibility, and governance-preservation tests pass on both greenfield and existing-repo fixtures.
-- **`E4.2` — Repository Reconciliation, Interruption-Safe Checkpoints & Reusable Continuity Commands:** Build native plugin skills (`/eos-init`, `/eos-continue`, `/eos-checkpoint`, `/eos-status`) and Python helper to reconcile local vs remote Git state, enforce dirty-tree/branch-ownership checks, never assume uncommitted work is shared, and persist interruption-safe checkpoints. *Gate:* Helper rejects stale/unreconciled checkpoints and unverified `verified`/`accepted` transitions.
-- **`E4.3` — Windows-Native Safeguard Hooks (`hooks.json`) & Concurrent Modification Guards:** Author root `hooks.json` using Windows-compatible `python` / `cmd` handlers (`PreToolUse` branch-ownership and concurrent-modification safety guardrails, `SessionStart` / `PreInvocation` debounced continuity reminder) strictly obeying camelCase protojson contracts. *Gate:* Unit tests feed sample protojson payloads on stdin and assert valid stdout JSON, including blocking conflicting branch writes.
-- **`E4.4` — Cross-Environment Interruption-Recovery Drill & Context Budget Audit:** Simulate mid-task interruption and verify deterministic recovery across fresh conversations, AI models, workstations/checkouts, and an existing governed repository without state loss. *Gate:* Zero lost state, verified Git reconciliation, and confirmed rule/context budget compliance.
+- **`E4.1` — Universal Versioned Continuation Protocol & Existing-Repo Compatibility (`verified`):** Upgraded [schemas/continuation-state.schema.json](../schemas/continuation-state.schema.json) to `v2.0.0` with `sourceTreeSha256` revision locking, `repositoryIdentity`, `frameworkVersion`, `interruptedOperation`, `branchOwnership`, `existingGovernance`, and SHA-256 `integrity`, documented in [continuity-protocol.md](continuity-protocol.md).
+- **`E4.2` — Repository Reconciliation, Interruption-Safe Checkpoints & Reusable Continuity Commands (`verified`):** Built Windows-native [scripts/eos_continuity.py](../scripts/eos_continuity.py) (`init --migrate`, `status`, `continue`, `checkpoint`, `verify-integrity`) and lifecycle skills (`eos-init`, `eos-continue`, `eos-checkpoint`, `eos-status`).
+- **`E4.3` — Windows-Native Safeguard Hooks (`hooks.json`) & Concurrent Modification Guards (`verified`):** Authored root [hooks.json](../hooks.json) and [hooks/eos_hook_handler.py](../hooks/eos_hook_handler.py) enforcing `PreToolUse` plugin/traversal/branch locks and debounced `SessionStart`/`PreInvocation` protojson injections.
+- **`E4.4` — Cross-Environment Interruption-Recovery Drill & Context Budget Audit (`verified`):** Verified `7/7` tests in [tests/test_e4_continuity.py](../tests/test_e4_continuity.py), dogfooded `v2.0.0` `CONTINUATION_STATE.json`, and published [e4-verification-report.md](e4-verification-report.md).
 
 ---
 

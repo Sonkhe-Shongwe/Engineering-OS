@@ -1,0 +1,42 @@
+{
+  "eos-branch-and-safety-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python hooks/eos_hook_handler.py --event pre-tool-write",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python hooks/eos_hook_handler.py --event pre-tool-command",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "eos-continuity-session-hook": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python hooks/eos_hook_handler.py --event session-start",
+        "timeout": 10
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python hooks/eos_hook_handler.py --event pre-invocation",
+        "timeout": 10
+      }
+    ]
+  }
+}

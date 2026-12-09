@@ -72,32 +72,34 @@ Engineering-OS strictly separates lifecycle states and never promotes a delivera
 | :--- | :--- | :--- | :--- |
 | `AC-E3-01` | Windows `run_workflow` compatibility probe (`E3.1`) executes live on Windows (`58s`), confirming bundled Python `3.13.18` execution, structured `finish` schema return, `parallel()`, `pipeline()`, `trajectory()`, `workspace="branch"` worktree isolation, and exact recording of un-installed plugin `type_name` failure (`LIM-008`). | Live `run_workflow` (`e3_compat_probe.py`) & [e3-verification-report.md](e3-verification-report.md) | `verified` |
 | `AC-E3-02` | `workflows/discover_and_architect.py` detects host governance, routes via `resolve_route.py` (`timeout=15`), adapts/skips stages by task complexity, and completes live (`2m17s`) + offline (`trivial`, `focused`, `complex`) with schema-valid output. | Live `run_workflow` + `test_e3_workflows.py` | `verified` |
-| `AC-E3-03` | `workflows/parallel_build_verify.py` validates acyclic DAG + disjoint `ownedPaths` pre-flight, assigns `eos/w<wave>/<id>` branch ownership on `workspace="branch"`, caps `max_retries <= 3`, halts duplicate `rootCauseSignature` loops (`task-591` live + offline tests), and passes wave retry tests. | Live `run_workflow` + `test_e3_workflows.py` | `verified` |
-| `AC-E3-04` | `workflows/acceptance_audit.py` enforces deterministic secret/local-path/weakened-test hard gates alongside independent read-only audit agents, passing live clean target audit (`task-592`, `59s`, `PASS`) and catching planted regressions live (`task-593`, `16s`, `FAIL`) and offline. | Live `run_workflow` + `test_e3_workflows.py` | `verified` |
-| `AC-E3-05` | All `4` `workflows/*.py` scripts compile with `ast.PyCF_ALLOW_TOP_LEVEL_AWAIT`, use stdlib-only self-contained imports, conform to `schemas/workflow-output.schema.json`, and pass Windows script + socket-free offline sandbox test verification (`_run_coro`, zero `asyncio` hang). | `scripts/validate_plugin.py` & `test_e3_workflows.py` | `verified` |
+| `AC-E3-03` | `workflows/parallel_build_verify.py` validates acyclic DAG + canonicalized/symlink-contained `ownedPaths` pre-flight, enforces dependency-success gates (`blocked_by_dependency`), caps uncorroborated agent claims at `tested` vs `verified` on local corroboration (`AUD-E3-01`–`06`), assigns `eos/w<wave>/<id>`, and halts duplicate `rootCauseSignature` loops. | Live `run_workflow` + `test_e3_workflows.py` | `verified` |
+| `AC-E3-04` | `workflows/acceptance_audit.py` enforces deterministic secret/local-path/weakened-test hard gates with normalized portable file labels alongside independent read-only audit agents, passing live clean target audit (`59s`, `PASS`) and catching planted regressions live (`16s`, `FAIL`) and offline. | Live `run_workflow` + `test_e3_workflows.py` | `verified` |
+| `AC-E3-05` | All `4` `workflows/*.py` scripts compile with `ast.PyCF_ALLOW_TOP_LEVEL_AWAIT`, use stdlib-only self-contained imports, conform to `schemas/workflow-output.schema.json` (`1.1.0`), enforce cooperative deadlines (`LIM-010`), and pass socket-free offline sandbox verification (`_run_coro`). | `scripts/validate_plugin.py`, `test_e3_workflows.py` & [e3-audit-reconciliation.md](e3-audit-reconciliation.md) | `verified` |
 
 ---
 
-## 6. Planned Exit Gates & Acceptance Criteria for Future Phases (`E4`–`E7`)
+## 6. Phase E4 Acceptance Matrix (Project Intelligence and Continuity — `verified`)
 
-All gates and criteria below are **planned** (`not_started`) and carry zero completion credit in Phase E3:
+| ID | Criterion | Verification Method | Current State |
+| :--- | :--- | :--- | :--- |
+| `AC-E4-01` | Universal versioned continuation protocol (`v2.0.0`) persists machine-readable state, repo identity, ADRs/specs/evidence, interrupted operations, branch leases, local-vs-published checkpoints, and SHA-256 integrity. | `scripts/validate_plugin.py` & `tests/test_e4_continuity.py` | `verified` |
+| `AC-E4-02` | Repository reconciliation detects dirty working trees, unpushed commits, stale `sourceTreeSha256` verification, and remote mismatches cleanly, refusing unearned `verified`/`accepted` promotions. | `tests/test_e4_continuity.py` & `eos_continuity.py` | `verified` |
+| `AC-E4-03` | Reusable lifecycle skills (`eos-init`, `eos-continue`, `eos-checkpoint`, `eos-status`) and CLI execute cleanly on Windows without modifying shared plugin state; global runtime loading remains explicitly deferred (`LIM-008`). | `scripts/validate_plugin.py` & `tests/test_e4_continuity.py` | `verified` |
+| `AC-E4-04` | Root `hooks.json` and `hooks/eos_hook_handler.py` enforce `PLUGIN_ROOT` isolation, path containment, `branchOwnership` locks, force-push/rewrite blocks, publication `force_ask`, and debounced `SessionStart`/`PreInvocation` protojson contracts via Windows `cmd /c`. | `tests/test_e4_continuity.py` & `validate_hooks` | `verified` |
+| `AC-E4-05` | Cross-environment interruption recovery drill and two-repository isolation fixture (`weather-app` vs `device-monitor-app`) reconstruct interrupted verified checkpoints across checkouts with zero cross-project contamination. | `tests/test_e4_continuity.py` | `verified` |
+| `AC-E4-06` | Non-destructive adoption overlay initializes and migrates `v1.0.0 -> v2.0.0` cleanly without overwriting pre-existing `AGENTS.md`, `GEMINI.md`, `START_HERE.md`, or CI workflows. | `tests/test_e4_continuity.py` | `verified` |
+| `AC-E4-07` | Target continuation state encodes `schemaVersion`, `frameworkVersion`, and `repositoryIdentity`, maintains stateless plugin isolation, and validates framework compatibility. | `tests/test_e4_continuity.py` & `validate_plugin.py` | `verified` |
+
+---
+
+## 7. Planned Exit Gates & Acceptance Criteria for Future Phases (`E5`–`E7`)
+
+All gates and criteria below are **planned** (`not_started`) and carry zero completion credit in Phase E4:
 
 ### Summary Exit Gates (`E6`–`E7`)
 
 - **Phase E6 Exit Gate:** End-to-end autonomous delivery trial on an isolated reference project plus mandatory two-repository isolation and continuation drill (`AC-E6-05`) pass automated test/runtime checks and an independent acceptance audit.
 - **Phase E7 Exit Gate:** `agy plugin validate --strict .` exits `0`, token/latency targets are measured, and human release sign-off is granted prior to any global install or GitHub publish.
-
-### Planned Acceptance Criteria — Phase E4: Project Intelligence and Continuity (`not_started`)
-
-| ID | Criterion | Verification Method | Target Phase |
-| :--- | :--- | :--- | :--- |
-| `AC-E4-01` | Universal versioned continuation protocol persists machine-readable state, ADRs, specifications, acceptance evidence, and progress records under an explicit schema version. | Schema validation & fixture migration tests | `E4.1` |
-| `AC-E4-02` | Repository reconciliation detects dirty working trees, unpushed commits, and remote divergence before checkpointing, preserving interruption-safe atomic checkpoints without assuming uncommitted local work is published. | Automated Git reconciliation test suite | `E4.2` |
-| `AC-E4-03` | Reusable lifecycle skills (`/eos-init`, `/eos-continue`, `/eos-checkpoint`, `/eos-status`) execute cleanly on Windows with zero paid dependencies and reject unverified `verified`/`accepted` transitions. | Skill & helper CLI test run | `E4.2` |
-| `AC-E4-04` | Branch ownership metadata and Windows-native `hooks.json` concurrent-modification guards block conflicting branch edits and pass strict camelCase protojson stdin/stdout tests. | Protojson hook harness & negative collision tests | `E4.3` |
-| `AC-E4-05` | Cross-environment recovery drill resumes deterministically across simulated new conversations, different AI models, separate checkouts/machines, and interrupted sessions with zero state loss. | Interruption-recovery simulation drill | `E4.4` |
-| `AC-E4-06` | Non-destructive adoption overlay initializes cleanly inside an existing governed repository without overwriting pre-existing `AGENTS.md`, `GEMINI.md`, CI, or branch protection rules. | Existing-repo compatibility fixture test | `E4.1`, `E4.4` |
-| `AC-E4-07` | Target continuation state encodes `schemaVersion`, `frameworkVersion`, and `repositoryIdentity`, maintains stateless plugin isolation, and validates or migrates framework upgrades without cross-project contamination. | Version-compatibility & multi-project negative tests | `E4.1`, `E4.4` |
 
 ### Planned Acceptance Criteria — Phase E5: ChatGPT and GitHub Collaboration (`not_started`)
 

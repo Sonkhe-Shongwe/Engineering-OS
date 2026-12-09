@@ -170,3 +170,25 @@ Architectural Decision Records (ADRs) established across **Phase E0 (`ADR-001`â€
 - **Decision:** Require all `E3` workflows (`discover_and_architect.py`, `parallel_build_verify.py`, `acceptance_audit.py`) to be self-contained stdlib-only scripts emitting [workflow-output.schema.json](../schemas/workflow-output.schema.json), defaulting to empirically verified built-in `research`/`self` runtime types until `LIM-008` global plugin loading is validated, adapting stage execution to complexity/governance/route inputs, enforcing pre-flight DAG + disjoint `ownedPaths` partitioning + `max_retries <= 3` + duplicate-`rootCauseSignature` loop stops, enforcing deterministic hard-fail audit overrides, and running offline tests through a socket-free bounded coroutine stepper (`_run_coro`).
 - **Alternatives Considered:** Unconditional full-pipeline execution; importing local helper modules directly inside `run_workflow` scripts (forbidden by `run_workflow`); using `asyncio.run` inside sandboxed unit tests. Rejected due to runtime incompatibility, sandbox hangs, and loop/cost hazards.
 - **Consequences:** All 4 workflows work cleanly both live under `run_workflow` and deterministically offline inside Windows Standard Sandbox.
+
+---
+
+## ADR-016: Universal Versioned Continuation Protocol (`v2.0.0`) & Non-Destructive Adoption
+
+- **Status:** Accepted
+- **Date:** `2026-12-09`
+- **Context:** Phase `E4` requires any compatible engineering agent (Antigravity, ChatGPT, or future sessions on another workstation) to recover authoritative project state, authorization boundaries, test freshness, interrupted operations, and branch leases from GitHub/disk without conversation transcripts, while preserving existing repository governance and isolating multiple client repositories sharing one framework installation.
+- **Decision:** Upgrade [continuation-state.schema.json](../schemas/continuation-state.schema.json) to `v2.0.0` (provider-neutral, `additionalProperties: false`, explicit `repositoryIdentity`, `frameworkVersion`, `sourceRevision.sourceTreeSha256` excluding `CONTINUATION_STATE.json` itself to avoid circular checkpoint invalidation, `interruptedOperation`, `branchOwnership`, `local` vs `published` checkpoints, `historicalContextRefs`, `existingGovernance`, and `integrity.canonicalSha256`). Implement `scripts/eos_continuity.py` using atomic `fsync`+`os.replace` writes, `--expected-repo-id` and `--expected-integrity` concurrency guards, non-destructive `init --migrate`, and four native plugin skills (`eos-init`, `eos-continue`, `eos-checkpoint`, `eos-status`).
+- **Alternatives Considered:** Storing state centrally under `~/.gemini/config/plugins/` or hashing `HEAD` including `CONTINUATION_STATE.json` directly. Rejected due to cross-project contamination and self-referential commit-hash invalidation.
+- **Consequences:** Modifying any tracked source file deterministically marks verification `stale`, cloning or committing preserves `sourceTreeSha256`, and external repos never write into `engineering-os`.
+
+---
+
+## ADR-017: Windows-Native Protojson Lifecycle Hooks & Concurrent Modification Guards
+
+- **Status:** Accepted
+- **Date:** `2026-12-09`
+- **Context:** Antigravity `hooks.json` handlers run synchronously via `cmd /c` on Windows with strict camelCase protojson stdin/stdout, fail open on malformed output, and require explicit debouncing in `PreInvocation` to avoid repeating injections on every model call.
+- **Decision:** Place [hooks.json](../hooks.json) at the plugin root delegating cleanly to Python `3.12` [eos_hook_handler.py](../hooks/eos_hook_handler.py) (zero `bash`/`sh`/`jq`/`python3`). Enforce `PreToolUse` `deny` guards on cross-project `PLUGIN_ROOT` writes, `..`/symlink path escapes, locked `branchOwnership.activeBranch`/`ownedPaths` conflicts, force-pushes/history-rewrites/global-plugin mutations; emit `force_ask` on remote pushes/remote configuration; and restrict `SessionStart`/`PreInvocation` injections to debounced `invocationNum == 0` summaries cached under `artifactDirectoryPath/scratch/`.
+- **Alternatives Considered:** Shelling out to WSL `bash` scripts or omitting hook guards until `E5`. Rejected due to Windows incompatibility (`LIM-006`) and concurrent modification risks.
+- **Consequences:** All hook contracts pass `cmd /c` protojson unit tests cleanly offline; live plugin-loader hook dispatch remains tracked under `LIM-008` until global installation is authorized.

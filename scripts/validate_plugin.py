@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
 import re
 import sys
@@ -86,6 +87,19 @@ REQUIRED_E3_FILES = (
     "workflows/parallel_build_verify.py",
     "workflows/acceptance_audit.py",
     "tests/test_e3_workflows.py",
+)
+REQUIRED_E4_FILES = (
+    "docs/e3-audit-reconciliation.md",
+    "docs/continuity-protocol.md",
+    "docs/e4-verification-report.md",
+    "scripts/eos_continuity.py",
+    "hooks.json",
+    "hooks/eos_hook_handler.py",
+    "skills/eos-init/SKILL.md",
+    "skills/eos-continue/SKILL.md",
+    "skills/eos-checkpoint/SKILL.md",
+    "skills/eos-status/SKILL.md",
+    "tests/test_e4_continuity.py",
 )
 
 VERIFIED_AGENT_TOOLS = frozenset(
@@ -346,6 +360,8 @@ def validate_required_files_and_rules(report: ValidationReport, active_phase: st
         required.extend(REQUIRED_E2_FILES)
     if active_phase not in {"E0", "E1", "E2"}:
         required.extend(REQUIRED_E3_FILES)
+    if active_phase not in {"E0", "E1", "E2", "E3"}:
+        required.extend(REQUIRED_E4_FILES)
 
     missing_or_empty: list[str] = []
     for rel in required:
@@ -378,11 +394,11 @@ def validate_required_files_and_rules(report: ValidationReport, active_phase: st
 
     empty_dirs = [
         d
-        for d in ("skills", "agents", "rules", "workflows")
+        for d in ("skills", "agents", "rules", "workflows", "hooks")
         if (ROOT / d).exists() and not any((ROOT / d).iterdir())
     ]
     report.check(
-        "No empty placeholder plugin directories (skills/agents/rules/workflows)",
+        "No empty placeholder plugin directories (skills/agents/rules/workflows/hooks)",
         len(empty_dirs) == 0,
         f"Empty directories found: {empty_dirs}",
     )
@@ -407,6 +423,13 @@ def validate_required_files_and_rules(report: ValidationReport, active_phase: st
             "No premature E4 hooks.json present in E3",
             len(premature) == 0,
             f"Premature paths found: {premature}",
+        )
+    elif active_phase == "E4":
+        premature_e5 = [p for p in ("skills/eos-handover", "skills/eos-audit") if (ROOT / p).exists()]
+        report.check(
+            "No premature E5 collaboration/audit skills present in E4",
+            len(premature_e5) == 0,
+            f"Premature E5 paths found: {premature_e5}",
         )
 
     skills_dir = ROOT / "skills"
@@ -606,28 +629,62 @@ def validate_continuation_state(report: ValidationReport) -> str:
         f"Unexpected currentPhase: {current_phase!r}",
     )
 
-    git_info = state.get("git", {})
-    remote_published = git_info.get("remotePublished") if isinstance(git_info, dict) else None
-    remote_url = git_info.get("remoteUrl") if isinstance(git_info, dict) else None
-    visibility = git_info.get("visibility") if isinstance(git_info, dict) else None
-    valid_remote = (
-        isinstance(remote_published, bool)
-        and (
-            not remote_published
-            or (
-                isinstance(remote_url, str)
-                and remote_url.startswith("https://github.com/")
-                and visibility in {"public", "private"}
+    if "checkpoints" in state:
+        ckpt = state.get("checkpoints", {})
+        pub = ckpt.get("published", {}) if isinstance(ckpt, dict) else {}
+        remote_published = pub.get("remotePublished") if isinstance(pub, dict) else None
+        remote_url = pub.get("remoteUrl") if isinstance(pub, dict) else None
+        visibility = pub.get("visibility") if isinstance(pub, dict) else None
+        globally_installed = ckpt.get("globallyInstalled") if isinstance(ckpt, dict) else None
+        valid_remote = (
+            isinstance(remote_published, bool)
+            and (
+                not remote_published
+                or (
+                    isinstance(remote_url, str)
+                    and remote_url.startswith("https://github.com/")
+                    and visibility in {"public", "private"}
+                )
             )
         )
-    )
-    report.check(
-        "CONTINUATION_STATE respects no-global-install and remote metadata guardrails",
-        isinstance(git_info, dict)
-        and git_info.get("globallyInstalled") is False
-        and valid_remote,
-        f"Unexpected git flags: {git_info!r}",
-    )
+        report.check(
+            "CONTINUATION_STATE respects no-global-install and remote metadata guardrails",
+            isinstance(ckpt, dict) and globally_installed is False and valid_remote,
+            f"Unexpected checkpoint flags: {ckpt!r}",
+        )
+        recorded_sha = state.get("integrity", {}).get("canonicalSha256")
+        payload_no_int = {k: v for k, v in state.items() if k != "integrity"}
+        computed_sha = hashlib.sha256(
+            json.dumps(payload_no_int, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+        ).hexdigest()
+        report.check(
+            "CONTINUATION_STATE v2.0.0 canonicalSha256 integrity valid",
+            recorded_sha == computed_sha,
+            f"Expected {computed_sha}, got {recorded_sha}",
+        )
+    else:
+        git_info = state.get("git", {})
+        remote_published = git_info.get("remotePublished") if isinstance(git_info, dict) else None
+        remote_url = git_info.get("remoteUrl") if isinstance(git_info, dict) else None
+        visibility = git_info.get("visibility") if isinstance(git_info, dict) else None
+        valid_remote = (
+            isinstance(remote_published, bool)
+            and (
+                not remote_published
+                or (
+                    isinstance(remote_url, str)
+                    and remote_url.startswith("https://github.com/")
+                    and visibility in {"public", "private"}
+                )
+            )
+        )
+        report.check(
+            "CONTINUATION_STATE respects no-global-install and remote metadata guardrails",
+            isinstance(git_info, dict)
+            and git_info.get("globallyInstalled") is False
+            and valid_remote,
+            f"Unexpected git flags: {git_info!r}",
+        )
 
     phases = state.get("phases", [])
     expected_ids = [f"E{i}" for i in range(8)]
@@ -934,6 +991,8 @@ def validate_windows_script_hygiene(report: ValidationReport) -> None:
         candidate_files.extend(sorted((ROOT / "skills").glob("*/scripts/*.py")))
     if (ROOT / "workflows").is_dir():
         candidate_files.extend(sorted((ROOT / "workflows").glob("*.py")))
+    if (ROOT / "hooks").is_dir():
+        candidate_files.extend(sorted((ROOT / "hooks").glob("*.py")))
     if (ROOT / "tests").is_dir():
         candidate_files.extend(sorted((ROOT / "tests").glob("*.py")))
 
@@ -1029,6 +1088,61 @@ def validate_workflows(report: ValidationReport) -> None:
     )
 
 
+def validate_hooks(report: ValidationReport) -> None:
+    """Validate root hooks.json against Antigravity hooks.md and Windows command hygiene."""
+    hooks_path = ROOT / "hooks.json"
+    if not hooks_path.is_file():
+        return
+    data, err = load_json(hooks_path)
+    report.check("hooks.json valid JSON", err is None and isinstance(data, dict), err or "Expected JSON object")
+    if not isinstance(data, dict):
+        return
+
+    allowed_hook_keys = {"enabled", "SessionStart", "PreToolUse", "PostToolUse", "PreInvocation", "PostInvocation", "Stop"}
+    grouped_events = {"PreToolUse", "PostToolUse"}
+    flat_events = {"SessionStart", "PreInvocation", "PostInvocation", "Stop"}
+    errors: list[str] = []
+
+    for hname, hcfg in data.items():
+        if not isinstance(hcfg, dict):
+            errors.append(f"{hname}: expected object")
+            continue
+        bad_keys = sorted(set(hcfg.keys()) - allowed_hook_keys)
+        if bad_keys:
+            errors.append(f"{hname}: unsupported keys {bad_keys}")
+        for ev in grouped_events & set(hcfg.keys()):
+            groups = hcfg[ev]
+            if not isinstance(groups, list) or not groups:
+                errors.append(f"{hname}.{ev}: must be non-empty list")
+                continue
+            for g in groups:
+                if not isinstance(g, dict) or "matcher" not in g or not isinstance(g.get("hooks"), list):
+                    errors.append(f"{hname}.{ev}: group requires matcher and hooks list")
+                    continue
+                for h in g["hooks"]:
+                    cmd = str(h.get("command", ""))
+                    if not cmd.startswith("python ") or any(bad in cmd for bad in ("bash", "python3", "jq", ".sh")):
+                        errors.append(f"{hname}.{ev}: non-Windows-safe command {cmd!r}")
+        for ev in flat_events & set(hcfg.keys()):
+            handlers = hcfg[ev]
+            if not isinstance(handlers, list) or not handlers:
+                errors.append(f"{hname}.{ev}: must be non-empty flat list")
+                continue
+            for h in handlers:
+                if not isinstance(h, dict) or "matcher" in h or "hooks" in h:
+                    errors.append(f"{hname}.{ev}: flat event must contain handler objects directly")
+                    continue
+                cmd = str(h.get("command", ""))
+                if not cmd.startswith("python ") or any(bad in cmd for bad in ("bash", "python3", "jq", ".sh")):
+                    errors.append(f"{hname}.{ev}: non-Windows-safe command {cmd!r}")
+
+    report.check(
+        "hooks.json obeys Antigravity event contracts and Windows-native python commands",
+        len(errors) == 0,
+        "; ".join(errors),
+    )
+
+
 def main() -> int:
     report = ValidationReport()
     validate_plugin_manifest(report)
@@ -1037,6 +1151,7 @@ def main() -> int:
     validate_routing_matrix(report)
     validate_agents(report)
     validate_workflows(report)
+    validate_hooks(report)
     validate_markdown_links(report)
     validate_windows_script_hygiene(report)
     validate_no_local_paths(report)

@@ -73,3 +73,4 @@ This registry records the **empirically inspected** capabilities on this worksta
   2. `agy` CLI is absent on `PATH` (`LIM-001`) — local Python validator enforces strict schema rules in the interim.
   3. `python3.exe` alias failure in shell (`LIM-003`) — `run_workflow` runtime resolved this via bundled Python `3.13.18` (`E3.1`); standalone scripts continue using `python`.
   4. Windows Standard Sandbox `asyncio` / `socket.socketpair` loopback block (`LIM-009`) — offline Python tests use socket-free bounded coroutine execution instead of `asyncio.run()`.
+  5. `run_workflow` `agent()` lacks native per-call wall-clock timeout (`LIM-010`) — hard OS timeouts apply to local `subprocess.run()` and `hooks.json` handlers while multi-agent workflows use cooperative `deadline_sec` bounds.

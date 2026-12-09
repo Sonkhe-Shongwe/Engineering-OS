@@ -1,61 +1,69 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "2.0.0",
+  "frameworkVersion": "0.5.0",
+  "minCompatibleFrameworkVersion": "0.5.0",
+  "repositoryIdentity": {
+    "id": "Sonkhe-Shongwe/Engineering-OS",
+    "displayName": "Engineering-OS",
+    "remoteUrl": "https://github.com/Sonkhe-Shongwe/Engineering-OS",
+    "defaultBranch": "main",
+    "visibility": "public"
+  },
   "project": {
     "name": "engineering-os",
     "displayName": "Engineering-OS",
-    "pluginVersion": "0.4.0",
-    "repositoryScope": "Phases E0 (accepted), E1 (verified & audit-reconciled), E2 (verified & audit-reconciled), and E3 (verified); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS; not globally installed"
+    "pluginVersion": "0.5.0",
+    "repositoryScope": "Phases E0 (accepted), E1 (verified & audit-reconciled), E2 (verified & audit-reconciled), E3 (verified & audit-reconciled), and E4 (verified); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS; not globally installed"
   },
   "currentPhase": {
-    "id": "E3",
-    "name": "Dynamic Engineering Workflows",
+    "id": "E4",
+    "name": "Project Intelligence and Continuity",
     "status": "verified"
   },
-  "nextAuthorizedPackage": {
-    "id": "E4.1",
-    "phase": "E4",
-    "title": "Universal Versioned Continuation Protocol & Existing-Repo Compatibility",
-    "prerequisites": [
-      "Phase E3 validation, socket-free workflow tests, and live run_workflow executions pass",
-      "Public GitHub checkpoint tag e3-workflows published and reconciled",
-      "Explicit user authorization to begin Phase E4"
+  "activePackage": {
+    "id": "E4.4",
+    "title": "Cross-Environment Interruption-Recovery Drill & Context Budget Audit",
+    "status": "verified"
+  },
+  "authorization": {
+    "authorizedPhases": [
+      "E0",
+      "E1",
+      "E2",
+      "E3",
+      "E4"
     ],
-    "authorizationRequired": true
-  },
-  "git": {
-    "initialized": true,
-    "branch": "main",
-    "checkpointTag": "e3-workflows",
-    "remoteName": "origin",
-    "remoteUrl": "https://github.com/Sonkhe-Shongwe/Engineering-OS",
-    "visibility": "public",
-    "remotePublished": true,
-    "globallyInstalled": false
-  },
-  "environmentSnapshot": {
-    "capturedAt": "2026-12-09T11:36:53+02:00",
-    "os": "Windows",
-    "shell": "PowerShell 5.1.26100.9818",
-    "tools": {
-      "git": "2.55.0.windows.5",
-      "python": "3.12.3",
-      "python3": "broken Windows Store alias (ResourceUnavailable)",
-      "node": "v24.22.0",
-      "npm": "present (npm.ps1 / npx.ps1)",
-      "uv": "present (uv.exe)",
-      "agy": "not found on PATH",
-      "jq": "not installed",
-      "gh": "installed on host; blocked inside sandbox (config.yml access denied)",
-      "bash": "WindowsApps\\bash.exe (WSL launcher)"
+    "nextAuthorizedPackage": {
+      "id": "E5.1",
+      "phase": "E5",
+      "title": "Structured Bidirectional Handover Protocol & Reusable Handover/Audit Commands",
+      "prerequisites": [
+        "Phase E4 validation, continuity/hook/two-repo tests passed with 0 failures",
+        "Public GitHub checkpoint tag e4-continuity published and reconciled",
+        "Explicit user authorization to begin Phase E5"
+      ],
+      "authorizationRequired": true
     },
-    "ecosystemCounts": {
-      "totalDiscoveredSkills": 92,
-      "builtInSkills": 13,
-      "installedPlugins": 6,
-      "standaloneGlobalSkills": 37,
-      "activeMcpServers": 3,
-      "degradedPlugins": 1
-    }
+    "approvalRequiredFor": [
+      "public_disclosure",
+      "destructive_git_operations",
+      "force_push_and_history_rewrite",
+      "global_plugin_installation",
+      "starting_unauthorized_phase"
+    ]
+  },
+  "requirementsAndAcceptance": {
+    "specRefs": [
+      "README.md",
+      "docs/roadmap.md"
+    ],
+    "acceptanceCriteriaRef": "docs/acceptance-criteria.md",
+    "summary": "Phases E0 (accepted), E1 (verified & audit-reconciled), E2 (verified & audit-reconciled), and E3 (verified); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS; not globally installed"
+  },
+  "architectureAndDecisions": {
+    "architectureRef": "docs/architecture.md",
+    "decisionRegisterRef": "docs/engineering-decision-register.md",
+    "latestAdr": "ADR-017"
   },
   "phases": [
     {
@@ -63,11 +71,31 @@
       "name": "Foundation and Architecture",
       "status": "accepted",
       "packages": [
-        { "id": "E0.1", "title": "Plugin Manifest & Repository Scaffold", "status": "accepted" },
-        { "id": "E0.2", "title": "Governance & Continuity Protocol", "status": "accepted" },
-        { "id": "E0.3", "title": "Empirical Ecosystem Registry & Integration Strategy", "status": "accepted" },
-        { "id": "E0.4", "title": "Architecture, ADRs, Roadmap, Criteria & Validation Docs", "status": "accepted" },
-        { "id": "E0.5", "title": "Automated Validation & Local Git Checkpoint", "status": "accepted" }
+        {
+          "id": "E0.1",
+          "title": "Plugin Manifest & Repository Scaffold",
+          "status": "accepted"
+        },
+        {
+          "id": "E0.2",
+          "title": "Governance & Continuity Protocol",
+          "status": "accepted"
+        },
+        {
+          "id": "E0.3",
+          "title": "Empirical Ecosystem Registry & Integration Strategy",
+          "status": "accepted"
+        },
+        {
+          "id": "E0.4",
+          "title": "Architecture, ADRs, Roadmap, Criteria & Validation Docs",
+          "status": "accepted"
+        },
+        {
+          "id": "E0.5",
+          "title": "Automated Validation & Local Git Checkpoint",
+          "status": "accepted"
+        }
       ]
     },
     {
@@ -75,10 +103,26 @@
       "name": "Intelligent Skill Routing",
       "status": "verified",
       "packages": [
-        { "id": "E1.1", "title": "Routing Taxonomy & Intent Classification Matrix", "status": "verified" },
-        { "id": "E1.2", "title": "Engineering-OS Router Skill (skills/engineering-router/SKILL.md)", "status": "verified" },
-        { "id": "E1.3", "title": "Plugin Runtime Rules (rules/AGENTS.md) Within Budget", "status": "verified" },
-        { "id": "E1.4", "title": "Deterministic Routing Scenario Verification", "status": "verified" }
+        {
+          "id": "E1.1",
+          "title": "Routing Taxonomy & Intent Classification Matrix",
+          "status": "verified"
+        },
+        {
+          "id": "E1.2",
+          "title": "Engineering-OS Router Skill (skills/engineering-router/SKILL.md)",
+          "status": "verified"
+        },
+        {
+          "id": "E1.3",
+          "title": "Plugin Runtime Rules (rules/AGENTS.md) Within Budget",
+          "status": "verified"
+        },
+        {
+          "id": "E1.4",
+          "title": "Deterministic Routing Scenario Verification",
+          "status": "verified"
+        }
       ]
     },
     {
@@ -86,10 +130,26 @@
       "name": "Specialist Engineering Agents",
       "status": "verified",
       "packages": [
-        { "id": "E2.1", "title": "Agent Role Architecture & Tool Allowlist Design", "status": "verified" },
-        { "id": "E2.2", "title": "Product, Requirements & Architecture Custom Subagents", "status": "verified" },
-        { "id": "E2.3", "title": "Implementation, UI, Security & Integration Subagents", "status": "verified" },
-        { "id": "E2.4", "title": "Independent Acceptance Auditor Subagent & Schema Verification", "status": "verified" }
+        {
+          "id": "E2.1",
+          "title": "Agent Role Architecture & Tool Allowlist Design",
+          "status": "verified"
+        },
+        {
+          "id": "E2.2",
+          "title": "Product, Requirements & Architecture Custom Subagents",
+          "status": "verified"
+        },
+        {
+          "id": "E2.3",
+          "title": "Implementation, UI, Security & Integration Subagents",
+          "status": "verified"
+        },
+        {
+          "id": "E2.4",
+          "title": "Independent Acceptance Auditor Subagent & Schema Verification",
+          "status": "verified"
+        }
       ]
     },
     {
@@ -97,21 +157,53 @@
       "name": "Dynamic Engineering Workflows",
       "status": "verified",
       "packages": [
-        { "id": "E3.1", "title": "Windows run_workflow Runtime Compatibility Verification", "status": "verified" },
-        { "id": "E3.2", "title": "Discovery-to-Architecture Pipeline Script", "status": "verified" },
-        { "id": "E3.3", "title": "Parallel Build-and-Verify Workflow Script", "status": "verified" },
-        { "id": "E3.4", "title": "Independent Audit & Release-Readiness Workflow", "status": "verified" }
+        {
+          "id": "E3.1",
+          "title": "Windows run_workflow Runtime Compatibility Verification",
+          "status": "verified"
+        },
+        {
+          "id": "E3.2",
+          "title": "Discovery-to-Architecture Pipeline Script",
+          "status": "verified"
+        },
+        {
+          "id": "E3.3",
+          "title": "Parallel Build-and-Verify Workflow Script",
+          "status": "verified"
+        },
+        {
+          "id": "E3.4",
+          "title": "Independent Audit & Release-Readiness Workflow",
+          "status": "verified"
+        }
       ]
     },
     {
       "id": "E4",
       "name": "Project Intelligence and Continuity",
-      "status": "not_started",
+      "status": "verified",
       "packages": [
-        { "id": "E4.1", "title": "Universal Versioned Continuation Protocol & Existing-Repo Compatibility", "status": "not_started" },
-        { "id": "E4.2", "title": "Repository Reconciliation, Interruption-Safe Checkpoints & Reusable Continuity Commands", "status": "not_started" },
-        { "id": "E4.3", "title": "Windows-Native Safeguard Hooks (hooks.json) & Concurrent Modification Guards", "status": "not_started" },
-        { "id": "E4.4", "title": "Cross-Environment Interruption-Recovery Drill & Context Budget Audit", "status": "not_started" }
+        {
+          "id": "E4.1",
+          "title": "Universal Versioned Continuation Protocol & Existing-Repo Compatibility",
+          "status": "verified"
+        },
+        {
+          "id": "E4.2",
+          "title": "Repository Reconciliation, Interruption-Safe Checkpoints & Reusable Continuity Commands",
+          "status": "verified"
+        },
+        {
+          "id": "E4.3",
+          "title": "Windows-Native Safeguard Hooks (hooks.json) & Concurrent Modification Guards",
+          "status": "verified"
+        },
+        {
+          "id": "E4.4",
+          "title": "Cross-Environment Interruption-Recovery Drill & Context Budget Audit",
+          "status": "verified"
+        }
       ]
     },
     {
@@ -119,9 +211,21 @@
       "name": "ChatGPT and GitHub Collaboration",
       "status": "not_started",
       "packages": [
-        { "id": "E5.1", "title": "Structured Bidirectional Handover Protocol & Reusable Handover/Audit Commands", "status": "not_started" },
-        { "id": "E5.2", "title": "Private GitHub Authoritative Checkpoint, Branch Ownership & PR/Audit Playbooks", "status": "not_started" },
-        { "id": "E5.3", "title": "External Input Trust-Boundary, Secret-Leak & Non-Assumption Verification", "status": "not_started" }
+        {
+          "id": "E5.1",
+          "title": "Structured Bidirectional Handover Protocol & Reusable Handover/Audit Commands",
+          "status": "not_started"
+        },
+        {
+          "id": "E5.2",
+          "title": "Private GitHub Authoritative Checkpoint, Branch Ownership & PR/Audit Playbooks",
+          "status": "not_started"
+        },
+        {
+          "id": "E5.3",
+          "title": "External Input Trust-Boundary, Secret-Leak & Non-Assumption Verification",
+          "status": "not_started"
+        }
       ]
     },
     {
@@ -129,11 +233,31 @@
       "name": "Comprehensive Practical Validation",
       "status": "not_started",
       "packages": [
-        { "id": "E6.1", "title": "Reference Multi-Stack Validation Project", "status": "not_started" },
-        { "id": "E6.2", "title": "End-to-End Autonomous Delivery Trial", "status": "not_started" },
-        { "id": "E6.3", "title": "Degradation, Sandbox & Failure-Recovery Validation", "status": "not_started" },
-        { "id": "E6.4", "title": "Independent Acceptance Audit & Scorecard", "status": "not_started" },
-        { "id": "E6.5", "title": "Two-Repository Isolation & Continuation Drill", "status": "not_started" }
+        {
+          "id": "E6.1",
+          "title": "Reference Multi-Stack Validation Project",
+          "status": "not_started"
+        },
+        {
+          "id": "E6.2",
+          "title": "End-to-End Autonomous Delivery Trial",
+          "status": "not_started"
+        },
+        {
+          "id": "E6.3",
+          "title": "Degradation, Sandbox & Failure-Recovery Validation",
+          "status": "not_started"
+        },
+        {
+          "id": "E6.4",
+          "title": "Independent Acceptance Audit & Scorecard",
+          "status": "not_started"
+        },
+        {
+          "id": "E6.5",
+          "title": "Two-Repository Isolation & Continuation Drill",
+          "status": "not_started"
+        }
       ]
     },
     {
@@ -141,74 +265,335 @@
       "name": "Optimization and Distribution",
       "status": "not_started",
       "packages": [
-        { "id": "E7.1", "title": "Token Budget & Routing Latency Optimization", "status": "not_started" },
-        { "id": "E7.2", "title": "Antigravity CLI Strict Validation & Global Installation Guide", "status": "not_started" },
-        { "id": "E7.3", "title": "Packaging, Versioning & Changelog Automation", "status": "not_started" },
-        { "id": "E7.4", "title": "Distribution Readiness & Release Sign-Off", "status": "not_started" }
+        {
+          "id": "E7.1",
+          "title": "Token Budget & Routing Latency Optimization",
+          "status": "not_started"
+        },
+        {
+          "id": "E7.2",
+          "title": "Antigravity CLI Strict Validation & Global Installation Guide",
+          "status": "not_started"
+        },
+        {
+          "id": "E7.3",
+          "title": "Packaging, Versioning & Changelog Automation",
+          "status": "not_started"
+        },
+        {
+          "id": "E7.4",
+          "title": "Distribution Readiness & Release Sign-Off",
+          "status": "not_started"
+        }
       ]
     }
   ],
   "artifacts": [
-    { "path": "plugin.json", "purpose": "Strict Antigravity v1 plugin manifest (v0.4.0)", "status": "verified" },
-    { "path": "assets/logo.svg", "purpose": "Square 128x128 transparent plugin logo", "status": "accepted" },
-    { "path": ".gitignore", "purpose": "Windows, Python, Node, IDE, and secret ignore rules", "status": "accepted" },
-    { "path": "README.md", "purpose": "User-facing plugin overview and repository map", "status": "verified" },
-    { "path": "AGENTS.md", "purpose": "Always-on repository rules (plain Markdown, <= 24 KB)", "status": "accepted" },
-    { "path": "START_HERE.md", "purpose": "Deterministic session onboarding and handoff guide", "status": "verified" },
-    { "path": "schemas/continuation-state.schema.json", "purpose": "JSON Schema (Draft 2020-12) for CONTINUATION_STATE.json", "status": "accepted" },
-    { "path": "schemas/routing-matrix.schema.json", "purpose": "JSON Schema (Draft 2020-12) for routing-matrix.json", "status": "verified" },
-    { "path": "schemas/agent-frontmatter.schema.json", "purpose": "JSON Schema (Draft 2020-12) for agents/*.md frontmatter", "status": "verified" },
-    { "path": "schemas/workflow-output.schema.json", "purpose": "JSON Schema (Draft 2020-12) for E3 dynamic workflow outputs", "status": "verified" },
-    { "path": "CONTINUATION_STATE.json", "purpose": "Machine-readable project state and checkpoint ledger", "status": "verified" },
-    { "path": "docs/architecture.md", "purpose": "Layered system architecture, multi-project isolation, and Antigravity primitive mapping", "status": "verified" },
-    { "path": "docs/capability-registry.md", "purpose": "Empirical inventory of installed plugins, skills, MCPs, and CLIs", "status": "verified" },
-    { "path": "docs/skill-integration-strategy.md", "purpose": "Non-duplication routing, composition, and fallback rules", "status": "accepted" },
-    { "path": "docs/routing-taxonomy.md", "purpose": "Phase E1 intents, stacks, phase slots, capability caps, and conflict rules", "status": "verified" },
-    { "path": "docs/agent-architecture.md", "purpose": "Phase E2 7-specialist subagent roster and 4-tier role boundaries", "status": "verified" },
-    { "path": "docs/workflow-architecture.md", "purpose": "Phase E3 adaptive workflow architecture & E3.1 Windows probe findings", "status": "verified" },
-    { "path": "docs/e1-verification-report.md", "purpose": "Executed E1 validation, scenario coverage, and budget report", "status": "verified" },
-    { "path": "docs/e1-audit-reconciliation.md", "purpose": "Triage and resolution of 6 independent E1 audit findings", "status": "verified" },
-    { "path": "docs/e2-audit-reconciliation.md", "purpose": "Triage and resolution of 4 independent E2 audit findings (AUD-E2-01..04)", "status": "verified" },
-    { "path": "docs/e2-verification-report.md", "purpose": "Executed E2 validation, agent tests, and bounded live subagent report", "status": "verified" },
-    { "path": "docs/e3-verification-report.md", "purpose": "Executed E3 live workflows, Windows sandbox diagnostic fix, and unit test evidence", "status": "verified" },
-    { "path": "docs/engineering-decision-register.md", "purpose": "Architectural Decision Records ADR-001 through ADR-015", "status": "verified" },
-    { "path": "docs/roadmap.md", "purpose": "Phased E0-E7 implementation package breakdown", "status": "verified" },
-    { "path": "docs/acceptance-criteria.md", "purpose": "Measurable pass/fail criteria for E0-E3 and planned gates for E4-E7", "status": "verified" },
-    { "path": "docs/validation-strategy.md", "purpose": "Multi-layer validation methodology and execution instructions", "status": "verified" },
-    { "path": "rules/AGENTS.md", "purpose": "Compact plugin runtime routing rules (plain Markdown, <= 8 KB)", "status": "verified" },
-    { "path": "skills/engineering-router/SKILL.md", "purpose": "Hybrid native-first skill, MCP & subagent router", "status": "verified" },
-    { "path": "skills/engineering-router/references/routing-matrix.json", "purpose": "Machine-readable 99-capability routing, dependency & conflict matrix", "status": "verified" },
-    { "path": "skills/engineering-router/references/fallback-playbooks.md", "purpose": "Graceful degradation playbooks for LIM-001..LIM-008", "status": "verified" },
-    { "path": "skills/engineering-router/scripts/resolve_route.py", "purpose": "Deterministic CWD-independent Python 3.12 route & drift resolver", "status": "verified" },
-    { "path": "agents/product-researcher.md", "purpose": "Read-only product intelligence & SDK documentation subagent", "status": "verified" },
-    { "path": "agents/requirements-engineer.md", "purpose": "Read-only scope decomposition & acceptance criteria subagent", "status": "verified" },
-    { "path": "agents/system-architect.md", "purpose": "Read-only system, API & schema architecture subagent", "status": "verified" },
-    { "path": "agents/software-implementer.md", "purpose": "Sandboxed TDD backend, systems & CLI implementer subagent", "status": "verified" },
-    { "path": "agents/ui-design-engineer.md", "purpose": "Sandboxed web/mobile UI & UX implementer subagent", "status": "verified" },
-    { "path": "agents/security-integration-reviewer.md", "purpose": "Behaviourally non-editing sandboxed security & test verification reviewer subagent", "status": "verified" },
-    { "path": "agents/acceptance-auditor.md", "purpose": "Strictly read-only independent acceptance auditor subagent", "status": "verified" },
-    { "path": "scripts/validate_plugin.py", "purpose": "Zero-dependency Python 3.12 repository, skill, agent, and hygiene validator", "status": "verified" },
-    { "path": "tests/test_e1_routing.py", "purpose": "25 unit tests covering 100% ecosystem mapping, CLI, 16 scenarios & audit fixes", "status": "verified" },
-    { "path": "tests/test_e2_agents.py", "purpose": "7 unit tests covering E2 agent schemas, verified tools, permission tiers & portable router paths", "status": "verified" },
-    { "path": "tests/test_e3_workflows.py", "purpose": "6 socket-free offline tests covering E3 workflow compilation, adaptive skipping, branch ownership, anti-loop & audit gates", "status": "verified" },
-    { "path": "workflows/e3_compat_probe.py", "purpose": "E3.1 live Windows run_workflow compatibility probe", "status": "verified" },
-    { "path": "workflows/discover_and_architect.py", "purpose": "E3.2 adaptive discovery-to-architecture dynamic workflow", "status": "verified" },
-    { "path": "workflows/parallel_build_verify.py", "purpose": "E3.3 DAG/disjoint-path/branch parallel build-and-verify workflow", "status": "verified" },
-    { "path": "workflows/acceptance_audit.py", "purpose": "E3.4 independent deterministic + read-only acceptance audit workflow", "status": "verified" }
+    {
+      "path": "plugin.json",
+      "purpose": "Strict Antigravity v1 plugin manifest (v0.5.0)",
+      "status": "verified"
+    },
+    {
+      "path": "assets/logo.svg",
+      "purpose": "Square 128x128 transparent plugin logo",
+      "status": "accepted"
+    },
+    {
+      "path": ".gitignore",
+      "purpose": "Windows, Python, Node, IDE, and secret ignore rules",
+      "status": "accepted"
+    },
+    {
+      "path": "README.md",
+      "purpose": "User-facing plugin overview and repository map",
+      "status": "verified"
+    },
+    {
+      "path": "AGENTS.md",
+      "purpose": "Always-on repository rules (plain Markdown, <= 24 KB)",
+      "status": "accepted"
+    },
+    {
+      "path": "START_HERE.md",
+      "purpose": "Deterministic session onboarding and handoff guide",
+      "status": "verified"
+    },
+    {
+      "path": "hooks.json",
+      "purpose": "Root Windows-native Antigravity lifecycle hooks (PreToolUse, SessionStart, PreInvocation)",
+      "status": "verified"
+    },
+    {
+      "path": "hooks/eos_hook_handler.py",
+      "purpose": "Strict camelCase protojson hook & concurrent modification guard handler",
+      "status": "verified"
+    },
+    {
+      "path": "schemas/continuation-state.schema.json",
+      "purpose": "JSON Schema (Draft 2020-12) for v2.0.0 CONTINUATION_STATE.json",
+      "status": "verified"
+    },
+    {
+      "path": "schemas/routing-matrix.schema.json",
+      "purpose": "JSON Schema (Draft 2020-12) for routing-matrix.json",
+      "status": "verified"
+    },
+    {
+      "path": "schemas/agent-frontmatter.schema.json",
+      "purpose": "JSON Schema (Draft 2020-12) for agents/*.md frontmatter",
+      "status": "verified"
+    },
+    {
+      "path": "schemas/workflow-output.schema.json",
+      "purpose": "JSON Schema (Draft 2020-12) for E3 dynamic workflow outputs (v1.1.0)",
+      "status": "verified"
+    },
+    {
+      "path": "CONTINUATION_STATE.json",
+      "purpose": "Machine-readable project state and checkpoint ledger",
+      "status": "verified"
+    },
+    {
+      "path": "docs/architecture.md",
+      "purpose": "Layered system architecture, multi-project isolation, and Antigravity primitive mapping",
+      "status": "verified"
+    },
+    {
+      "path": "docs/capability-registry.md",
+      "purpose": "Empirical inventory of installed plugins, skills, MCPs, and CLIs",
+      "status": "verified"
+    },
+    {
+      "path": "docs/skill-integration-strategy.md",
+      "purpose": "Non-duplication routing, composition, and fallback rules",
+      "status": "accepted"
+    },
+    {
+      "path": "docs/routing-taxonomy.md",
+      "purpose": "Phase E1 intents, stacks, phase slots, capability caps, and conflict rules",
+      "status": "verified"
+    },
+    {
+      "path": "docs/agent-architecture.md",
+      "purpose": "Phase E2 7-specialist subagent roster and 4-tier role boundaries",
+      "status": "verified"
+    },
+    {
+      "path": "docs/workflow-architecture.md",
+      "purpose": "Phase E3 adaptive workflow architecture, timeouts & E3.1 Windows probe findings",
+      "status": "verified"
+    },
+    {
+      "path": "docs/continuity-protocol.md",
+      "purpose": "Phase E4 universal v2.0.0 continuation protocol & multi-repo recovery rules",
+      "status": "verified"
+    },
+    {
+      "path": "docs/e1-verification-report.md",
+      "purpose": "Executed E1 validation, scenario coverage, and budget report",
+      "status": "verified"
+    },
+    {
+      "path": "docs/e1-audit-reconciliation.md",
+      "purpose": "Triage and resolution of 6 independent E1 audit findings",
+      "status": "verified"
+    },
+    {
+      "path": "docs/e2-audit-reconciliation.md",
+      "purpose": "Triage and resolution of 4 independent E2 audit findings (AUD-E2-01..04)",
+      "status": "verified"
+    },
+    {
+      "path": "docs/e2-verification-report.md",
+      "purpose": "Executed E2 validation, agent tests, and bounded live subagent report",
+      "status": "verified"
+    },
+    {
+      "path": "docs/e3-verification-report.md",
+      "purpose": "Executed E3 live workflows, Windows sandbox diagnostic fix, and unit test evidence",
+      "status": "verified"
+    },
+    {
+      "path": "docs/e3-audit-reconciliation.md",
+      "purpose": "Triage and resolution of 6 independent E3 audit findings (AUD-E3-01..06)",
+      "status": "verified"
+    },
+    {
+      "path": "docs/e4-verification-report.md",
+      "purpose": "Executed E4 continuity, two-repo isolation, hook & recovery evidence",
+      "status": "verified"
+    },
+    {
+      "path": "docs/engineering-decision-register.md",
+      "purpose": "Architectural Decision Records ADR-001 through ADR-017",
+      "status": "verified"
+    },
+    {
+      "path": "docs/roadmap.md",
+      "purpose": "Phased E0-E7 implementation package breakdown",
+      "status": "verified"
+    },
+    {
+      "path": "docs/acceptance-criteria.md",
+      "purpose": "Measurable pass/fail criteria for E0-E4 and planned gates for E5-E7",
+      "status": "verified"
+    },
+    {
+      "path": "docs/validation-strategy.md",
+      "purpose": "Multi-layer validation methodology and execution instructions",
+      "status": "verified"
+    },
+    {
+      "path": "rules/AGENTS.md",
+      "purpose": "Compact plugin runtime routing rules (plain Markdown, <= 8 KB)",
+      "status": "verified"
+    },
+    {
+      "path": "skills/engineering-router/SKILL.md",
+      "purpose": "Hybrid native-first skill, MCP & subagent router",
+      "status": "verified"
+    },
+    {
+      "path": "skills/engineering-router/references/routing-matrix.json",
+      "purpose": "Machine-readable 99-capability routing, dependency & conflict matrix",
+      "status": "verified"
+    },
+    {
+      "path": "skills/engineering-router/references/fallback-playbooks.md",
+      "purpose": "Graceful degradation playbooks for LIM-001..LIM-008",
+      "status": "verified"
+    },
+    {
+      "path": "skills/engineering-router/scripts/resolve_route.py",
+      "purpose": "Deterministic CWD-independent Python 3.12 route & drift resolver",
+      "status": "verified"
+    },
+    {
+      "path": "skills/eos-init/SKILL.md",
+      "purpose": "E4 non-destructive continuity initialization & v1->v2 migration skill",
+      "status": "verified"
+    },
+    {
+      "path": "skills/eos-continue/SKILL.md",
+      "purpose": "E4 cross-environment state reconciliation & recovery skill",
+      "status": "verified"
+    },
+    {
+      "path": "skills/eos-checkpoint/SKILL.md",
+      "purpose": "E4 atomic verification-tied checkpoint & branch lease skill",
+      "status": "verified"
+    },
+    {
+      "path": "skills/eos-status/SKILL.md",
+      "purpose": "E4 deterministic integrity & local-vs-published status skill",
+      "status": "verified"
+    },
+    {
+      "path": "agents/product-researcher.md",
+      "purpose": "Read-only product intelligence & SDK documentation subagent",
+      "status": "verified"
+    },
+    {
+      "path": "agents/requirements-engineer.md",
+      "purpose": "Read-only scope decomposition & acceptance criteria subagent",
+      "status": "verified"
+    },
+    {
+      "path": "agents/system-architect.md",
+      "purpose": "Read-only system, API & schema architecture subagent",
+      "status": "verified"
+    },
+    {
+      "path": "agents/software-implementer.md",
+      "purpose": "Sandboxed TDD backend, systems & CLI implementer subagent",
+      "status": "verified"
+    },
+    {
+      "path": "agents/ui-design-engineer.md",
+      "purpose": "Sandboxed web/mobile UI & UX implementer subagent",
+      "status": "verified"
+    },
+    {
+      "path": "agents/security-integration-reviewer.md",
+      "purpose": "Behaviourally non-editing sandboxed security & test verification reviewer subagent",
+      "status": "verified"
+    },
+    {
+      "path": "agents/acceptance-auditor.md",
+      "purpose": "Strictly read-only independent acceptance auditor subagent",
+      "status": "verified"
+    },
+    {
+      "path": "scripts/validate_plugin.py",
+      "purpose": "Zero-dependency Python 3.12 repository, skill, agent, workflow, hook, and hygiene validator",
+      "status": "verified"
+    },
+    {
+      "path": "scripts/eos_continuity.py",
+      "purpose": "Universal v2.0.0 continuation, migration, integrity, and isolation CLI",
+      "status": "verified"
+    },
+    {
+      "path": "tests/test_e1_routing.py",
+      "purpose": "25 unit tests covering 100% ecosystem mapping, CLI, 16 scenarios & audit fixes",
+      "status": "verified"
+    },
+    {
+      "path": "tests/test_e2_agents.py",
+      "purpose": "7 unit tests covering E2 agent schemas, verified tools, permission tiers & portable router paths",
+      "status": "verified"
+    },
+    {
+      "path": "tests/test_e3_workflows.py",
+      "purpose": "11 socket-free offline tests covering E3 workflow compilation, adaptive skipping, branch ownership, containment, corroboration & deadlines",
+      "status": "verified"
+    },
+    {
+      "path": "tests/test_e4_continuity.py",
+      "purpose": "7 E4 tests covering v2.0.0 integrity, non-destructive overlay, two-repo isolation, Windows cmd hooks & recovery",
+      "status": "verified"
+    },
+    {
+      "path": "workflows/e3_compat_probe.py",
+      "purpose": "E3.1 live Windows run_workflow compatibility probe",
+      "status": "verified"
+    },
+    {
+      "path": "workflows/discover_and_architect.py",
+      "purpose": "E3.2 adaptive discovery-to-architecture dynamic workflow",
+      "status": "verified"
+    },
+    {
+      "path": "workflows/parallel_build_verify.py",
+      "purpose": "E3.3 DAG/disjoint-path/branch parallel build-and-verify workflow",
+      "status": "verified"
+    },
+    {
+      "path": "workflows/acceptance_audit.py",
+      "purpose": "E3.4 independent deterministic + read-only acceptance audit workflow",
+      "status": "verified"
+    }
   ],
   "verification": {
-    "lastRunAt": "2026-12-09T13:06:00+02:00",
-    "validatorCommand": "python scripts/validate_plugin.py; python -m unittest discover -s tests -v",
+    "lastRunAt": "2026-12-09T13:26:29+02:00",
+    "validatorCommand": "python scripts/validate_plugin.py; python -m unittest discover -s tests -v; python scripts/eos_continuity.py verify-integrity --repo .",
     "status": "passed",
-    "checksPassed": 82,
+    "checksPassed": 97,
     "checksFailed": 0,
-    "evidenceSummary": "44/44 validate_plugin.py checks passed (strict v1 plugin.json v0.4.0, 99-capability DAG, 7 agents/*.md across 4 permission tiers with portable router bodies, workflow-output.schema.json + 4 top-level-await stdlib workflows/*.py, zero local paths/recovery leaks, E4-E7 strictly not_started) and 38/38 socket-free unit tests passed (25 E1 + 7 E2 + 6 E3), plus 5 bounded live run_workflow executions (E3.1 probe, E3.2 adaptive discover_and_architect, E3.3 parallel branch + duplicate-root-cause halt, E3.4 clean PASS and planted-regression FAIL).",
+    "evidenceSummary": "47/47 validate_plugin.py checks passed (v0.5.0 manifest, v2.0.0 continuity schema + SHA-256 integrity, 5 skills, 7 agents across 4 permission tiers, 4 workflows + v1.1.0 schema, root hooks.json, zero local paths, E5-E7 strictly not_started) and 50/50 offline unit tests passed (25 E1 + 7 E2 + 11 E3 + 7 E4), plus 5 bounded live E3 run_workflow executions.",
     "unexecutedChecks": [
       "agy plugin validate --strict . (agy CLI not on PATH)",
       "Live global plugin auto-discovery (~/.gemini/config/plugins/) for skills/, rules/, and agents/*.md deferred per ADR-008",
       "Resolving workspace agents/*.md as run_workflow custom type_name once plugin is globally installed (LIM-008, deferred to E7.2)",
       "Live multi-wave code-editing branch merge-back trial on an isolated client repository (deferred to E6)"
-    ]
+    ],
+    "sourceRevision": {
+      "headSha": "83d73d9c94aaa2ebf11682c48500d626322cdbcc",
+      "treeHash": "732845145d58d91474a41c96da871b0e6c83627f",
+      "sourceTreeSha256": "14b2e92ad15b4cacc52c21b0d5a8441b664135f882b1d7bf6eeb451d8f5e281f",
+      "workingTreeClean": false
+    }
   },
   "knownLimitations": [
     {
@@ -264,6 +649,110 @@
       "severity": "low",
       "summary": "Python 3.12 asyncio.run() inside Windows Standard Sandbox creates a ProactorEventLoop socket.socketpair() loopback connection that blocks indefinitely on accept().",
       "mitigation": "Avoid asyncio in offline sandboxed unit tests; drive workflow coroutines via a bounded socket-free stepper (_run_coro) and put explicit timeouts on subprocess calls."
+    },
+    {
+      "id": "LIM-010",
+      "severity": "low",
+      "summary": "Antigravity run_workflow agent() provides no native per-call wall-clock timeout argument.",
+      "mitigation": "Enforce hard OS timeouts on local subprocesses and hooks.json handlers, and enforce cooperative deadline_sec bounds between workflow stages, waves, and retries."
     }
-  ]
+  ],
+  "blockers": [],
+  "interruptedOperation": null,
+  "branchOwnership": {
+    "activeBranch": "main",
+    "ownerAgent": "unassigned",
+    "leaseAcquiredAt": "2026-12-09T13:24:56+02:00",
+    "ownedPaths": [],
+    "concurrentModificationGuard": true
+  },
+  "checkpoints": {
+    "local": {
+      "initialized": true,
+      "branch": "main",
+      "headSha": "83d73d9c94aaa2ebf11682c48500d626322cdbcc",
+      "treeHash": "732845145d58d91474a41c96da871b0e6c83627f",
+      "dirty": true,
+      "unpushedCommits": 1,
+      "checkpointTag": "e4-continuity"
+    },
+    "published": {
+      "remoteName": "origin",
+      "remoteUrl": "https://github.com/Sonkhe-Shongwe/Engineering-OS",
+      "visibility": "public",
+      "remoteHeadSha": "58a085afeb83cc2526feca3056123595013c82b5",
+      "publishedTag": "e3-workflows",
+      "remotePublished": true,
+      "synchronized": false
+    },
+    "globallyInstalled": false
+  },
+  "nextAuthorizedAction": "Await explicit Phase E5 authorization before building /eos-handover and /eos-audit",
+  "historicalContextRefs": [
+    {
+      "path": "START_HERE.md",
+      "role": "Human and agent onboarding entrypoint"
+    },
+    {
+      "path": "AGENTS.md",
+      "role": "Repository-scoped governance rules"
+    },
+    {
+      "path": "docs/architecture.md",
+      "role": "System architecture"
+    },
+    {
+      "path": "docs/engineering-decision-register.md",
+      "role": "Architectural Decision Records"
+    },
+    {
+      "path": "docs/acceptance-criteria.md",
+      "role": "Measurable acceptance criteria"
+    },
+    {
+      "path": "docs/roadmap.md",
+      "role": "Phased roadmap and deliverables"
+    }
+  ],
+  "existingGovernance": {
+    "overlayMode": true,
+    "preservedFiles": [
+      "AGENTS.md",
+      "START_HERE.md",
+      "docs/architecture.md",
+      "docs/engineering-decision-register.md"
+    ],
+    "ciPipelines": [],
+    "branchProtectionsDetected": false,
+    "migratedFromSchemaVersion": "1.0.0"
+  },
+  "environmentSnapshot": {
+    "capturedAt": "2026-12-09T11:36:53+02:00",
+    "os": "Windows",
+    "shell": "PowerShell 5.1.26100.9818",
+    "tools": {
+      "git": "2.55.0.windows.5",
+      "python": "3.12.3",
+      "python3": "broken Windows Store alias (ResourceUnavailable)",
+      "node": "v24.22.0",
+      "npm": "present (npm.ps1 / npx.ps1)",
+      "uv": "present (uv.exe)",
+      "agy": "not found on PATH",
+      "jq": "not installed",
+      "gh": "installed on host; blocked inside sandbox (config.yml access denied)",
+      "bash": "WindowsApps\\bash.exe (WSL launcher)"
+    },
+    "ecosystemCounts": {
+      "totalDiscoveredSkills": 92,
+      "builtInSkills": 13,
+      "installedPlugins": 6,
+      "standaloneGlobalSkills": 37,
+      "activeMcpServers": 3,
+      "degradedPlugins": 1
+    }
+  },
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalSha256": "15d3f25b10db7d7a10f9099b93e5471a96828d1adf41b67c6ede24f22b2f2164"
+  }
 }

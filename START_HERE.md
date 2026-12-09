@@ -4,10 +4,10 @@ Welcome to **Engineering-OS**. This file provides a deterministic starting point
 
 ## 1. Current State (60-Second Orientation)
 
-- **Repository:** Public Antigravity plugin repository (`engineering-os` `v0.4.0`) — https://github.com/Sonkhe-Shongwe/Engineering-OS.
-- **Completed Scope:** **Phase E0 (`accepted`)**, **Phase E1 — Intelligent Skill Routing (`verified`, audit-reconciled)**, **Phase E2 — Specialist Engineering Agents (`verified`, audit-reconciled)**, and **Phase E3 — Dynamic Engineering Workflows (`verified`)** (`E3.1`–`E3.4`).
-- **Not Yet Implemented:** Phases `E4`–`E7` (continuity hooks/skills, ChatGPT/GitHub handovers, two-repository practical validation trial, and distribution).
-- **Next Authorized Package:** `E4.1 — Universal Versioned Continuation Protocol & Existing-Repo Compatibility` (requires explicit user authorization to begin Phase E4).
+- **Repository:** Public Antigravity plugin repository (`engineering-os` `v0.5.0`) — https://github.com/Sonkhe-Shongwe/Engineering-OS.
+- **Completed Scope:** **Phase E0 (`accepted`)**, **Phase E1 (`verified`, audit-reconciled)**, **Phase E2 (`verified`, audit-reconciled)**, **Phase E3 (`verified`, audit-reconciled)**, and **Phase E4 — Project Intelligence and Continuity (`verified`)** (`E4.1`–`E4.4`).
+- **Not Yet Implemented:** Phases `E5`–`E7` (ChatGPT/GitHub handovers & `/eos-handover`/`/eos-audit`, two-repository practical validation trial, and optimization/distribution).
+- **Next Authorized Package:** `E5.1 — Structured Bidirectional Handover Protocol & Reusable Handover/Audit Commands` (requires explicit user authorization to begin Phase E5).
 
 ## 2. Ordered Reading Sequence
 
@@ -24,13 +24,15 @@ Read these files in order at the start of any new session:
 
 | File | Purpose |
 | :--- | :--- |
-| [plugin.json](plugin.json) | Strict Antigravity v1 plugin manifest (`name: "engineering-os"`, `v0.4.0`) |
+| [plugin.json](plugin.json) | Strict Antigravity v1 plugin manifest (`name: "engineering-os"`, `v0.5.0`) |
+| [hooks.json](hooks.json) | Root Windows-native Antigravity lifecycle hooks (`PreToolUse`, `SessionStart`, `PreInvocation`) |
 | [README.md](README.md) | User-facing overview and repository directory guide |
 | [AGENTS.md](AGENTS.md) | Repository-scoped workspace rules (plain Markdown, `< 24 KB`) |
 | [rules/AGENTS.md](rules/AGENTS.md) | Compact plugin runtime routing rules (plain Markdown, `< 8 KB`) |
 | [skills/engineering-router/SKILL.md](skills/engineering-router/SKILL.md) | Intelligent hybrid skill, MCP & subagent router |
 | [docs/agent-architecture.md](docs/agent-architecture.md) | Phase E2 7-specialist subagent roster and 4-tier role boundaries |
-| [docs/workflow-architecture.md](docs/workflow-architecture.md) | Phase E3 adaptive workflow architecture & `E3.1` probe findings |
+| [docs/workflow-architecture.md](docs/workflow-architecture.md) | Phase E3 adaptive workflow architecture, timeouts & `E3.1` probe findings |
+| [docs/continuity-protocol.md](docs/continuity-protocol.md) | Phase E4 universal `v2.0.0` continuation protocol & recovery rules |
 | [CONTINUATION_STATE.json](CONTINUATION_STATE.json) | Persistent checkpoint state validated against [schemas/continuation-state.schema.json](schemas/continuation-state.schema.json) |
 | [docs/architecture.md](docs/architecture.md) | Layered architecture and Antigravity primitive mapping |
 | [docs/capability-registry.md](docs/capability-registry.md) | Observed status of 92 skills, 6 plugins, 3 MCP servers, and host CLIs |
@@ -41,14 +43,18 @@ Read these files in order at the start of any new session:
 | [docs/e2-verification-report.md](docs/e2-verification-report.md) | Executed E2 validation, agent tests, and bounded live subagent report |
 | [docs/e2-audit-reconciliation.md](docs/e2-audit-reconciliation.md) | Triage & resolution of 4 independent E2 audit findings (`AUD-E2-01`–`04`) |
 | [docs/e3-verification-report.md](docs/e3-verification-report.md) | Executed E3 live workflows, Windows sandbox fix & unit evidence |
-| [docs/engineering-decision-register.md](docs/engineering-decision-register.md) | `ADR-001` through `ADR-015` |
+| [docs/e3-audit-reconciliation.md](docs/e3-audit-reconciliation.md) | Triage & resolution of 6 independent E3 audit findings (`AUD-E3-01`–`06`) |
+| [docs/e4-verification-report.md](docs/e4-verification-report.md) | Executed E4 continuity, two-repo isolation, hook & recovery evidence |
+| [docs/engineering-decision-register.md](docs/engineering-decision-register.md) | `ADR-001` through `ADR-017` |
 | [docs/roadmap.md](docs/roadmap.md) | Measurable packages for Phases `E0`–`E7` |
 | [docs/acceptance-criteria.md](docs/acceptance-criteria.md) | Objective pass/fail acceptance gates |
 | [docs/validation-strategy.md](docs/validation-strategy.md) | Multi-layer validation protocol and known test gaps |
-| [scripts/validate_plugin.py](scripts/validate_plugin.py) | Automated Windows-native schema, link, budget, and state validator |
+| [scripts/validate_plugin.py](scripts/validate_plugin.py) | Automated Windows-native schema, link, budget, hook, and state validator |
+| [scripts/eos_continuity.py](scripts/eos_continuity.py) | Universal `v2.0.0` continuation, migration, integrity & checkpoint CLI |
 | [tests/test_e1_routing.py](tests/test_e1_routing.py) | Deterministic coverage, CLI, 16 scenarios, and audit regression tests |
 | [tests/test_e2_agents.py](tests/test_e2_agents.py) | E2 agent schema, 4-tier tool boundary, and portability tests |
-| [tests/test_e3_workflows.py](tests/test_e3_workflows.py) | E3 socket-free offline workflow, adaptive gate, and regression tests |
+| [tests/test_e3_workflows.py](tests/test_e3_workflows.py) | E3 socket-free offline workflow, adaptive gate, and audit regression tests |
+| [tests/test_e4_continuity.py](tests/test_e4_continuity.py) | E4 `v2.0.0` schema, non-destructive overlay, two-repo, hook & recovery tests |
 
 ## 4. Local Verification Commands
 
@@ -62,10 +68,10 @@ git log -1 --stat
 git tag -l
 ```
 
-## 5. Resuming Work (Phase E4 Handoff)
+## 5. Resuming Work (Phase E5 Handoff)
 
-When the user authorizes **Phase E4 (Project Intelligence and Continuity)**:
+When the user authorizes **Phase E5 (ChatGPT and GitHub Collaboration)**:
 
-1. Confirm `python scripts/validate_plugin.py` and `python -m unittest discover -s tests -v` pass on the clean `e3-workflows` baseline.
-2. Execute package `E4.1` per [docs/roadmap.md](docs/roadmap.md) and [docs/architecture.md](docs/architecture.md) (including multi-project isolation & `frameworkVersion` compatibility).
+1. Confirm `python scripts/validate_plugin.py`, `python scripts/eos_continuity.py verify-integrity --repo .`, and `python -m unittest discover -s tests -v` pass on the clean `e4-continuity` baseline.
+2. Execute package `E5.1` per [docs/roadmap.md](docs/roadmap.md) and [docs/continuity-protocol.md](docs/continuity-protocol.md).
 3. Record all changes and verification results in [CONTINUATION_STATE.json](CONTINUATION_STATE.json) before concluding.

@@ -1,26 +1,62 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "schemas/continuation-state.schema.json",
-  "title": "Engineering-OS Continuation State",
-  "description": "Machine-readable continuity, package progress, environment snapshot, and verification ledger for Engineering-OS.",
+  "title": "Engineering-OS Universal Continuation State (v2.0.0)",
+  "description": "Provider-neutral, versioned project intelligence, verification, branch-ownership, and interruption-recovery ledger for Antigravity, ChatGPT, and compatible agents.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schemaVersion",
+    "frameworkVersion",
+    "minCompatibleFrameworkVersion",
+    "repositoryIdentity",
     "project",
     "currentPhase",
-    "nextAuthorizedPackage",
-    "git",
-    "environmentSnapshot",
+    "activePackage",
+    "authorization",
+    "requirementsAndAcceptance",
+    "architectureAndDecisions",
     "phases",
     "artifacts",
     "verification",
-    "knownLimitations"
+    "knownLimitations",
+    "blockers",
+    "interruptedOperation",
+    "branchOwnership",
+    "checkpoints",
+    "nextAuthorizedAction",
+    "historicalContextRefs",
+    "existingGovernance",
+    "environmentSnapshot",
+    "integrity"
   ],
   "properties": {
     "schemaVersion": {
       "type": "string",
+      "const": "2.0.0"
+    },
+    "frameworkVersion": {
+      "type": "string",
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "minCompatibleFrameworkVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "repositoryIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "displayName", "remoteUrl", "defaultBranch", "visibility"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "displayName": { "type": "string", "minLength": 1 },
+        "remoteUrl": { "type": ["string", "null"] },
+        "defaultBranch": { "type": "string", "minLength": 1 },
+        "visibility": {
+          "type": ["string", "null"],
+          "enum": ["local", "private", "public", null]
+        }
+      }
     },
     "project": {
       "type": "object",
@@ -38,7 +74,7 @@
       "additionalProperties": false,
       "required": ["id", "name", "status"],
       "properties": {
-        "id": { "type": "string", "pattern": "^E[0-7]$" },
+        "id": { "type": "string", "minLength": 1 },
         "name": { "type": "string" },
         "status": {
           "type": "string",
@@ -46,72 +82,81 @@
         }
       }
     },
-    "nextAuthorizedPackage": {
+    "activePackage": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "phase", "title", "prerequisites", "authorizationRequired"],
+      "required": ["id", "title", "status"],
       "properties": {
         "id": { "type": "string" },
-        "phase": { "type": "string", "pattern": "^E[0-7]$" },
         "title": { "type": "string" },
-        "prerequisites": {
+        "status": {
+          "type": "string",
+          "enum": ["not_started", "in_progress", "implemented", "verified", "accepted"]
+        }
+      }
+    },
+    "authorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authorizedPhases", "nextAuthorizedPackage", "approvalRequiredFor"],
+      "properties": {
+        "authorizedPhases": {
           "type": "array",
           "items": { "type": "string" }
         },
-        "authorizationRequired": { "type": "boolean" }
-      }
-    },
-    "git": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "initialized",
-        "branch",
-        "checkpointTag",
-        "remotePublished",
-        "globallyInstalled"
-      ],
-      "properties": {
-        "initialized": { "type": "boolean" },
-        "branch": { "type": "string" },
-        "checkpointTag": { "type": ["string", "null"] },
-        "remoteName": { "type": ["string", "null"] },
-        "remoteUrl": { "type": ["string", "null"] },
-        "visibility": {
-          "type": ["string", "null"],
-          "enum": ["local", "private", "public", null]
-        },
-        "remotePublished": { "type": "boolean" },
-        "globallyInstalled": { "type": "boolean" }
-      }
-    },
-    "environmentSnapshot": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["capturedAt", "os", "shell", "tools", "ecosystemCounts"],
-      "properties": {
-        "capturedAt": { "type": "string" },
-        "os": { "type": "string" },
-        "shell": { "type": "string" },
-        "tools": {
+        "nextAuthorizedPackage": {
           "type": "object",
-          "additionalProperties": { "type": "string" }
+          "additionalProperties": false,
+          "required": ["id", "phase", "title", "prerequisites", "authorizationRequired"],
+          "properties": {
+            "id": { "type": "string" },
+            "phase": { "type": "string" },
+            "title": { "type": "string" },
+            "prerequisites": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "authorizationRequired": { "type": "boolean" }
+          }
         },
-        "ecosystemCounts": {
-          "type": "object",
-          "additionalProperties": { "type": "integer", "minimum": 0 }
+        "approvalRequiredFor": {
+          "type": "array",
+          "items": { "type": "string" }
         }
+      }
+    },
+    "requirementsAndAcceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["specRefs", "acceptanceCriteriaRef", "summary"],
+      "properties": {
+        "specRefs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "acceptanceCriteriaRef": { "type": ["string", "null"] },
+        "summary": { "type": "string" }
+      }
+    },
+    "architectureAndDecisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["architectureRef", "decisionRegisterRef", "latestAdr"],
+      "properties": {
+        "architectureRef": { "type": ["string", "null"] },
+        "decisionRegisterRef": { "type": ["string", "null"] },
+        "latestAdr": { "type": ["string", "null"] }
       }
     },
     "phases": {
       "type": "array",
-      "minItems": 8,
+      "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": ["id", "name", "status", "packages"],
         "properties": {
-          "id": { "type": "string", "pattern": "^E[0-7]$" },
+          "id": { "type": "string" },
           "name": { "type": "string" },
           "status": {
             "type": "string",
@@ -163,7 +208,8 @@
         "checksPassed",
         "checksFailed",
         "evidenceSummary",
-        "unexecutedChecks"
+        "unexecutedChecks",
+        "sourceRevision"
       ],
       "properties": {
         "lastRunAt": { "type": "string" },
@@ -175,6 +221,17 @@
         "unexecutedChecks": {
           "type": "array",
           "items": { "type": "string" }
+        },
+        "sourceRevision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["headSha", "treeHash", "sourceTreeSha256", "workingTreeClean"],
+          "properties": {
+            "headSha": { "type": ["string", "null"] },
+            "treeHash": { "type": ["string", "null"] },
+            "sourceTreeSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "workingTreeClean": { "type": "boolean" }
+          }
         }
       }
     },
@@ -190,6 +247,188 @@
           "summary": { "type": "string" },
           "mitigation": { "type": "string" }
         }
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "summary", "severity", "blockingTarget"],
+        "properties": {
+          "id": { "type": "string" },
+          "summary": { "type": "string" },
+          "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+          "blockingTarget": { "type": "string" }
+        }
+      }
+    },
+    "interruptedOperation": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": [
+        "operationId",
+        "phase",
+        "package",
+        "startedAt",
+        "lastSafeStep",
+        "pendingSteps",
+        "resumeHint"
+      ],
+      "properties": {
+        "operationId": { "type": "string" },
+        "phase": { "type": "string" },
+        "package": { "type": "string" },
+        "startedAt": { "type": "string" },
+        "lastSafeStep": { "type": "string" },
+        "pendingSteps": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "resumeHint": { "type": "string" }
+      }
+    },
+    "branchOwnership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "activeBranch",
+        "ownerAgent",
+        "leaseAcquiredAt",
+        "ownedPaths",
+        "concurrentModificationGuard"
+      ],
+      "properties": {
+        "activeBranch": { "type": "string" },
+        "ownerAgent": { "type": "string" },
+        "leaseAcquiredAt": { "type": "string" },
+        "ownedPaths": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "concurrentModificationGuard": { "type": "boolean" }
+      }
+    },
+    "checkpoints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["local", "published", "globallyInstalled"],
+      "properties": {
+        "local": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "initialized",
+            "branch",
+            "headSha",
+            "treeHash",
+            "dirty",
+            "unpushedCommits",
+            "checkpointTag"
+          ],
+          "properties": {
+            "initialized": { "type": "boolean" },
+            "branch": { "type": "string" },
+            "headSha": { "type": ["string", "null"] },
+            "treeHash": { "type": ["string", "null"] },
+            "dirty": { "type": "boolean" },
+            "unpushedCommits": { "type": "integer", "minimum": 0 },
+            "checkpointTag": { "type": ["string", "null"] }
+          }
+        },
+        "published": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "remoteName",
+            "remoteUrl",
+            "visibility",
+            "remoteHeadSha",
+            "publishedTag",
+            "remotePublished",
+            "synchronized"
+          ],
+          "properties": {
+            "remoteName": { "type": ["string", "null"] },
+            "remoteUrl": { "type": ["string", "null"] },
+            "visibility": {
+              "type": ["string", "null"],
+              "enum": ["local", "private", "public", null]
+            },
+            "remoteHeadSha": { "type": ["string", "null"] },
+            "publishedTag": { "type": ["string", "null"] },
+            "remotePublished": { "type": "boolean" },
+            "synchronized": { "type": "boolean" }
+          }
+        },
+        "globallyInstalled": { "type": "boolean" }
+      }
+    },
+    "nextAuthorizedAction": {
+      "type": "string",
+      "minLength": 1
+    },
+    "historicalContextRefs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "role"],
+        "properties": {
+          "path": { "type": "string" },
+          "role": { "type": "string" }
+        }
+      }
+    },
+    "existingGovernance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "overlayMode",
+        "preservedFiles",
+        "ciPipelines",
+        "branchProtectionsDetected",
+        "migratedFromSchemaVersion"
+      ],
+      "properties": {
+        "overlayMode": { "type": "boolean" },
+        "preservedFiles": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "ciPipelines": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "branchProtectionsDetected": { "type": "boolean" },
+        "migratedFromSchemaVersion": { "type": ["string", "null"] }
+      }
+    },
+    "environmentSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capturedAt", "os", "shell", "tools", "ecosystemCounts"],
+      "properties": {
+        "capturedAt": { "type": "string" },
+        "os": { "type": "string" },
+        "shell": { "type": "string" },
+        "tools": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "ecosystemCounts": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["algorithm", "canonicalSha256"],
+      "properties": {
+        "algorithm": { "type": "string", "const": "sha256" },
+        "canonicalSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
       }
     }
   }
