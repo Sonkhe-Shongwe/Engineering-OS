@@ -1,0 +1,36 @@
+{
+  "schemaVersion": "1.0.0",
+  "recordType": "handover-acknowledgement",
+  "handoverId": "ho-e6-1-post-install-verified",
+  "sequence": 1,
+  "originalPacketSha256": "938d20f637ceb9ea818ba1791de2cb1b03b31895dbb0f0c6d22415c041e08959",
+  "originalHeadSha": "1b40cbd57d71f1673c598adc6b4f6e1d3b2132ad",
+  "packetPath": null,
+  "repositoryIdentity": {
+    "id": "Sonkhe-Shongwe/Engineering-OS",
+    "displayName": "Engineering-OS",
+    "remoteUrl": "https://github.com/Sonkhe-Shongwe/Engineering-OS",
+    "defaultBranch": "main",
+    "visibility": "public"
+  },
+  "status": "reconciled",
+  "acknowledgedAt": "2026-12-09T18:58:59+02:00",
+  "acknowledgedBy": "Antigravity",
+  "linkedResolutionCommitSha": "1e05ea1848965d9d8517f1e4b6bc74cc4e67d15f",
+  "verificationEvidence": {
+    "verificationStatus": "passed",
+    "verificationFreshness": "fresh",
+    "resolutionCommitSha": "1e05ea1848965d9d8517f1e4b6bc74cc4e67d15f",
+    "resolutionCommitTreeHash": "c4c7294ba66e85f9f386efceeee71fbd68d2114d",
+    "resolutionCommitSourceTreeSha256": "0ff5eaabfe5da9fba1b3ff46f0d26f5167305e33aac0690ac5ed830f833990b3",
+    "verifiedSourceTreeSha256": "0ff5eaabfe5da9fba1b3ff46f0d26f5167305e33aac0690ac5ed830f833990b3",
+    "verifiedSourceRevisionHeadSha": "1e05ea1848965d9d8517f1e4b6bc74cc4e67d15f",
+    "sourceTreeSha256": "0ff5eaabfe5da9fba1b3ff46f0d26f5167305e33aac0690ac5ed830f833990b3",
+    "validatorCommand": "python scripts/validate_plugin.py; python -m unittest discover -s tests -v; python scripts/eos_continuity.py verify-integrity --repo .; python scripts/eos_handover.py audit --repo ."
+  },
+  "notes": "Final bounded LIM-012 patch (v0.6.3) verified and checkpointed in H9",
+  "integrity": {
+    "algorithm": "sha256",
+    "canonicalSha256": "ffbdfd9a73805b549ecb2de36b91392c9eac21dd0c2e00054c32d39f86c7f2cc"
+  }
+}

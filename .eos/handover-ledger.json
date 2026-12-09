@@ -94,15 +94,27 @@
       "sourceTreeSha256": "f6beda6c4d340da9a3b1451af2c345286ab20518de3ffbcb19b7072930fb16c1",
       "findingsCount": 0,
       "requiredRemediationCount": 0,
-      "acknowledgementStatus": "pending",
-      "linkedResolutionCommitSha": null,
-      "acknowledgementHistory": [],
-      "latestAcknowledgementRecordPath": null,
-      "recordedAt": "2026-12-09T18:18:39+02:00"
+      "acknowledgementStatus": "reconciled",
+      "linkedResolutionCommitSha": "1e05ea1848965d9d8517f1e4b6bc74cc4e67d15f",
+      "acknowledgementHistory": [
+        {
+          "sequence": 1,
+          "status": "reconciled",
+          "acknowledgedAt": "2026-12-09T18:58:59+02:00",
+          "acknowledgedBy": "Antigravity",
+          "linkedResolutionCommitSha": "1e05ea1848965d9d8517f1e4b6bc74cc4e67d15f",
+          "acknowledgementRecordPath": ".eos/acknowledgements/ho-e6-1-post-install-verified-ack-001.json",
+          "recordCanonicalSha256": "ffbdfd9a73805b549ecb2de36b91392c9eac21dd0c2e00054c32d39f86c7f2cc"
+        }
+      ],
+      "latestAcknowledgementRecordPath": ".eos/acknowledgements/ho-e6-1-post-install-verified-ack-001.json",
+      "recordedAt": "2026-12-09T18:18:39+02:00",
+      "updatedAt": "2026-12-09T18:58:59+02:00",
+      "notes": "Final bounded LIM-012 patch (v0.6.3) verified and checkpointed in H9"
     }
   },
   "integrity": {
     "algorithm": "sha256",
-    "canonicalSha256": "ac25e3fd6e7c59a84a0c1b9b56dcef68623a7d317178d79d642a42d6d6d5ac29"
+    "canonicalSha256": "6453f46c617dad9f336b80ab7c6d6be23292f1e89005d2047b58898face180f6"
   }
 }

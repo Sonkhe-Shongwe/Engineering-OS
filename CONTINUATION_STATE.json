@@ -660,8 +660,8 @@
       "AcademIQ E6.2-E6.5 practical delivery and two-repository isolation trial (next product phase)"
     ],
     "sourceRevision": {
-      "headSha": "e4c5de430e98ec301bd2fea482cc969bfddecfc8",
-      "treeHash": "0cc312403c0c07288c38205aa76fd679107f2afa",
+      "headSha": "1e05ea1848965d9d8517f1e4b6bc74cc4e67d15f",
+      "treeHash": "c4c7294ba66e85f9f386efceeee71fbd68d2114d",
       "sourceTreeSha256": "0ff5eaabfe5da9fba1b3ff46f0d26f5167305e33aac0690ac5ed830f833990b3",
       "workingTreeClean": true
     }
@@ -753,8 +753,8 @@
     "local": {
       "initialized": true,
       "branch": "main",
-      "headSha": "e4c5de430e98ec301bd2fea482cc969bfddecfc8",
-      "treeHash": "0cc312403c0c07288c38205aa76fd679107f2afa",
+      "headSha": "1e05ea1848965d9d8517f1e4b6bc74cc4e67d15f",
+      "treeHash": "c4c7294ba66e85f9f386efceeee71fbd68d2114d",
       "dirty": false,
       "unpushedCommits": 0,
       "behindCommits": 0,
@@ -765,7 +765,7 @@
       "remoteName": "origin",
       "remoteUrl": "https://github.com/Sonkhe-Shongwe/Engineering-OS",
       "visibility": "public",
-      "remoteHeadSha": "e4c5de430e98ec301bd2fea482cc969bfddecfc8",
+      "remoteHeadSha": "1e05ea1848965d9d8517f1e4b6bc74cc4e67d15f",
       "publishedTag": "e5-collaboration",
       "remotePublished": true,
       "remoteSyncSource": "live_remote_verified",
@@ -840,6 +840,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "canonicalSha256": "6d6835905470f30e726f157fc60a5bba7befac609a15109dd959b79f00438871"
+    "canonicalSha256": "5ee474255cb5011cb9f73a509eae3266ef39b8b840911835407c5c51da795748"
   }
 }
