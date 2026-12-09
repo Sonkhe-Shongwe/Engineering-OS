@@ -1,6 +1,6 @@
 # Engineering-OS Implementation Roadmap
 
-Every phase (`E0`–`E7`) is decomposed into measurable implementation packages with explicit deliverables and verification gates. **Phase E0** is `accepted` and **Phase E1** is `verified` locally; Phases `E2`–`E7` are `not_started`.
+Every phase (`E0`–`E7`) is decomposed into measurable implementation packages with explicit deliverables and verification gates. **Phase E0** is `accepted`; **Phase E1** (audit-reconciled) and **Phase E2** are `verified` locally; Phases `E3`–`E7` are `not_started`.
 
 ---
 
@@ -38,19 +38,27 @@ Every phase (`E0`–`E7`) is decomposed into measurable implementation packages 
   - *Deliverables:* [rules/AGENTS.md](../rules/AGENTS.md) (`2,999` bytes plain Markdown, no frontmatter).
   - *Verification Gate:* Combined `AGENTS.md` + `rules/AGENTS.md` measured at `6,250` bytes (`~1,563` tokens), well inside Antigravity's `24 KB` / `20,000`-token budget.
 - **`E1.4` — Deterministic Routing Scenario Verification** (`verified`)
-  - *Deliverables:* Upgraded [scripts/validate_plugin.py](../scripts/validate_plugin.py), [tests/test_e1_routing.py](../tests/test_e1_routing.py), [docs/e1-verification-report.md](e1-verification-report.md), local Git tag `e1-routing`.
-  - *Verification Gate:* `19/19` unit tests pass (`16` scenarios + `3` structural/CLI tests) and `validate_plugin.py` passes with `0` failures.
+  - *Deliverables:* Upgraded [scripts/validate_plugin.py](../scripts/validate_plugin.py), [tests/test_e1_routing.py](../tests/test_e1_routing.py), [docs/e1-verification-report.md](e1-verification-report.md), [docs/e1-audit-reconciliation.md](e1-audit-reconciliation.md), local Git tag `e1-routing`.
+  - *Verification Gate:* `24/24` unit tests pass (`16` scenarios + `3` structural/CLI tests + `5` audit regression tests) and `validate_plugin.py` passes with `0` failures.
 
 ---
 
-## Phase E2: Specialist Engineering Agents (`not_started`)
+## Phase E2: Specialist Engineering Agents (`verified`)
 
 - *Architectural Implications Considered (Design Constraint):* Enforce strict separation between implementer subagents and the read-only independent Acceptance Auditor (`tools` omit file-edit tools), and require subagent outputs to reference committed/verifiable repository evidence rather than ephemeral chat context.
 
-- **`E2.1` — Agent Role Architecture & Tool Allowlist Design:** Define non-overlapping custom subagent roles, model tiers (`flash`, `pro`, `inherit`), and exact built-in tool allowlists (avoiding Antigravity's unmapped-tool hang bug). *Gate:* Design matrix verified against live tool declarations.
-- **`E2.2` — Product, Requirements & Architecture Custom Subagents:** Author `agents/product-researcher.md`, `agents/requirements-engineer.md`, and `agents/system-architect.md`. *Gate:* Valid YAML frontmatter and schema checks.
-- **`E2.3` — Implementation, UI, Security & Integration Subagents:** Author specialist build/review subagents integrating Superpowers, Impeccable/MWG, and Trail of Bits skills. *Gate:* Frontmatter, skill-path, and read/write boundary verification.
-- **`E2.4` — Independent Acceptance Auditor Subagent & Schema Verification:** Author read-only `agents/acceptance-auditor.md` (no edit/write tools) and test invocation of each custom subagent in a controlled dry run. *Gate:* Every subagent loads and completes a bounded verification task without hanging.
+- **`E2.1` — Agent Role Architecture & Tool Allowlist Design** (`verified`)
+  - *Deliverables:* [schemas/agent-frontmatter.schema.json](../schemas/agent-frontmatter.schema.json), [docs/agent-architecture.md](agent-architecture.md).
+  - *Verification Gate:* 7 non-overlapping subagent roles with verified Antigravity built-in tool allowlists and clear `E3`/`E4`/`E5` boundaries.
+- **`E2.2` — Product, Requirements & Architecture Custom Subagents** (`verified`)
+  - *Deliverables:* [agents/product-researcher.md](../agents/product-researcher.md), [agents/requirements-engineer.md](../agents/requirements-engineer.md), [agents/system-architect.md](../agents/system-architect.md).
+  - *Verification Gate:* Frontmatter schema checks pass; all three omit `write_file`/`edit_file` and route via `engineering-router`.
+- **`E2.3` — Implementation, UI, Security & Integration Subagents** (`verified`)
+  - *Deliverables:* [agents/software-implementer.md](../agents/software-implementer.md), [agents/ui-design-engineer.md](../agents/ui-design-engineer.md), [agents/security-integration-reviewer.md](../agents/security-integration-reviewer.md).
+  - *Verification Gate:* Frontmatter, skill-path, Windows-native discipline, and read/write isolation verified.
+- **`E2.4` — Independent Acceptance Auditor Subagent & Schema Verification** (`verified`)
+  - *Deliverables:* [agents/acceptance-auditor.md](../agents/acceptance-auditor.md), [tests/test_e2_agents.py](../tests/test_e2_agents.py), [docs/e2-verification-report.md](e2-verification-report.md), Git checkpoint tag `e2-agents`.
+  - *Verification Gate:* Static validator + `test_e2_agents.py` pass (`0` failures), plus bounded live read-only runs of `eos-acceptance-auditor` and `eos-system-architect` completed without hanging.
 
 ---
 
@@ -58,7 +66,7 @@ Every phase (`E0`–`E7`) is decomposed into measurable implementation packages 
 
 - *Architectural Implications Considered (Design Constraint):* Workflow `finish` outputs must emit structured, schema-validated progress and acceptance-evidence records compatible with the universal continuation protocol, and parallel editing workflows must run on isolated `workspace="branch"` targets with explicit branch-ownership metadata.
 
-- **`E3.1` — Windows `run_workflow` Runtime Compatibility Verification:** Test `run_workflow` on this Windows host specifically checking the `python3` PATH alias behavior (`LIM-003`) and document/implement a safe Windows-compatible workaround. *Gate:* Minimal `run_workflow` hello/trajectory test succeeds on Windows.
+- **`E3.1` — Windows `run_workflow` Runtime Compatibility Verification:** Test `run_workflow` on this Windows host specifically checking the `python3` PATH alias behavior (`LIM-003`), plus `mainAgent: false` resolution and automatic `finish` tool injection alongside explicit `tools:` allowlists (`agents/*.md`). *Gate:* Minimal `run_workflow` hello/trajectory test succeeds on Windows.
 - **`E3.2` — Discovery-to-Architecture Pipeline Script:** Build `workflows/discover_and_architect.py` chaining research, requirements, and architecture agents with JSON-schema `finish` outputs. *Gate:* Successful end-to-end execution returning valid structured artifacts.
 - **`E3.3` — Parallel Build-and-Verify Workflow Script:** Build `workflows/parallel_build_verify.py` using `parallel(..., workspace="branch")` and TDD verification gates. *Gate:* Successful parallel execution and clean result aggregation.
 - **`E3.4` — Independent Audit & Release-Readiness Workflow:** Build `workflows/acceptance_audit.py` combining `differential-review`, `verification-before-completion`, and independent acceptance scoring. *Gate:* Workflow catches an intentionally planted regression in a test fixture.

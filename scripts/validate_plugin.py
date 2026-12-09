@@ -61,6 +61,47 @@ REQUIRED_E1_FILES = (
     "tests/test_e1_routing.py",
     "docs/e1-verification-report.md",
 )
+REQUIRED_E2_FILES = (
+    "schemas/agent-frontmatter.schema.json",
+    "docs/agent-architecture.md",
+    "docs/e1-audit-reconciliation.md",
+    "docs/e2-verification-report.md",
+    "tests/test_e2_agents.py",
+    "agents/product-researcher.md",
+    "agents/requirements-engineer.md",
+    "agents/system-architect.md",
+    "agents/software-implementer.md",
+    "agents/ui-design-engineer.md",
+    "agents/security-integration-reviewer.md",
+    "agents/acceptance-auditor.md",
+)
+
+VERIFIED_AGENT_TOOLS = frozenset(
+    {
+        "read_file",
+        "write_file",
+        "edit_file",
+        "run_command",
+        "search_web",
+        "call_mcp_tool",
+        "send_message",
+        "list_plugin_accounts",
+        "list_resources",
+        "read_resource",
+    }
+)
+READ_ONLY_AGENT_NAMES = frozenset(
+    {
+        "product-researcher",
+        "requirements-engineer",
+        "system-architect",
+        "security-integration-reviewer",
+        "acceptance-auditor",
+    }
+)
+AUDITOR_FORBIDDEN_TOOLS = frozenset(
+    {"write_file", "edit_file", "run_command", "call_mcp_tool", "invoke_subagent"}
+)
 
 AGENTS_MAX_BYTES = 24_000
 PLUGIN_RULES_MAX_BYTES = 8_000
@@ -294,6 +335,8 @@ def validate_required_files_and_rules(report: ValidationReport, active_phase: st
     required = list(REQUIRED_E0_FILES)
     if active_phase != "E0":
         required.extend(REQUIRED_E1_FILES)
+    if active_phase not in {"E0", "E1"}:
+        required.extend(REQUIRED_E2_FILES)
 
     missing_or_empty: list[str] = []
     for rel in required:
@@ -337,6 +380,13 @@ def validate_required_files_and_rules(report: ValidationReport, active_phase: st
         premature = [p for p in ("agents", "workflows", "hooks.json") if (ROOT / p).exists()]
         report.check(
             f"No premature E2-E4 components present in {active_phase}",
+            len(premature) == 0,
+            f"Premature paths found: {premature}",
+        )
+    elif active_phase == "E2":
+        premature = [p for p in ("workflows", "hooks.json") if (ROOT / p).exists()]
+        report.check(
+            "No premature E3-E4 components present in E2",
             len(premature) == 0,
             f"Premature paths found: {premature}",
         )
@@ -621,6 +671,157 @@ def strip_fenced_code_blocks(markdown_text: str) -> str:
     return "\n".join(lines)
 
 
+def parse_agent_frontmatter(agent_md: Path) -> tuple[dict[str, Any], str | None]:
+    """Parse YAML frontmatter (scalars, folded blocks, inline lists, and block lists) from agents/<name>.md."""
+    text = agent_md.read_text(encoding="utf-8").lstrip("\ufeff")
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return {}, "Missing opening '---' YAML frontmatter delimiter"
+
+    end_idx = None
+    for idx in range(1, len(lines)):
+        if lines[idx].strip() == "---":
+            end_idx = idx
+            break
+    if end_idx is None:
+        return {}, "Missing closing '---' YAML frontmatter delimiter"
+
+    fm_lines = lines[1:end_idx]
+    parsed: dict[str, Any] = {}
+    i = 0
+    while i < len(fm_lines):
+        line = fm_lines[i]
+        match = re.match(r"^([A-Za-z0-9_-]+):\s*(.*)$", line)
+        if not match:
+            i += 1
+            continue
+        key, value = match.group(1), match.group(2).strip()
+        if value in {">-", ">", "|", "|-"}:
+            collected: list[str] = []
+            i += 1
+            while i < len(fm_lines) and (fm_lines[i].startswith((" ", "\t")) or not fm_lines[i].strip()):
+                if fm_lines[i].strip():
+                    collected.append(fm_lines[i].strip())
+                i += 1
+            parsed[key] = " ".join(collected)
+            continue
+        if value == "":
+            items: list[str] = []
+            i += 1
+            while i < len(fm_lines):
+                item_match = re.match(r"^\s+-\s+(.+?)\s*$", fm_lines[i])
+                if not item_match:
+                    break
+                items.append(item_match.group(1).strip("\"'"))
+                i += 1
+            parsed[key] = items
+            continue
+        if value.startswith("[") and value.endswith("]"):
+            inner = value[1:-1].strip()
+            parsed[key] = (
+                [part.strip().strip("\"'") for part in inner.split(",") if part.strip()]
+                if inner
+                else []
+            )
+            i += 1
+            continue
+        if value in {"true", "false"}:
+            parsed[key] = value == "true"
+        else:
+            parsed[key] = value.strip("\"'")
+        i += 1
+    return parsed, None
+
+
+def validate_agents(report: ValidationReport) -> None:
+    """Validate schemas/agent-frontmatter.schema.json and agents/*.md contracts."""
+    agents_dir = ROOT / "agents"
+    if not agents_dir.is_dir():
+        return
+
+    schema_path = ROOT / "schemas" / "agent-frontmatter.schema.json"
+    schema_data, schema_err = load_json(schema_path)
+    report.check(
+        "agent-frontmatter.schema.json valid JSON",
+        schema_err is None and isinstance(schema_data, dict),
+        schema_err or "Expected JSON object",
+    )
+    if not isinstance(schema_data, dict):
+        return
+
+    nested = list(agents_dir.glob("*/*.md"))
+    report.check(
+        "agents/ obeys Antigravity one-level scan depth",
+        len(nested) == 0,
+        f"Too deeply nested agent files: {[str(p.relative_to(ROOT)) for p in nested]}",
+    )
+
+    allowed_keys = set(schema_data.get("properties", {}).keys())
+    required_keys = schema_data.get("required", [])
+    valid_models = set(schema_data["properties"]["model"]["enum"])
+    valid_policies = set(schema_data["properties"]["commandExecutionPolicy"]["enum"])
+
+    errors: list[str] = []
+    auditor_ok = False
+    readonly_ok = True
+
+    agent_files = sorted(agents_dir.glob("*.md"))
+    for agent_md in agent_files:
+        fm, err = parse_agent_frontmatter(agent_md)
+        rel = str(agent_md.relative_to(ROOT))
+        if err:
+            errors.append(f"{rel}: {err}")
+            continue
+        missing = [k for k in required_keys if k not in fm]
+        unknown = sorted(set(fm.keys()) - allowed_keys)
+        if missing or unknown:
+            errors.append(f"{rel}: missing={missing}, unknown={unknown}")
+            continue
+        if fm["name"] != agent_md.stem or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", str(fm["name"])):
+            errors.append(f"{rel}: mismatched/invalid name {fm['name']!r}")
+        if not isinstance(fm["description"], str) or len(fm["description"]) < 10:
+            errors.append(f"{rel}: invalid description")
+        if fm["model"] not in valid_models:
+            errors.append(f"{rel}: invalid model {fm['model']!r}")
+        if fm["commandExecutionPolicy"] not in valid_policies:
+            errors.append(f"{rel}: invalid commandExecutionPolicy {fm['commandExecutionPolicy']!r}")
+        tools = fm.get("tools")
+        if not isinstance(tools, list) or not tools:
+            errors.append(f"{rel}: tools must be non-empty list")
+            continue
+        unknown_tools = [t for t in tools if t not in VERIFIED_AGENT_TOOLS]
+        if unknown_tools:
+            errors.append(f"{rel}: unverified/unmapped tools {unknown_tools}")
+        for spath in fm.get("skills", []):
+            if not (ROOT / spath / "SKILL.md").is_file():
+                errors.append(f"{rel}: missing skill path {spath!r}")
+        if fm["name"] in READ_ONLY_AGENT_NAMES and any(t in tools for t in ("write_file", "edit_file")):
+            readonly_ok = False
+            errors.append(f"{rel}: read-only specialist includes write/edit tool")
+        if fm["name"] == "acceptance-auditor":
+            auditor_ok = (
+                fm["commandExecutionPolicy"] == "off"
+                and not any(t in tools for t in AUDITOR_FORBIDDEN_TOOLS)
+                and set(tools) == {"read_file", "send_message"}
+            )
+
+    report.check(
+        f"All {len(agent_files)} agents/*.md satisfy schema, tool allowlist, and one-level scan",
+        len(agent_files) == 7 and len(errors) == 0,
+        "; ".join(errors),
+    )
+    report.check(
+        "Read-only specialist roles omit write_file and edit_file",
+        readonly_ok,
+        "Read-only role violated",
+    )
+    report.check(
+        "acceptance-auditor enforces strict read-only independence (no write/edit/shell/MCP tools)",
+        auditor_ok,
+        "acceptance-auditor tool or execution policy isolation violated",
+    )
+
+
 def validate_markdown_links(report: ValidationReport) -> None:
     """Verify all relative Markdown file links resolve inside the repository."""
     md_files = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "START_HERE.md"]
@@ -630,6 +831,8 @@ def validate_markdown_links(report: ValidationReport) -> None:
     if (ROOT / "skills").is_dir():
         md_files.extend(sorted((ROOT / "skills").glob("*/SKILL.md")))
         md_files.extend(sorted((ROOT / "skills").glob("*/references/*.md")))
+    if (ROOT / "agents").is_dir():
+        md_files.extend(sorted((ROOT / "agents").glob("*.md")))
 
     link_re = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
     broken: list[str] = []
@@ -695,8 +898,11 @@ def validate_windows_script_hygiene(report: ValidationReport) -> None:
 
 
 def validate_no_local_paths(report: ValidationReport) -> None:
-    """Verify no machine-specific local filesystem paths leak into tracked files."""
-    local_path_re = re.compile(r"(?:[A-Za-z]:[/\\]Users[/\\]|file:///+[A-Za-z]:/)", re.IGNORECASE)
+    """Verify no machine-specific local paths or recovery artifact references leak into tracked files."""
+    local_path_re = re.compile(
+        r"(?:[A-Za-z]:[/\\]Users[/\\]|file:///+[A-Za-z]:/|\.gemini[/\\]antigravity[/\\]brain[/\\]|transcript(?:_full)?\.jsonl)",
+        re.IGNORECASE,
+    )
     self_path = Path(__file__).resolve()
     offenders: list[str] = []
     for path in sorted(ROOT.rglob("*")):
@@ -709,9 +915,9 @@ def validate_no_local_paths(report: ValidationReport) -> None:
             if local_path_re.search(line):
                 offenders.append(f"{path.relative_to(ROOT)}:{idx}")
     report.check(
-        "Repository contains zero machine-specific local user paths",
+        "Repository contains zero machine-specific local paths or recovery artifact leaks",
         len(offenders) == 0,
-        f"Local paths found: {offenders}",
+        f"Sensitive local references found: {offenders}",
     )
 
 
@@ -721,6 +927,7 @@ def main() -> int:
     active_phase = validate_continuation_state(report)
     validate_required_files_and_rules(report, active_phase)
     validate_routing_matrix(report)
+    validate_agents(report)
     validate_markdown_links(report)
     validate_windows_script_hygiene(report)
     validate_no_local_paths(report)

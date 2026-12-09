@@ -51,14 +51,28 @@ Engineering-OS strictly separates lifecycle states and never promotes a delivera
 
 ---
 
-## 4. Planned Exit Gates & Acceptance Criteria for Future Phases (`E2`–`E7`)
+## 4. Phase E2 Acceptance Matrix (Specialist Engineering Agents — `verified`)
 
-All gates and criteria below are **planned** (`not_started`) and carry zero completion credit in Phase E1:
+| ID | Criterion | Verification Method | Current State |
+| :--- | :--- | :--- | :--- |
+| `AC-E2-01` | `schemas/agent-frontmatter.schema.json` enforces strict Antigravity subagent metadata and verified built-in tool allowlists (`additionalProperties: false`). | `scripts/validate_plugin.py` & `tests/test_e2_agents.py` | `verified` |
+| `AC-E2-02` | All `7` specialist subagents sit directly under `agents/<name>.md` (one-level scan depth), match `name == file stem`, and reference existing `skills/engineering-router` paths. | `scripts/validate_plugin.py` & `tests/test_e2_agents.py` | `verified` |
+| `AC-E2-03` | Only `software-implementer` and `ui-design-engineer` carry `write_file`/`edit_file` (`commandExecutionPolicy: sandbox`); all `5` research, requirements, architecture, security-review, and audit agents omit write/edit tools. | `scripts/validate_plugin.py` & `tests/test_e2_agents.py` | `verified` |
+| `AC-E2-04` | `acceptance-auditor` enforces strict read-only independence (`tools: [read_file, send_message]`, `commandExecutionPolicy: off`, `inheritMcp: false`). | `scripts/validate_plugin.py` & `tests/test_e2_agents.py` | `verified` |
+| `AC-E2-05` | Agent instructions align with `engineering-router` (`routing-matrix.json`), Windows-native `python`/PowerShell discipline, `ADR-009` non-assumption rules, and zero dangling capability references. | `tests/test_e2_agents.py` & architectural review | `verified` |
+| `AC-E2-06` | Bounded live read-only subagent runs (`eos-acceptance-auditor` and `eos-system-architect`) execute cleanly without hanging, and surfaced findings are resolved. | [docs/e2-verification-report.md](e2-verification-report.md) | `verified` |
+| `AC-E2-07` | Independent E1 audit findings (`AUD-E1-01`–`AUD-E1-06`) are reconciled with regression tests (`24/24` E1 tests passing) and acyclic DAG validation. | [docs/e1-audit-reconciliation.md](e1-audit-reconciliation.md) | `verified` |
+| `AC-E2-08` | Configuration validation vs live global plugin discovery (`LIM-008`) and `E3.1` `run_workflow` compatibility (`mainAgent: false` / `finish`) are explicitly separated with zero premature E3 implementation. | [docs/e2-verification-report.md](e2-verification-report.md) & `validate_plugin.py` | `verified` |
 
-### Summary Exit Gates (`E2`–`E3`, `E6`–`E7`)
+---
 
-- **Phase E2 Exit Gate:** Custom subagents (`agents/*.md`) pass frontmatter/tool-name validation and complete isolated test invocations, enforcing strict role separation between implementers and a read-only `acceptance-auditor` whose findings cite committed/verifiable evidence.
-- **Phase E3 Exit Gate:** Windows `run_workflow` compatibility confirmed (`E3.1`), and discovery, parallel build/verify (`workspace="branch"` with branch-ownership metadata), and independent audit workflows run end-to-end emitting versioned continuation-compatible structured `finish` outputs.
+## 5. Planned Exit Gates & Acceptance Criteria for Future Phases (`E3`–`E7`)
+
+All gates and criteria below are **planned** (`not_started`) and carry zero completion credit in Phase E2:
+
+### Summary Exit Gates (`E3`, `E6`–`E7`)
+
+- **Phase E3 Exit Gate:** Windows `run_workflow` compatibility confirmed (`E3.1`, including `python3` alias resolution and `mainAgent: false` / `finish` handling), and discovery, parallel build/verify (`workspace="branch"` with branch-ownership metadata), and independent audit workflows run end-to-end emitting versioned continuation-compatible structured `finish` outputs.
 - **Phase E6 Exit Gate:** End-to-end autonomous delivery trial on an isolated reference project passes automated test/runtime checks and an independent acceptance audit.
 - **Phase E7 Exit Gate:** `agy plugin validate --strict .` exits `0`, token/latency targets are measured, and human release sign-off is granted prior to any global install or GitHub publish.
 

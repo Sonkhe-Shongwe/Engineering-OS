@@ -1,6 +1,6 @@
 # Engineering Decision Register
 
-Architectural Decision Records (ADRs) established in **Phase E0 (`ADR-001`–`ADR-011`)** and **Phase E1 (`ADR-012`)** on `2026-12-09` (`ADR-001`–`ADR-008` preserved; `ADR-006` and `ADR-008` reconciled with `ADR-009`–`ADR-011`).
+Architectural Decision Records (ADRs) established across **Phase E0 (`ADR-001`–`ADR-011`)**, **Phase E1 (`ADR-012`)**, and **Phase E2 (`ADR-013`)** on `2026-12-09` (`ADR-001`–`ADR-008` preserved; `ADR-006`, `ADR-008`, and `ADR-009` reconciled).
 
 ---
 
@@ -137,3 +137,14 @@ Architectural Decision Records (ADRs) established in **Phase E0 (`ADR-001`–`AD
 - **Decision:** Implement a hybrid native-first architecture (`E1.1`–`E1.4`): defer trivial single-skill prompts to Antigravity's native discovery while routing multi-domain, stack-composed, overlapping, or degraded tasks through `skills/engineering-router/` backed by a schema-validated `routing-matrix.json` (`99` capabilities) and deterministic Python `3.12` resolver (`resolve_route.py`), governed by a compact plain-Markdown `rules/AGENTS.md` (`2,999` bytes).
 - **Alternatives Considered:** Pure Markdown prose routing rules only (non-testable, prone to drift/omission across 99 capabilities); replacing Antigravity native discovery for every trivial prompt (unnecessary token and tool overhead).
 - **Consequences:** Every routing rule, dependency prerequisite, conflict arbitration, and fallback is deterministically testable offline (`tests/test_e1_routing.py`) and reusable by `E2` custom subagents and `E3` dynamic workflows without duplicating third-party skill instructions.
+
+---
+
+## ADR-013: Role-Scoped Specialist Subagents with Hard Read-Only Acceptance Auditor Separation
+
+- **Status:** Accepted
+- **Date:** `2026-12-09`
+- **Context:** Antigravity custom subagents (`agents/*.md`) hang if unmapped tool names are listed in `tools`, and permitting implementation agents to self-certify acceptance introduces grading bias.
+- **Decision:** Define **7** role-scoped custom subagents (`product-researcher`, `requirements-engineer`, `system-architect`, `software-implementer`, `ui-design-engineer`, `security-integration-reviewer`, `acceptance-auditor`) validated against `schemas/agent-frontmatter.schema.json` using strictly verified Antigravity built-in tool names. Restrict `write_file`/`edit_file` strictly to the two implementers, and isolate `acceptance-auditor` to `tools: [read_file, send_message]`, `commandExecutionPolicy: off`, `inheritMcp: false`.
+- **Alternatives Considered:** Unscoped all-tool subagents; allowing implementers or reviewers with shell access to issue final `accepted` status. Rejected due to least-privilege, hang risk, and verification bias.
+- **Consequences:** All subagents route skills through `skills/engineering-router` without duplicating third-party skill content; `E3.1` must verify `run_workflow` compatibility with `mainAgent: false` and automatic `finish` tool injection before Phase `E3` workflows ship.

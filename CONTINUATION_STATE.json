@@ -3,29 +3,29 @@
   "project": {
     "name": "engineering-os",
     "displayName": "Engineering-OS",
-    "pluginVersion": "0.2.0",
-    "repositoryScope": "Phases E0 (accepted) and E1 (verified); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS; not globally installed"
+    "pluginVersion": "0.3.0",
+    "repositoryScope": "Phases E0 (accepted), E1 (verified & audit-reconciled), and E2 (verified); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS; not globally installed"
   },
   "currentPhase": {
-    "id": "E1",
-    "name": "Intelligent Skill Routing",
+    "id": "E2",
+    "name": "Specialist Engineering Agents",
     "status": "verified"
   },
   "nextAuthorizedPackage": {
-    "id": "E2.1",
-    "phase": "E2",
-    "title": "Agent Role Architecture & Tool Allowlist Design",
+    "id": "E3.1",
+    "phase": "E3",
+    "title": "Windows run_workflow Runtime Compatibility Verification",
     "prerequisites": [
-      "Phase E1 verification and routing scenario tests pass with 0 failures",
-      "Local Git checkpoint tag e1-routing created",
-      "Explicit user authorization to begin Phase E2"
+      "Phase E2 validation, agent tests, and bounded live subagent runs pass with 0 failures",
+      "Public GitHub checkpoint tag e2-agents published and reconciled",
+      "Explicit user authorization to begin Phase E3"
     ],
     "authorizationRequired": true
   },
   "git": {
     "initialized": true,
     "branch": "main",
-    "checkpointTag": "e1-github-sync",
+    "checkpointTag": "e2-agents",
     "remoteName": "origin",
     "remoteUrl": "https://github.com/Sonkhe-Shongwe/Engineering-OS",
     "visibility": "public",
@@ -33,7 +33,7 @@
     "globallyInstalled": false
   },
   "environmentSnapshot": {
-    "capturedAt": "2026-12-09T10:36:04+02:00",
+    "capturedAt": "2026-12-09T11:36:53+02:00",
     "os": "Windows",
     "shell": "PowerShell 5.1.26100.9818",
     "tools": {
@@ -84,12 +84,12 @@
     {
       "id": "E2",
       "name": "Specialist Engineering Agents",
-      "status": "not_started",
+      "status": "verified",
       "packages": [
-        { "id": "E2.1", "title": "Agent Role Architecture & Tool Allowlist Design", "status": "not_started" },
-        { "id": "E2.2", "title": "Product, Requirements & Architecture Custom Subagents", "status": "not_started" },
-        { "id": "E2.3", "title": "Implementation, UI, Security & Integration Subagents", "status": "not_started" },
-        { "id": "E2.4", "title": "Independent Acceptance Auditor Subagent & Schema Verification", "status": "not_started" }
+        { "id": "E2.1", "title": "Agent Role Architecture & Tool Allowlist Design", "status": "verified" },
+        { "id": "E2.2", "title": "Product, Requirements & Architecture Custom Subagents", "status": "verified" },
+        { "id": "E2.3", "title": "Implementation, UI, Security & Integration Subagents", "status": "verified" },
+        { "id": "E2.4", "title": "Independent Acceptance Auditor Subagent & Schema Verification", "status": "verified" }
       ]
     },
     {
@@ -148,42 +148,55 @@
     }
   ],
   "artifacts": [
-    { "path": "plugin.json", "purpose": "Strict Antigravity v1 plugin manifest (v0.2.0)", "status": "verified" },
+    { "path": "plugin.json", "purpose": "Strict Antigravity v1 plugin manifest (v0.3.0)", "status": "verified" },
     { "path": "assets/logo.svg", "purpose": "Square 128x128 transparent plugin logo", "status": "accepted" },
     { "path": ".gitignore", "purpose": "Windows, Python, Node, IDE, and secret ignore rules", "status": "accepted" },
     { "path": "README.md", "purpose": "User-facing plugin overview and repository map", "status": "verified" },
-    { "path": "AGENTS.md", "purpose": "Always-on repository rules (plain Markdown, 3251 bytes)", "status": "accepted" },
+    { "path": "AGENTS.md", "purpose": "Always-on repository rules (plain Markdown, <= 24 KB)", "status": "accepted" },
     { "path": "START_HERE.md", "purpose": "Deterministic session onboarding and handoff guide", "status": "verified" },
     { "path": "schemas/continuation-state.schema.json", "purpose": "JSON Schema (Draft 2020-12) for CONTINUATION_STATE.json", "status": "accepted" },
     { "path": "schemas/routing-matrix.schema.json", "purpose": "JSON Schema (Draft 2020-12) for routing-matrix.json", "status": "verified" },
+    { "path": "schemas/agent-frontmatter.schema.json", "purpose": "JSON Schema (Draft 2020-12) for agents/*.md frontmatter", "status": "verified" },
     { "path": "CONTINUATION_STATE.json", "purpose": "Machine-readable project state and checkpoint ledger", "status": "verified" },
     { "path": "docs/architecture.md", "purpose": "Layered system architecture and Antigravity primitive mapping", "status": "accepted" },
     { "path": "docs/capability-registry.md", "purpose": "Empirical inventory of installed plugins, skills, MCPs, and CLIs", "status": "accepted" },
     { "path": "docs/skill-integration-strategy.md", "purpose": "Non-duplication routing, composition, and fallback rules", "status": "accepted" },
-    { "path": "docs/routing-taxonomy.md", "purpose": "Phase E1 intents, stacks, phase slots, budgets, and conflict rules", "status": "verified" },
+    { "path": "docs/routing-taxonomy.md", "purpose": "Phase E1 intents, stacks, phase slots, capability caps, and conflict rules", "status": "verified" },
+    { "path": "docs/agent-architecture.md", "purpose": "Phase E2 7-specialist subagent roster and role-isolation rules", "status": "verified" },
     { "path": "docs/e1-verification-report.md", "purpose": "Executed E1 validation, scenario coverage, and budget report", "status": "verified" },
-    { "path": "docs/engineering-decision-register.md", "purpose": "Architectural Decision Records ADR-001 through ADR-012", "status": "verified" },
+    { "path": "docs/e1-audit-reconciliation.md", "purpose": "Triage and resolution of 6 independent E1 audit findings", "status": "verified" },
+    { "path": "docs/e2-verification-report.md", "purpose": "Executed E2 validation, agent tests, and bounded live subagent report", "status": "verified" },
+    { "path": "docs/engineering-decision-register.md", "purpose": "Architectural Decision Records ADR-001 through ADR-013", "status": "verified" },
     { "path": "docs/roadmap.md", "purpose": "Phased E0-E7 implementation package breakdown", "status": "verified" },
-    { "path": "docs/acceptance-criteria.md", "purpose": "Measurable pass/fail criteria for E0, E1 and planned gates for E2-E7", "status": "verified" },
+    { "path": "docs/acceptance-criteria.md", "purpose": "Measurable pass/fail criteria for E0-E2 and planned gates for E3-E7", "status": "verified" },
     { "path": "docs/validation-strategy.md", "purpose": "Multi-layer validation methodology and execution instructions", "status": "verified" },
-    { "path": "rules/AGENTS.md", "purpose": "Compact plugin runtime routing rules (2999 bytes plain Markdown)", "status": "verified" },
+    { "path": "rules/AGENTS.md", "purpose": "Compact plugin runtime routing rules (plain Markdown, <= 8 KB)", "status": "verified" },
     { "path": "skills/engineering-router/SKILL.md", "purpose": "Hybrid native-first skill, MCP & subagent router", "status": "verified" },
     { "path": "skills/engineering-router/references/routing-matrix.json", "purpose": "Machine-readable 99-capability routing, dependency & conflict matrix", "status": "verified" },
     { "path": "skills/engineering-router/references/fallback-playbooks.md", "purpose": "Graceful degradation playbooks for LIM-001..LIM-008", "status": "verified" },
-    { "path": "skills/engineering-router/scripts/resolve_route.py", "purpose": "Deterministic Python 3.12 route & context-budget resolver", "status": "verified" },
-    { "path": "scripts/validate_plugin.py", "purpose": "Zero-dependency Python 3.12 repository, skill, and matrix validator", "status": "verified" },
-    { "path": "tests/test_e1_routing.py", "purpose": "19 unit tests covering 100% ecosystem mapping, CLI, and 16 routing scenarios", "status": "verified" }
+    { "path": "skills/engineering-router/scripts/resolve_route.py", "purpose": "Deterministic CWD-independent Python 3.12 route & drift resolver", "status": "verified" },
+    { "path": "agents/product-researcher.md", "purpose": "Read-only product intelligence & SDK documentation subagent", "status": "verified" },
+    { "path": "agents/requirements-engineer.md", "purpose": "Read-only scope decomposition & acceptance criteria subagent", "status": "verified" },
+    { "path": "agents/system-architect.md", "purpose": "Read-only system, API & schema architecture subagent", "status": "verified" },
+    { "path": "agents/software-implementer.md", "purpose": "Sandboxed TDD backend, systems & CLI implementer subagent", "status": "verified" },
+    { "path": "agents/ui-design-engineer.md", "purpose": "Sandboxed web/mobile UI & UX implementer subagent", "status": "verified" },
+    { "path": "agents/security-integration-reviewer.md", "purpose": "Read-only source + sandboxed security/test reviewer subagent", "status": "verified" },
+    { "path": "agents/acceptance-auditor.md", "purpose": "Strictly read-only independent acceptance auditor subagent", "status": "verified" },
+    { "path": "scripts/validate_plugin.py", "purpose": "Zero-dependency Python 3.12 repository, skill, agent, and hygiene validator", "status": "verified" },
+    { "path": "tests/test_e1_routing.py", "purpose": "24 unit tests covering 100% ecosystem mapping, CLI, 16 scenarios & 5 audit fixes", "status": "verified" },
+    { "path": "tests/test_e2_agents.py", "purpose": "5 unit tests covering E2 agent schemas, verified tools, and role isolation", "status": "verified" }
   ],
   "verification": {
-    "lastRunAt": "2026-12-09T11:20:26+02:00",
+    "lastRunAt": "2026-12-09T11:49:11+02:00",
     "validatorCommand": "python scripts/validate_plugin.py; python -m unittest discover -s tests -v",
     "status": "passed",
-    "checksPassed": 54,
+    "checksPassed": 70,
     "checksFailed": 0,
-    "evidenceSummary": "35/35 validate_plugin.py checks passed (including zero local user paths check, strict v1 plugin.json, 99-capability routing-matrix.json, E2-E7 strictly not_started) and 19/19 test_e1_routing.py unit tests passed in 0.369s.",
+    "evidenceSummary": "41/41 validate_plugin.py checks passed (strict v1 plugin.json, 99-capability DAG routing-matrix.json, 7 agents/*.md schema/tool-allowlist/auditor-isolation checks, zero local paths/recovery leaks, E3-E7 strictly not_started) and 29/29 unit tests passed in 0.527s (24 E1 tests + 5 E2 agent tests), plus 2 bounded live read-only subagent runs (eos-acceptance-auditor and eos-system-architect).",
     "unexecutedChecks": [
       "agy plugin validate --strict . (agy CLI not on PATH)",
-      "Live global plugin auto-discovery (~/.gemini/config/plugins/) deferred per ADR-008 and Phase E1 non-global-install constraint"
+      "Live global plugin auto-discovery (~/.gemini/config/plugins/) for skills/, rules/, and agents/*.md deferred per ADR-008",
+      "run_workflow compatibility with mainAgent: false and automatic finish tool injection deferred to E3.1"
     ]
   },
   "knownLimitations": [
@@ -232,8 +245,8 @@
     {
       "id": "LIM-008",
       "severity": "low",
-      "summary": "Live global plugin auto-discovery of skills/engineering-router/SKILL.md and rules/AGENTS.md across external workspaces has not been exercised because global installation is prohibited in Phase E1.",
-      "mitigation": "Verify live global plugin loading when authorized in Phase E6/E7 (ADR-008)."
+      "summary": "Live global plugin auto-discovery of skills/engineering-router/SKILL.md, rules/AGENTS.md, and agents/*.md across external workspaces has not been exercised because global installation is prohibited in Phases E0-E2.",
+      "mitigation": "Verify live global plugin loading and skills path resolution across external workspaces when authorized in Phase E6/E7 (ADR-008)."
     }
   ]
 }

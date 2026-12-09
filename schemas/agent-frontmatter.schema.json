@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/agent-frontmatter.schema.json",
+  "title": "Engineering-OS Custom Subagent Frontmatter",
+  "description": "Strict YAML frontmatter contract for Antigravity plugin subagents under agents/<name>.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "description",
+    "subagent",
+    "mainAgent",
+    "model",
+    "commandExecutionPolicy",
+    "tools"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 10
+    },
+    "subagent": {
+      "type": "boolean"
+    },
+    "mainAgent": {
+      "type": "boolean"
+    },
+    "model": {
+      "type": "string",
+      "enum": ["inherit", "flash_lite", "flash", "pro"]
+    },
+    "commandExecutionPolicy": {
+      "type": "string",
+      "enum": ["off", "auto", "eager", "sandbox"]
+    },
+    "tools": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "read_file",
+          "write_file",
+          "edit_file",
+          "run_command",
+          "search_web",
+          "call_mcp_tool",
+          "send_message",
+          "list_plugin_accounts",
+          "list_resources",
+          "read_resource"
+        ]
+      }
+    },
+    "skills": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "inheritMcp": {
+      "type": "boolean"
+    },
+    "inheritCustomizations": {
+      "type": "boolean"
+    }
+  }
+}
