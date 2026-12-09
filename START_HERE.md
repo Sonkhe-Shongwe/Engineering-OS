@@ -31,7 +31,7 @@ Read these files in order at the start of any new session:
 | [docs/architecture.md](docs/architecture.md) | Layered architecture and Antigravity primitive mapping |
 | [docs/capability-registry.md](docs/capability-registry.md) | Observed status of 92 skills, 6 plugins, 3 MCP servers, and host CLIs |
 | [docs/skill-integration-strategy.md](docs/skill-integration-strategy.md) | Non-duplication ownership matrix and graceful degradation rules |
-| [docs/engineering-decision-register.md](docs/engineering-decision-register.md) | `ADR-001` through `ADR-008` |
+| [docs/engineering-decision-register.md](docs/engineering-decision-register.md) | `ADR-001` through `ADR-011` |
 | [docs/roadmap.md](docs/roadmap.md) | Measurable packages for Phases `E0`–`E7` |
 | [docs/acceptance-criteria.md](docs/acceptance-criteria.md) | Objective pass/fail acceptance gates |
 | [docs/validation-strategy.md](docs/validation-strategy.md) | Multi-layer validation protocol and known test gaps |
@@ -52,6 +52,6 @@ git tag -l
 
 When the user authorizes **Phase E1 (Intelligent Skill Routing)**:
 
-1. Confirm `python scripts/validate_plugin.py` passes on the clean `e0-foundation` baseline.
+1. Confirm `python scripts/validate_plugin.py` passes on the clean `e0-foundation-r1` baseline.
 2. Execute package `E1.1` per [docs/roadmap.md](docs/roadmap.md) and [docs/skill-integration-strategy.md](docs/skill-integration-strategy.md).
 3. Record all changes and verification results in [CONTINUATION_STATE.json](CONTINUATION_STATE.json) before concluding.

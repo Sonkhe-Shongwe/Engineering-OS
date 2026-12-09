@@ -8,6 +8,7 @@
 4. **Windows-Native First:** Support Windows (`PowerShell 5.1`, `Python 3.12` via `python`, `Git`) natively with zero hard dependencies on `bash`, `jq`, or the broken `python3.exe` Windows Store alias.
 5. **Evidence-Backed Progression:** Enforce explicit verification gates between `proposed`, `implemented`, `tested`, `verified`, and `accepted` states.
 6. **Zero Additional Cost:** Operate entirely within installed local runtimes and existing free/hosted Antigravity MCP integrations.
+7. **Cross-Platform Continuity & Asynchronous Multi-Agent Collaboration:** Design all state, architectural decisions, handovers, and acceptance evidence as versioned, machine-readable repository artifacts with private GitHub repositories serving as the authoritative shared checkpoint and communication layer for published project state—never assuming access to uncommitted local work or real-time inter-agent communication, at zero additional expenditure.
 
 ## 2. Layered System Architecture
 
@@ -67,12 +68,36 @@ Per [engineering-decision-register.md](engineering-decision-register.md) (`ADR-0
 | 6 | Specialist engineering agents | `E2` | Custom `agents/*.md` subagents with scoped `tools` and `model` tiers | Planned |
 | 7 | Autonomous multi-stage workflows | `E3` | `run_workflow` Python scripts (`parallel()`, `pipeline()`, `workspace="branch"`) | Planned |
 | 8 | System integration & verification | `E2`–`E3` | `superpowers:verification-before-completion`, `differential-review`, `browser` / DevTools | Planned |
-| 9 | Independent acceptance auditing | `E2`–`E3` | Dedicated read-only Acceptance Auditor subagent (`tools` omit file-edit tools) | Planned |
-| 10 | Persistent project knowledge & continuity | `E0`, `E4` | `START_HERE.md`, `CONTINUATION_STATE.json`, schema validation, E4 state sync | Foundation (`E0`) |
-| 11 | ChatGPT & GitHub collaboration | `E5` | Structured handoff packets, PR/issue templates, untrusted-input trust boundary | Planned |
-| 12 | Automated engineering safeguards | `E0`, `E4` | `validate_plugin.py` (`E0`), Windows-native `hooks.json` (`PreToolUse`/`Stop` in `E4`) | Foundation (`E0`) |
+| 9 | Independent acceptance auditing | `E2`–`E3`, `E5` | Dedicated read-only Acceptance Auditor subagent (`tools` omit file-edit tools) + `/eos-audit` verification separation | Planned |
+| 10 | Persistent project knowledge & continuity | `E0`, `E4` | Universal versioned `CONTINUATION_STATE.json`, persistent ADRs/specs/evidence, repository reconciliation, and `/eos-init`, `/eos-continue`, `/eos-checkpoint`, `/eos-status` | Foundation (`E0`) |
+| 11 | ChatGPT & GitHub collaboration | `E5` | Private GitHub authoritative published state, structured bidirectional handovers (`/eos-handover`), branch ownership safeguards, and untrusted-input trust boundary | Planned |
+| 12 | Automated engineering safeguards | `E0`, `E4` | `validate_plugin.py` (`E0`), Windows-native `hooks.json` (`PreToolUse`/`Stop`, concurrent modification & branch-ownership guards in `E4`) | Foundation (`E0`) |
 
-## 5. Windows & Sandbox Compatibility Model
+## 5. Cross-Platform Project Continuity & Multi-Agent Collaboration Architecture
+
+Cross-platform project continuity and asynchronous multi-agent collaboration are first-class architectural requirements of Engineering-OS, realized cleanly in Phases `E4` and `E5` while constraining `E1`–`E3` interfaces:
+
+1. **Authoritative Shared State Model (Zero Cost):** Local development pairs with **private GitHub repositories** as durable shared project knowledge and the authoritative checkpoint and communication layer for *published* project state (standard Git + private GitHub repositories, requiring zero paid services).
+2. **Explicit Non-Assumptions & Trust Boundaries:**
+   - **Never assume uncommitted local work is visible:** External agents, models, and workstations see only committed and pushed repository state (or explicitly exported handover artifacts). Uncommitted or unpushed local changes are strictly local-only until reconciled and checkpointed.
+   - **Never claim direct real-time inter-agent communication:** Interoperability across Antigravity, ChatGPT, and other compatible engineering agents is strictly asynchronous, artifact-mediated, and repository-reconciled.
+3. **Universal Versioned Continuation Protocol:** Versioned, schema-validated `CONTINUATION_STATE.json` paired with persistent ADRs, specifications, acceptance evidence, and progress records enables deterministic recovery across conversations, AI models, computers, and development environments.
+4. **Structured Bidirectional Engineering Handovers:** Outbound and inbound handover packets use a deterministic, secret-scrubbed, versioned format anchored to Git commit SHAs/tags, requiring repository reconciliation and trust-boundary validation before resuming or applying external proposals.
+5. **Branch Ownership, Concurrent Modification Safeguards & Independent Auditing:** Explicit branch ownership/lease metadata, divergence and dirty-tree reconciliation checks prior to checkpointing, interruption-safe atomic state updates, and strict separation between implementer roles and read-only independent acceptance auditing.
+6. **Compatibility with Existing Repositories & Governance:** Non-destructive adoption/overlay mode detects and preserves existing `AGENTS.md` / `GEMINI.md`, ADR logs, CI workflows, and branch protection policies without overwriting established project governance.
+7. **Planned Reusable Lifecycle Command Surface (`E4`–`E5`, via native Antigravity plugin skills `/<skill-name>` — not implemented in E0):**
+   - `/eos-init`: Non-destructive initialization in new or existing governed repositories.
+   - `/eos-continue`: Repository reconciliation, state loading, and interruption recovery across sessions, models, or machines.
+   - `/eos-checkpoint`: Dirty-tree/divergence checks, validation gate execution, and interruption-safe state checkpointing.
+   - `/eos-handover`: Secret-scrubbed outbound handover generation and reconciled inbound packet ingestion for Antigravity, ChatGPT, and compatible agents.
+   - `/eos-audit`: Independent implementation vs acceptance verification using read-only auditor boundaries.
+   - `/eos-status`: Concise, evidence-backed status reporting from machine-readable project state.
+8. **Architectural Implications for Phases `E1`–`E3` (Design Constraints Only — Not Implemented in E0):**
+   - **`E1` (Skill Routing):** Reserve clean intent categories in the routing taxonomy for continuity, handover, repository reconciliation, and existing-repo governance preservation without duplicating or overwriting host rules.
+   - **`E2` (Specialist Agents):** Enforce strict separation between implementer subagents and the read-only independent Acceptance Auditor (`tools` omit file-edit tools), and require subagents to cite committed/verifiable repository evidence rather than ephemeral chat context.
+   - **`E3` (Dynamic Workflows):** Emit structured, schema-validated progress and acceptance-evidence outputs compatible with the universal continuation protocol, and isolate parallel workers on `workspace="branch"` with explicit branch-ownership metadata to prevent concurrent modification collisions.
+
+## 6. Windows & Sandbox Compatibility Model
 
 1. **Dual-Mode Execution Awareness:** Standard sandbox mode permits full read/write inside the workspace and scratch/artifact directories with no network access and no arbitrary external writes. Commands requiring network or out-of-workspace binaries (`npx`, `impeccable.exe`, `gh`) either use documented offline fallbacks or run with explicit sandbox bypass only when authorized.
 2. **Python Binary Discipline:** Always invoke `python` (`3.12.3` verified). Never invoke `python3` in local scripts because `python3.exe` is an inaccessible Windows Store alias on this workstation; resolving this for `run_workflow` is an explicit prerequisite (`E3.1`).

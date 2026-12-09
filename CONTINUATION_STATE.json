@@ -17,7 +17,7 @@
     "title": "Routing Taxonomy & Intent Classification Matrix",
     "prerequisites": [
       "Phase E0 verification suite passes with 0 failures",
-      "Local Git checkpoint tag e0-foundation created",
+      "Local Git checkpoint tag e0-foundation-r1 created",
       "Explicit user authorization to begin Phase E1"
     ],
     "authorizationRequired": true
@@ -25,7 +25,7 @@
   "git": {
     "initialized": true,
     "branch": "main",
-    "checkpointTag": "e0-foundation",
+    "checkpointTag": "e0-foundation-r1",
     "remotePublished": false,
     "globallyInstalled": false
   },
@@ -105,10 +105,10 @@
       "name": "Project Intelligence and Continuity",
       "status": "not_started",
       "packages": [
-        { "id": "E4.1", "title": "Project Knowledge Schema & Decision Memory", "status": "not_started" },
-        { "id": "E4.2", "title": "Automated Checkpoint & State Sync Skill and Helper", "status": "not_started" },
-        { "id": "E4.3", "title": "Windows-Native Safeguard Hooks (hooks.json)", "status": "not_started" },
-        { "id": "E4.4", "title": "Interruption-Recovery Drill & Context Budget Audit", "status": "not_started" }
+        { "id": "E4.1", "title": "Universal Versioned Continuation Protocol & Existing-Repo Compatibility", "status": "not_started" },
+        { "id": "E4.2", "title": "Repository Reconciliation, Interruption-Safe Checkpoints & Reusable Continuity Commands", "status": "not_started" },
+        { "id": "E4.3", "title": "Windows-Native Safeguard Hooks (hooks.json) & Concurrent Modification Guards", "status": "not_started" },
+        { "id": "E4.4", "title": "Cross-Environment Interruption-Recovery Drill & Context Budget Audit", "status": "not_started" }
       ]
     },
     {
@@ -116,9 +116,9 @@
       "name": "ChatGPT and GitHub Collaboration",
       "status": "not_started",
       "packages": [
-        { "id": "E5.1", "title": "Structured Handoff & Review Packet Format for ChatGPT", "status": "not_started" },
-        { "id": "E5.2", "title": "GitHub Issue, PR & CI Collaboration Playbooks and Templates", "status": "not_started" },
-        { "id": "E5.3", "title": "External Input Trust-Boundary & Secret-Leak Verification", "status": "not_started" }
+        { "id": "E5.1", "title": "Structured Bidirectional Handover Protocol & Reusable Handover/Audit Commands", "status": "not_started" },
+        { "id": "E5.2", "title": "Private GitHub Authoritative Checkpoint, Branch Ownership & PR/Audit Playbooks", "status": "not_started" },
+        { "id": "E5.3", "title": "External Input Trust-Boundary, Secret-Leak & Non-Assumption Verification", "status": "not_started" }
       ]
     },
     {
@@ -156,19 +156,19 @@
     { "path": "docs/architecture.md", "purpose": "Layered system architecture and Antigravity primitive mapping", "status": "verified" },
     { "path": "docs/capability-registry.md", "purpose": "Empirical inventory of installed plugins, skills, MCPs, and CLIs", "status": "verified" },
     { "path": "docs/skill-integration-strategy.md", "purpose": "Non-duplication routing, composition, and fallback rules", "status": "verified" },
-    { "path": "docs/engineering-decision-register.md", "purpose": "Architectural Decision Records ADR-001 through ADR-008", "status": "verified" },
+    { "path": "docs/engineering-decision-register.md", "purpose": "Architectural Decision Records ADR-001 through ADR-011", "status": "verified" },
     { "path": "docs/roadmap.md", "purpose": "Phased E0-E7 implementation package breakdown", "status": "verified" },
     { "path": "docs/acceptance-criteria.md", "purpose": "Measurable pass/fail criteria for E0 and summary gates for E1-E7", "status": "verified" },
     { "path": "docs/validation-strategy.md", "purpose": "Multi-layer validation methodology and execution instructions", "status": "verified" },
     { "path": "scripts/validate_plugin.py", "purpose": "Zero-dependency Python 3.12 repository and manifest validator", "status": "verified" }
   ],
   "verification": {
-    "lastRunAt": "2026-12-09T10:12:01+02:00",
+    "lastRunAt": "2026-12-09T10:20:47+02:00",
     "validatorCommand": "python scripts/validate_plugin.py",
     "status": "passed",
     "checksPassed": 23,
     "checksFailed": 0,
-    "evidenceSummary": "23/23 checks passed (strict Antigravity v1 plugin.json schema, AGENTS.md 3251 bytes plain Markdown, CONTINUATION_STATE.json schema and E1-E7 not_started invariants, relative Markdown link integrity, Windows-native script hygiene).",
+    "evidenceSummary": "23/23 checks passed after incorporating cross-platform continuity & multi-agent collaboration architectural directive (ADR-009 to ADR-011, E1-E5 updates, strict Antigravity v1 plugin.json schema, AGENTS.md 3251 bytes plain Markdown, CONTINUATION_STATE.json E1-E7 not_started invariants, relative Markdown link integrity, Windows-native script hygiene).",
     "unexecutedChecks": [
       "agy plugin validate --strict . (agy CLI not on PATH)"
     ]

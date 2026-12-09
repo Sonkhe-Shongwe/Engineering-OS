@@ -19,7 +19,7 @@ A reusable, technology-independent engineering orchestration plugin for **Google
 - **Evidence-backed verification**: separates `proposed`, `implemented`, `tested`, and `accepted` states; never claims completion without runtime evidence.
 - **Zero additional financial expenditure**: relies strictly on installed tools, local runtimes, and free-tier/hosted MCP capabilities already present.
 - **Windows-native compatibility**: authored and verified for Windows (`PowerShell 5.1`, `Python 3.12`, `Git`) without POSIX-only assumptions (`bash`, `jq`, `python3`).
-- **Persistent project intelligence**: deterministic session continuity via [START_HERE.md](START_HERE.md) and schema-validated [CONTINUATION_STATE.json](CONTINUATION_STATE.json).
+- **Persistent project intelligence & cross-platform collaboration**: deterministic session continuity via [START_HERE.md](START_HERE.md) and schema-validated [CONTINUATION_STATE.json](CONTINUATION_STATE.json), architected in E0 (`ADR-009`–`ADR-011`) for asynchronous GitHub-backed checkpoints and bidirectional Antigravity/ChatGPT handovers in Phases `E4`–`E5`.
 
 ## Repository Structure
 
@@ -41,7 +41,7 @@ Engineering-OS/
     ├── architecture.md                      # Layered system & Antigravity plugin topology
     ├── capability-registry.md               # Empirical inventory of local runtime, plugins & skills
     ├── skill-integration-strategy.md        # Non-duplication routing & fallback composition rules
-    ├── engineering-decision-register.md     # Architectural Decision Records (ADR-001 through ADR-008)
+    ├── engineering-decision-register.md     # Architectural Decision Records (ADR-001 through ADR-011)
     ├── roadmap.md                           # Phased E0–E7 decomposition into measurable packages
     ├── acceptance-criteria.md               # Measurable pass/fail gates for E0 and planned phases
     └── validation-strategy.md               # Multi-layer local, schema, and CLI validation strategy

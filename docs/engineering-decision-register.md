@@ -1,6 +1,6 @@
 # Engineering Decision Register
 
-Architectural Decision Records (ADRs) established in **Phase E0 (Foundation)** on `2026-12-09`.
+Architectural Decision Records (ADRs) established in **Phase E0 (Foundation)** on `2026-12-09` (`ADR-001`–`ADR-008` preserved; `ADR-006` and `ADR-008` reconciled with `ADR-009`–`ADR-011`).
 
 ---
 
@@ -67,6 +67,7 @@ Architectural Decision Records (ADRs) established in **Phase E0 (Foundation)** o
 - **Decision:** Standardize session handoff on [START_HERE.md](../START_HERE.md) (human/agent entry point) paired with [CONTINUATION_STATE.json](../CONTINUATION_STATE.json) validated against [schemas/continuation-state.schema.json](../schemas/continuation-state.schema.json).
 - **Alternatives Considered:** Markdown-only status notes or external database persistence. Rejected because Markdown status drifts easily and databases add runtime dependencies.
 - **Consequences:** Any fresh session can deterministically reconstruct exact progress, tool limitations, and the next authorized package.
+- **Reconciliation Note (`2026-12-09`):** `ADR-006` remains valid as the local persistence foundation and is extended by `ADR-009` and `ADR-010` into a universal, versioned cross-platform continuation protocol synchronized via private GitHub repositories for published state.
 
 ---
 
@@ -89,3 +90,37 @@ Architectural Decision Records (ADRs) established in **Phase E0 (Foundation)** o
 - **Decision:** Keep Phase E0 strictly confined to the local Git repository on branch `main` with annotated tag `e0-foundation` and zero Git remotes. Defer global installation (`E7.2`) and remote distribution (`E7.4`) until Phases `E1`–`E6` are built and practically validated.
 - **Alternatives Considered:** Symlinking into `~/.gemini/config/plugins/` during E0. Rejected as violating explicit Phase E0 constraints.
 - **Consequences:** Zero side effects on the user's active global Antigravity workspace during foundation setup.
+- **Reconciliation Note (`2026-12-09`):** `ADR-008` governs the *Engineering-OS plugin repository itself during Phase E0* (strictly local-only, zero Git remotes, zero global install until authorized). It is reconciled with `ADR-009`, which establishes private GitHub repositories as the authoritative shared checkpoint and communication layer for *published project state* in Engineering-OS's `E4`/`E5` target architecture.
+
+---
+
+## ADR-009: GitHub as Authoritative Shared Checkpoint & Asynchronous Collaboration Layer
+
+- **Status:** Accepted
+- **Date:** `2026-12-09`
+- **Context:** Cross-machine, cross-model, and multi-agent engineering requires durable shared project knowledge with zero additional expenditure and zero fabricated real-time connectivity.
+- **Decision:** Establish local development paired with **private GitHub repositories** as durable shared project knowledge and the authoritative checkpoint and communication layer for published project state. Explicitly prohibit assuming any external agent has access to uncommitted local work or claiming direct real-time inter-agent communication.
+- **Alternatives Considered:** Paid hosted state databases or SaaS agent brokers; local-only files without remote authority; claiming live agent-to-agent RPC. Rejected due to cost, lack of cross-device recovery, or false runtime assumptions.
+- **Consequences:** All cross-platform state exchange occurs via committed, pushed repository artifacts, pull requests, issues, or versioned handover packets anchored to Git commit SHAs/tags; local work remains explicitly local-only until reconciled and checkpointed.
+
+---
+
+## ADR-010: Universal Versioned Continuation Protocol & Cross-Platform Interoperability
+
+- **Status:** Accepted
+- **Date:** `2026-12-09`
+- **Context:** Projects must recover deterministically across conversations, AI models (Antigravity, ChatGPT, and other compatible engineering agents), computers, and development environments, including pre-existing repositories with established governance.
+- **Decision:** Standardize a universal, schema-versioned continuation protocol (`CONTINUATION_STATE.json`, persistent architectural decisions, specifications, acceptance evidence, progress records, and structured bidirectional handover packets) designed for non-destructive compatibility with existing repositories and their established governance (`AGENTS.md`, `GEMINI.md`, CI pipelines, branch protections).
+- **Alternatives Considered:** Antigravity-proprietary session state; overwriting target repository governance files. Rejected because proprietary state breaks ChatGPT/multi-agent interoperability and overwriting governance disrupts existing projects.
+- **Consequences:** `E1`–`E3` outputs must remain tool-agnostic and schema-friendly; `E4` and `E5` implement full repository reconciliation, cross-environment recovery, and bidirectional handover workflows.
+
+---
+
+## ADR-011: Branch Ownership, Concurrent Modification Safeguards, Independent Auditing & Reusable Lifecycle Commands
+
+- **Status:** Accepted
+- **Date:** `2026-12-09`
+- **Context:** Parallel subagents, multiple machines, and multi-agent handovers risk conflicting branch edits, stale checkpoints, and self-grading bias.
+- **Decision:** Require explicit branch ownership and concurrent-modification reconciliation safeguards, strict separation between implementation roles and independent read-only acceptance auditing, and a cohesive set of reusable native plugin skill commands (`/eos-init`, `/eos-continue`, `/eos-checkpoint`, `/eos-handover`, `/eos-audit`, `/eos-status`) planned for Phases `E4`–`E5`.
+- **Alternatives Considered:** Implicit shared-branch editing; permitting implementer agents to self-certify acceptance; inventing unsupported slash-command configuration files. Rejected due to overwrite/merge risks, verification bias, and Antigravity schema non-compliance.
+- **Consequences:** `E2` enforces read-only auditor tool allowlists, `E3` binds parallel workers to isolated branches with ownership metadata, and `E4`/`E5` deliver the reusable lifecycle skills and Windows-native safeguard hooks.
