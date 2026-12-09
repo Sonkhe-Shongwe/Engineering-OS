@@ -83,10 +83,26 @@
       "recordedAt": "2026-12-09T18:02:59+02:00",
       "updatedAt": "2026-12-09T18:18:34+02:00",
       "notes": "ChatGPT f9eacfe review reconciled; live post-install discovery/hooks/skills verified, 3/7 custom agents passed in run_workflow, 4/7 call_mcp_tool root cause (LIM-012) diagnosed and fallback verified in H7"
+    },
+    "ho-e6-1-post-install-verified": {
+      "handoverId": "ho-e6-1-post-install-verified",
+      "direction": "outbound",
+      "repositoryId": "Sonkhe-Shongwe/Engineering-OS",
+      "packetPath": ".eos/handovers/ho-e6-1-post-install-verified.json",
+      "canonicalSha256": "938d20f637ceb9ea818ba1791de2cb1b03b31895dbb0f0c6d22415c041e08959",
+      "headSha": "1b40cbd57d71f1673c598adc6b4f6e1d3b2132ad",
+      "sourceTreeSha256": "f6beda6c4d340da9a3b1451af2c345286ab20518de3ffbcb19b7072930fb16c1",
+      "findingsCount": 0,
+      "requiredRemediationCount": 0,
+      "acknowledgementStatus": "pending",
+      "linkedResolutionCommitSha": null,
+      "acknowledgementHistory": [],
+      "latestAcknowledgementRecordPath": null,
+      "recordedAt": "2026-12-09T18:18:39+02:00"
     }
   },
   "integrity": {
     "algorithm": "sha256",
-    "canonicalSha256": "adf290eee499c8434e0b7afbb65948df3a3f534a8600a9d3066ab439710e8932"
+    "canonicalSha256": "ac25e3fd6e7c59a84a0c1b9b56dcef68623a7d317178d79d642a42d6d6d5ac29"
   }
 }
