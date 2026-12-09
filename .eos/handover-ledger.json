@@ -38,15 +38,27 @@
       "sourceTreeSha256": "0e39c7a19d378ebabb9ce6131393924a9fde95f9c7d9435fcc9a798a8e1b577c",
       "findingsCount": 0,
       "requiredRemediationCount": 0,
-      "acknowledgementStatus": "pending",
-      "linkedResolutionCommitSha": null,
-      "acknowledgementHistory": [],
-      "latestAcknowledgementRecordPath": null,
-      "recordedAt": "2026-12-09T17:01:25+02:00"
+      "acknowledgementStatus": "reconciled",
+      "linkedResolutionCommitSha": "ca046cbb9dd7976404c8b6abac2ab84fc5006ab7",
+      "acknowledgementHistory": [
+        {
+          "sequence": 1,
+          "status": "reconciled",
+          "acknowledgedAt": "2026-12-09T18:02:22+02:00",
+          "acknowledgedBy": "Antigravity",
+          "linkedResolutionCommitSha": "ca046cbb9dd7976404c8b6abac2ab84fc5006ab7",
+          "acknowledgementRecordPath": ".eos/acknowledgements/ho-e5-reconciled-r2-install-ready-ack-001.json",
+          "recordCanonicalSha256": "39baaab9b24059028375eddb5f68eb86faeb0ec2d324e25fac9c37c5b5ccac6d"
+        }
+      ],
+      "latestAcknowledgementRecordPath": ".eos/acknowledgements/ho-e5-reconciled-r2-install-ready-ack-001.json",
+      "recordedAt": "2026-12-09T17:01:25+02:00",
+      "updatedAt": "2026-12-09T18:02:22+02:00",
+      "notes": "ChatGPT H3/H4 review reconciled; install helper hardened, agy 1.5.27 installed, Engineering-OS v0.6.2 globally installed and runtime-verified in H5"
     }
   },
   "integrity": {
     "algorithm": "sha256",
-    "canonicalSha256": "10d2f49d94c71fa06b2f0cc3d45b292bb24dfed105c82ebc8ea67ae98a2e32d0"
+    "canonicalSha256": "94564bc098622eeb2b8212377c896795c7daa3c5e6e6c9f9df92b8ec7dd99671"
   }
 }
