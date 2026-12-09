@@ -2,20 +2,21 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "schemas/workflow-output.schema.json",
   "title": "Engineering-OS Dynamic Workflow Output Contract",
-  "description": "Structured versioned output contract emitted by E3 dynamic workflows for compatibility with E4 continuity and E5 audit tooling.",
+  "description": "Structured versioned output contract emitted by E3 dynamic workflows with portable publication-safe evidence separated from local runtime metadata.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schemaVersion",
     "workflowId",
     "frameworkVersion",
-    "repositoryRoot",
+    "repositoryIdentity",
     "complexity",
     "governanceDetected",
     "routedCapabilities",
     "stagesExecuted",
     "stagesSkipped",
     "retriesUsed",
+    "verificationTier",
     "evidence",
     "limitations",
     "status",
@@ -24,7 +25,7 @@
   "properties": {
     "schemaVersion": {
       "type": "string",
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "workflowId": {
       "type": "string",
@@ -38,9 +39,19 @@
       "type": "string",
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
     },
-    "repositoryRoot": {
+    "repositoryIdentity": {
       "type": "string",
       "minLength": 1
+    },
+    "localRuntimeMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["localOnly", "publicationSafe", "cwdBasename"],
+      "properties": {
+        "localOnly": { "const": true },
+        "publicationSafe": { "const": false },
+        "cwdBasename": { "type": "string" }
+      }
     },
     "complexity": {
       "type": "string",
@@ -73,6 +84,15 @@
     "retriesUsed": {
       "type": "integer",
       "minimum": 0
+    },
+    "verificationTier": {
+      "type": "string",
+      "enum": [
+        "not_applicable",
+        "agent_reported_uncorroborated",
+        "locally_corroborated",
+        "deterministic_scan_plus_agent"
+      ]
     },
     "evidence": {
       "type": "array",
