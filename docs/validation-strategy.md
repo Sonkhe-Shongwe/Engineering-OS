@@ -23,16 +23,16 @@ Engineering-OS treats validation as an executable gate rather than a manual chec
    - Verifies `suggestedPrompts` has at most 3 non-blank strings, `author` uses only valid keys, and `logo` resolves to an existing local image asset.
 2. **Required Deliverable Presence:** Confirms every Phase E0 and Phase E1 artifact exists and is non-empty.
 3. **Rule & Skill Compliance:** Confirms `AGENTS.md` and `rules/AGENTS.md` have no leading YAML frontmatter (`---`), fit within `8,000` bytes (`rules/AGENTS.md`) and `24,000` bytes combined, `skills/` obeys one-level scan depth, and every `skills/*/SKILL.md` passes frontmatter `name == folder_name` validation.
-4. **No Premature Future-Phase Stubs:** Verifies no `workflows/` or `hooks.json` exist while `currentPhase.id` is `E2`.
-5. **Routing Matrix & Agent Contracts:** Validates [routing-matrix.json](../skills/engineering-router/references/routing-matrix.json) (`99` capabilities, acyclic DAG) and all `7` `agents/*.md` files against [agent-frontmatter.schema.json](../schemas/agent-frontmatter.schema.json) (one-level scan depth, verified built-in tools, read-only `acceptance-auditor`).
+4. **No Premature Future-Phase Stubs:** Verifies no `hooks.json` exists while `currentPhase.id` is `E3`.
+5. **Routing Matrix, Agent & Workflow Contracts:** Validates [routing-matrix.json](../skills/engineering-router/references/routing-matrix.json) (`99` capabilities, acyclic DAG), all `7` `agents/*.md` files against [agent-frontmatter.schema.json](../schemas/agent-frontmatter.schema.json) (4 permission tiers, portable skill-body references, strictly read-only `acceptance-auditor`), and all `4` `workflows/*.py` scripts (`ast.PyCF_ALLOW_TOP_LEVEL_AWAIT`, stdlib-only self-containment) plus [workflow-output.schema.json](../schemas/workflow-output.schema.json).
 6. **`CONTINUATION_STATE.json` Schema & Honesty Audit:**
    - Validates required fields and types against [schemas/continuation-state.schema.json](../schemas/continuation-state.schema.json).
    - Verifies `git.globallyInstalled == false`, valid remote metadata, and all phases after `currentPhase.id` (`E3`–`E7`) remain strictly `not_started`.
    - Confirms every path in `artifacts` exists on disk.
 7. **Markdown Link & Public-Disclosure Hygiene:** Parses relative links across all Markdown docs, rules, skills, and agents, and enforces zero leaked local user paths or recovery artifact references.
-8. **Windows-Native Script Hygiene:** Confirms scripts in `scripts/`, `skills/*/scripts/`, and `tests/` avoid `#!/bin/bash`, `jq`, and `python3` dependencies.
+8. **Windows-Native Script Hygiene:** Confirms scripts in `scripts/`, `skills/*/scripts/`, `workflows/`, and `tests/` avoid `#!/bin/bash`, `jq`, and `python3` dependencies.
 
-[tests/test_e1_routing.py](../tests/test_e1_routing.py) executes `24` automated tests (`16` scenarios + `3` coverage/CLI tests + `5` audit regression tests), and [tests/test_e2_agents.py](../tests/test_e2_agents.py) executes `5` automated agent schema and isolation tests (`29` unit tests total).
+[tests/test_e1_routing.py](../tests/test_e1_routing.py) executes `25` automated tests, [tests/test_e2_agents.py](../tests/test_e2_agents.py) executes `7` automated agent schema/isolation/portability tests, and [tests/test_e3_workflows.py](../tests/test_e3_workflows.py) executes `6` socket-free offline workflow tests (`38` unit tests total).
 
 ## 3. Running Local Verification (PowerShell 5.1)
 
@@ -56,4 +56,4 @@ git remote -v
 
 - **Antigravity CLI Validation Deferred (`LIM-001`):** `agy` is not on `PATH` on this workstation, so `agy plugin validate --strict .` cannot be executed yet. It is explicitly listed under `unexecutedChecks` in [CONTINUATION_STATE.json](../CONTINUATION_STATE.json) and must be run when `agy` is available (and as a mandatory gate in `E7.2`).
 - **Live Global Plugin Auto-Discovery Deferred (`LIM-008`):** Global installation into `~/.gemini/config/plugins/` is prohibited in Phase E1 (`ADR-008`), so live cross-workspace plugin loading is deferred until authorized (`E6`/`E7`).
-- **Future Behavioral Suites (`E3`–`E6`):** Windows `run_workflow` runs, protojson hook tests, ChatGPT/GitHub handovers, and end-to-end trial verification remain `not_started`.
+- **Future Behavioral Suites (`E4`–`E6`):** Protojson hook tests, continuity reconciliation, ChatGPT/GitHub handovers, and end-to-end two-repo trial verification remain `not_started`.

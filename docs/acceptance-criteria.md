@@ -66,14 +66,25 @@ Engineering-OS strictly separates lifecycle states and never promotes a delivera
 
 ---
 
-## 5. Planned Exit Gates & Acceptance Criteria for Future Phases (`E3`–`E7`)
+## 5. Phase E3 Acceptance Matrix (Dynamic Engineering Workflows — `verified`)
 
-All gates and criteria below are **planned** (`not_started`) and carry zero completion credit in Phase E2:
+| ID | Criterion | Verification Method | Current State |
+| :--- | :--- | :--- | :--- |
+| `AC-E3-01` | Windows `run_workflow` compatibility probe (`E3.1`) executes live on Windows (`58s`), confirming bundled Python `3.13.18` execution, structured `finish` schema return, `parallel()`, `pipeline()`, `trajectory()`, `workspace="branch"` worktree isolation, and exact recording of un-installed plugin `type_name` failure (`LIM-008`). | Live `run_workflow` (`e3_compat_probe.py`) & [e3-verification-report.md](e3-verification-report.md) | `verified` |
+| `AC-E3-02` | `workflows/discover_and_architect.py` detects host governance, routes via `resolve_route.py` (`timeout=15`), adapts/skips stages by task complexity, and completes live (`2m17s`) + offline (`trivial`, `focused`, `complex`) with schema-valid output. | Live `run_workflow` + `test_e3_workflows.py` | `verified` |
+| `AC-E3-03` | `workflows/parallel_build_verify.py` validates acyclic DAG + disjoint `ownedPaths` pre-flight, assigns `eos/w<wave>/<id>` branch ownership on `workspace="branch"`, caps `max_retries <= 3`, halts duplicate `rootCauseSignature` loops (`task-591` live + offline tests), and passes wave retry tests. | Live `run_workflow` + `test_e3_workflows.py` | `verified` |
+| `AC-E3-04` | `workflows/acceptance_audit.py` enforces deterministic secret/local-path/weakened-test hard gates alongside independent read-only audit agents, passing live clean target audit (`task-592`, `59s`, `PASS`) and catching planted regressions live (`task-593`, `16s`, `FAIL`) and offline. | Live `run_workflow` + `test_e3_workflows.py` | `verified` |
+| `AC-E3-05` | All `4` `workflows/*.py` scripts compile with `ast.PyCF_ALLOW_TOP_LEVEL_AWAIT`, use stdlib-only self-contained imports, conform to `schemas/workflow-output.schema.json`, and pass Windows script + socket-free offline sandbox test verification (`_run_coro`, zero `asyncio` hang). | `scripts/validate_plugin.py` & `test_e3_workflows.py` | `verified` |
 
-### Summary Exit Gates (`E3`, `E6`–`E7`)
+---
 
-- **Phase E3 Exit Gate:** Windows `run_workflow` compatibility confirmed (`E3.1`, including `python3` alias resolution and `mainAgent: false` / `finish` handling), and discovery, parallel build/verify (`workspace="branch"` with branch-ownership metadata), and independent audit workflows run end-to-end emitting versioned continuation-compatible structured `finish` outputs.
-- **Phase E6 Exit Gate:** End-to-end autonomous delivery trial on an isolated reference project passes automated test/runtime checks and an independent acceptance audit.
+## 6. Planned Exit Gates & Acceptance Criteria for Future Phases (`E4`–`E7`)
+
+All gates and criteria below are **planned** (`not_started`) and carry zero completion credit in Phase E3:
+
+### Summary Exit Gates (`E6`–`E7`)
+
+- **Phase E6 Exit Gate:** End-to-end autonomous delivery trial on an isolated reference project plus mandatory two-repository isolation and continuation drill (`AC-E6-05`) pass automated test/runtime checks and an independent acceptance audit.
 - **Phase E7 Exit Gate:** `agy plugin validate --strict .` exits `0`, token/latency targets are measured, and human release sign-off is granted prior to any global install or GitHub publish.
 
 ### Planned Acceptance Criteria — Phase E4: Project Intelligence and Continuity (`not_started`)
@@ -86,6 +97,7 @@ All gates and criteria below are **planned** (`not_started`) and carry zero comp
 | `AC-E4-04` | Branch ownership metadata and Windows-native `hooks.json` concurrent-modification guards block conflicting branch edits and pass strict camelCase protojson stdin/stdout tests. | Protojson hook harness & negative collision tests | `E4.3` |
 | `AC-E4-05` | Cross-environment recovery drill resumes deterministically across simulated new conversations, different AI models, separate checkouts/machines, and interrupted sessions with zero state loss. | Interruption-recovery simulation drill | `E4.4` |
 | `AC-E4-06` | Non-destructive adoption overlay initializes cleanly inside an existing governed repository without overwriting pre-existing `AGENTS.md`, `GEMINI.md`, CI, or branch protection rules. | Existing-repo compatibility fixture test | `E4.1`, `E4.4` |
+| `AC-E4-07` | Target continuation state encodes `schemaVersion`, `frameworkVersion`, and `repositoryIdentity`, maintains stateless plugin isolation, and validates or migrates framework upgrades without cross-project contamination. | Version-compatibility & multi-project negative tests | `E4.1`, `E4.4` |
 
 ### Planned Acceptance Criteria — Phase E5: ChatGPT and GitHub Collaboration (`not_started`)
 
@@ -97,3 +109,14 @@ All gates and criteria below are **planned** (`not_started`) and carry zero comp
 | `AC-E5-04` | Independent implementation vs acceptance auditing (`/eos-audit`) enforces read-only auditor separation and requires verifiable repository evidence before marking acceptance. | Auditor boundary & regression-detection test | `E5.1`, `E5.2` |
 | `AC-E5-05` | GitHub issue, PR, and CI playbooks integrate `receiving-code-review` and `github-actions-templates` while preserving target-repo branch ownership and review gates. | Template validation & PR-review dry run | `E5.2` |
 | `AC-E5-06` | Trust-boundary scanner scrubs secrets and flags untrusted prompt-injection markers across inbound/outbound handover packets prior to ingestion or export. | Automated secret-leak & injection negative tests | `E5.3` |
+| `AC-E5-07` | Handover packets declare `schemaVersion`, `frameworkVersion`, and `repositoryIdentity` and deterministically reject cross-repository or incompatible-framework packets before ingestion. | Cross-repo & framework-mismatch negative tests | `E5.1`, `E5.3` |
+
+### Planned Acceptance Criteria — Phase E6: Comprehensive Practical Validation (`not_started`)
+
+| ID | Criterion | Verification Method | Target Phase |
+| :--- | :--- | :--- | :--- |
+| `AC-E6-01` | Isolated multi-stack reference project executes end-to-end delivery (`research` -> `requirements` -> `architecture` -> `build` -> `verify` -> `continuity`). | Live reference trial + test/runtime evidence | `E6.1`, `E6.2` |
+| `AC-E6-02` | Degradation paths (`chrome-devtools` absent, sandboxed `npx`, unavailable launchers) trigger documented fallbacks without silent failure. | Fault-injection degradation trial | `E6.3` |
+| `AC-E6-03` | Independent read-only `acceptance-auditor` evaluates trial artifacts and emits an evidence-backed scorecard. | Independent audit execution | `E6.4` |
+| `AC-E6-04` | Existing-repository governance, branch protections, and uncommitted-vs-published boundaries hold throughout practical trial execution. | Repository diff & governance audit | `E6.2`, `E6.4` |
+| `AC-E6-05` | Mandatory **Two-Repository Isolation & Continuation Drill**: two independent repositories (e.g., Weather App and Device Monitoring App) share one Engineering-OS installation while preserving completely separate repository identities/working directories, requirements/architecture, continuation states/histories, branch ownership/checkpoints, environments/credentials, and verification evidence/acceptance criteria with zero cross-project state contamination. | Two-repository end-to-end isolation & cross-checkpoint negative test | `E6.5` |

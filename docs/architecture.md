@@ -97,7 +97,21 @@ Cross-platform project continuity and asynchronous multi-agent collaboration are
    - **`E2` (Specialist Agents):** Enforce strict separation between implementer subagents and the read-only independent Acceptance Auditor (`tools` omit file-edit tools), and require subagents to cite committed/verifiable repository evidence rather than ephemeral chat context.
    - **`E3` (Dynamic Workflows):** Emit structured, schema-validated progress and acceptance-evidence outputs compatible with the universal continuation protocol, and isolate parallel workers on `workspace="branch"` with explicit branch-ownership metadata to prevent concurrent modification collisions.
 
-## 6. Windows & Sandbox Compatibility Model
+## 6. Multi-Project Isolation & Framework-Version Compatibility Architecture
+
+Multiple completely independent software repositories (for example, a **Weather App** and a **Device Monitoring App**) can consume the same shared `engineering-os` plugin installation without ever cross-contaminating project state:
+
+1. **Strict Six-Dimension Per-Repository Isolation:** Shared framework rules, skills, specialist agents, and dynamic workflows must resolve target state strictly from the active target workspace (`WORKSPACES[0]` / explicit `repositoryRoot`) and keep these six dimensions isolated per repository:
+   - **Repository Identity & Working Directory:** Canonical repository identifier, remote origin, and workspace root.
+   - **Requirements & Architecture:** Product specs, architecture docs, and ADRs stored inside each repository's own tree.
+   - **Continuation State & Engineering History:** Per-repository `CONTINUATION_STATE.json` and progress ledgers — never merged into a global singleton or stored inside the Engineering-OS plugin directory.
+   - **Branch Ownership & Checkpoints:** Independent Git branches, branch-ownership leases, tags, and commit SHAs per repository.
+   - **Development Environments & Credentials:** Distinct `.env`, runtime toolchains, secrets, and MCP/account bindings per project, never cached in shared plugin files.
+   - **Verification Evidence & Acceptance Criteria:** Independent test reports, runtime/browser checks, and acceptance scorecards tied solely to that repository's commit SHA.
+2. **Stateless Shared Plugin Design:** The `engineering-os` plugin directory (`skills/`, `agents/`, `rules/`, `workflows/`) must remain read-only/stateless with respect to target repositories. Project-specific outputs are scoped strictly to the target repository (or its explicitly isolated workflow branch) and never persisted inside `engineering-os`.
+3. **Framework-Version Compatibility (`E4` & `E5` Contract):** Every target-repo continuation manifest (`E4`) and bidirectional handover packet (`E5`) records `schemaVersion`, `frameworkVersion` (the `engineering-os` plugin semver), and `repositoryIdentity`. `E4` reconciliation and `E5` handover validation must verify compatibility across framework upgrades and reject mismatched `repositoryIdentity` or incompatible major `schemaVersion` payloads before applying state or resuming work.
+
+## 7. Windows & Sandbox Compatibility Model
 
 1. **Dual-Mode Execution Awareness:** Standard sandbox mode permits full read/write inside the workspace and scratch/artifact directories with no network access and no arbitrary external writes. Commands requiring network or out-of-workspace binaries (`npx`, `impeccable.exe`, `gh`) either use documented offline fallbacks or run with explicit sandbox bypass only when authorized.
 2. **Python Binary Discipline:** Always invoke `python` (`3.12.3` verified). Never invoke `python3` in local scripts because `python3.exe` is an inaccessible Windows Store alias on this workstation; resolving this for `run_workflow` is an explicit prerequisite (`E3.1`).

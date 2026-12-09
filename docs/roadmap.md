@@ -1,6 +1,6 @@
 # Engineering-OS Implementation Roadmap
 
-Every phase (`E0`–`E7`) is decomposed into measurable implementation packages with explicit deliverables and verification gates. **Phase E0** is `accepted`; **Phase E1** (audit-reconciled) and **Phase E2** are `verified` locally; Phases `E3`–`E7` are `not_started`.
+Every phase (`E0`–`E7`) is decomposed into measurable implementation packages with explicit deliverables and verification gates. **Phase E0** is `accepted`; **Phase E1** (`e1-routing`), **Phase E2** (`e2-agents`, audit-reconciled), and **Phase E3** (`e3-workflows`) are `verified` locally; Phases `E4`–`E7` are `not_started`.
 
 ---
 
@@ -62,20 +62,20 @@ Every phase (`E0`–`E7`) is decomposed into measurable implementation packages 
 
 ---
 
-## Phase E3: Dynamic Engineering Workflows (`not_started`)
+## Phase E3: Dynamic Engineering Workflows (`verified`)
 
-- *Architectural Implications Considered (Design Constraint):* Workflow `finish` outputs must emit structured, schema-validated progress and acceptance-evidence records compatible with the universal continuation protocol, and parallel editing workflows must run on isolated `workspace="branch"` targets with explicit branch-ownership metadata.
+- *Architectural Implications Considered (Design Constraint):* Workflow `finish` and top-level outputs conform to [workflow-output.schema.json](../schemas/workflow-output.schema.json) (`schemaVersion`, `frameworkVersion`, `repositoryRoot`) for future `E4` continuation compatibility, and parallel workflows enforce isolated `workspace="branch"` worktrees with disjoint `ownedPaths` and explicit `eos/w<wave>/<id>` branch-ownership metadata.
 
-- **`E3.1` — Windows `run_workflow` Runtime Compatibility Verification:** Test `run_workflow` on this Windows host specifically checking the `python3` PATH alias behavior (`LIM-003`), plus `mainAgent: false` resolution and automatic `finish` tool injection alongside explicit `tools:` allowlists (`agents/*.md`). *Gate:* Minimal `run_workflow` hello/trajectory test succeeds on Windows.
-- **`E3.2` — Discovery-to-Architecture Pipeline Script:** Build `workflows/discover_and_architect.py` chaining research, requirements, and architecture agents with JSON-schema `finish` outputs. *Gate:* Successful end-to-end execution returning valid structured artifacts.
-- **`E3.3` — Parallel Build-and-Verify Workflow Script:** Build `workflows/parallel_build_verify.py` using `parallel(..., workspace="branch")` and TDD verification gates. *Gate:* Successful parallel execution and clean result aggregation.
-- **`E3.4` — Independent Audit & Release-Readiness Workflow:** Build `workflows/acceptance_audit.py` combining `differential-review`, `verification-before-completion`, and independent acceptance scoring. *Gate:* Workflow catches an intentionally planted regression in a test fixture.
+- **`E3.1` — Windows `run_workflow` Runtime Compatibility Verification (`verified`):** Executed live probe [e3_compat_probe.py](../workflows/e3_compat_probe.py) (`task-541`, `58s`), confirming Antigravity's bundled Python `3.13.18` runtime bypasses the broken `python3` alias (`LIM-003`), verifying `parallel()`, `pipeline()`, `trajectory()`, JSON `finish` schema, `workspace="branch"` isolation, and recording `WorkflowError` on un-installed plugin `type_name="acceptance-auditor"`.
+- **`E3.2` — Discovery-to-Architecture Pipeline Script (`verified`):** Implemented [discover_and_architect.py](../workflows/discover_and_architect.py) with governance detection, complexity-adaptive stage skipping, `resolve_route.py` (`timeout=15`), and live `run_workflow` verification (`task-590`, `2m17s`).
+- **`E3.3` — Parallel Build-and-Verify Workflow Script (`verified`):** Implemented [parallel_build_verify.py](../workflows/parallel_build_verify.py) enforcing DAG/disjoint-path pre-flight validation, `workspace="branch"` waves, `max_retries <= 3`, and duplicate `rootCauseSignature` loop termination (`task-591`, `2m17s` live parallel + duplicate-root-cause halt verification; plus offline wave/branch/retry suite).
+- **`E3.4` — Independent Audit & Release-Readiness Workflow (`verified`):** Implemented [acceptance_audit.py](../workflows/acceptance_audit.py) pairing deterministic security/disclosure/regression scanning with independent read-only audit agents; verified live against clean targets (`task-592`, `59s`, `PASS`) and a planted regression fixture (`task-593`, `16s`, `FAIL`), plus [workflow-architecture.md](workflow-architecture.md) and [e3-verification-report.md](e3-verification-report.md).
 
 ---
 
 ## Phase E4: Project Intelligence and Continuity (`not_started`)
 
-- **`E4.1` — Universal Versioned Continuation Protocol & Existing-Repo Compatibility:** Define the versioned machine-readable state schema (`PROJECT_MEMORY` / `CONTINUATION_STATE`), persistent ADRs/specs/acceptance-evidence/progress records, and non-destructive overlay compatibility preserving existing repository governance (`AGENTS.md`, `GEMINI.md`, CI, branch protections) at zero cost. *Gate:* Schema and governance-preservation tests pass on both greenfield and existing-repo fixtures.
+- **`E4.1` — Universal Versioned Continuation Protocol & Existing-Repo Compatibility:** Define the versioned machine-readable state schema (`PROJECT_MEMORY` / `CONTINUATION_STATE`) carrying `schemaVersion`, `frameworkVersion`, and `repositoryIdentity`, strict multi-project isolation, persistent ADRs/specs/acceptance-evidence/progress records, and non-destructive overlay compatibility preserving existing repository governance (`AGENTS.md`, `GEMINI.md`, CI, branch protections) at zero cost. *Gate:* Schema, framework-version compatibility, and governance-preservation tests pass on both greenfield and existing-repo fixtures.
 - **`E4.2` — Repository Reconciliation, Interruption-Safe Checkpoints & Reusable Continuity Commands:** Build native plugin skills (`/eos-init`, `/eos-continue`, `/eos-checkpoint`, `/eos-status`) and Python helper to reconcile local vs remote Git state, enforce dirty-tree/branch-ownership checks, never assume uncommitted work is shared, and persist interruption-safe checkpoints. *Gate:* Helper rejects stale/unreconciled checkpoints and unverified `verified`/`accepted` transitions.
 - **`E4.3` — Windows-Native Safeguard Hooks (`hooks.json`) & Concurrent Modification Guards:** Author root `hooks.json` using Windows-compatible `python` / `cmd` handlers (`PreToolUse` branch-ownership and concurrent-modification safety guardrails, `SessionStart` / `PreInvocation` debounced continuity reminder) strictly obeying camelCase protojson contracts. *Gate:* Unit tests feed sample protojson payloads on stdin and assert valid stdout JSON, including blocking conflicting branch writes.
 - **`E4.4` — Cross-Environment Interruption-Recovery Drill & Context Budget Audit:** Simulate mid-task interruption and verify deterministic recovery across fresh conversations, AI models, workstations/checkouts, and an existing governed repository without state loss. *Gate:* Zero lost state, verified Git reconciliation, and confirmed rule/context budget compliance.
@@ -96,6 +96,7 @@ Every phase (`E0`–`E7`) is decomposed into measurable implementation packages 
 - **`E6.2` — End-to-End Autonomous Delivery Trial:** Run Engineering-OS end-to-end (research -> requirements -> architecture -> build -> verify -> continuity) on the reference project. *Gate:* Working software verified by automated tests and browser/runtime checks.
 - **`E6.3` — Degradation, Sandbox & Failure-Recovery Validation:** Test fallback paths (`chrome-devtools` absent, offline `npx`, `impeccable` launcher unavailable) and verify graceful continuation. *Gate:* All fallback paths produce accurate limitations without silent failure.
 - **`E6.4` — Independent Acceptance Audit & Scorecard:** Run `acceptance-auditor` independently over the trial artifacts and publish an evidence-backed scorecard. *Gate:* All acceptance gates pass with zero fabricated claims.
+- **`E6.5` — Two-Repository Isolation & Continuation Drill:** Run Engineering-OS against two completely independent repositories (e.g., Weather App and Device Monitoring App) sharing one framework installation and verify independent identities, specs, continuation histories, branches, credentials, and acceptance evidence with zero cross-project contamination. *Gate:* Both repositories resume and checkpoint cleanly with zero shared-state leakage or cross-repo mismatch acceptance.
 
 ---
 

@@ -22,7 +22,7 @@ This registry records the **empirically inspected** capabilities on this worksta
 | Shell | PowerShell `5.1.26100.9818` | `verified-operational` | Use `;` instead of `&&` / `||` |
 | `git` | `2.55.0.windows.5` | `verified-operational` | Configured identity: `Sonkhe-Shongwe` |
 | `python` | `Python 3.12.3` | `verified-operational` | Standard library available offline |
-| `python3` | WindowsApps alias (`ResourceUnavailable`) | `unavailable` | **Risk for E3:** `run_workflow` docs specify `python3` on PATH (`LIM-003`) |
+| `python3` | WindowsApps alias (`ResourceUnavailable`) | `unavailable` | Host `python3` broken in shell (`LIM-003`), while `run_workflow` uses bundled Python `3.13.18` cleanly (`E3.1` verified) |
 | `node` / `npm` / `npx` | Node `v24.22.0`, `npm.ps1`, `npx.ps1` | `installed-sandbox-constrained` | Local binary works; remote `@latest` installs need network |
 | `uv` | `uv.exe` (`~/.local/bin/uv.exe`) | `installed-operational` | Present on PATH |
 | `agy` (Antigravity CLI) | Not found on `PATH` | `unavailable` | Running inside Antigravity 2.0 App; `agy plugin validate` blocked (`LIM-001`) |
@@ -34,7 +34,7 @@ This registry records the **empirically inspected** capabilities on this worksta
 
 - **Execution Model:** Dual-phase Orchestrator (Planning + Execution) with `enter_plan_mode`, `update_steps`, `update_focus`, `ask_question`, `schedule`, and `swarm` (only when `/swarm` is active). Status: `verified-operational`.
 - **Built-In Subagents (`4`):** `self`, `research` (read-only sandbox), `browser` (built-in webview agent; `Model: "flash"` default), `image-generator`, plus runtime `define_subagent`. Status: `active-connected`.
-- **Dynamic Workflows (`run_workflow`):** Available tool; requires Python `>= 3.8` via `python3` per `~/.gemini/antigravity/builtin/skills/run-workflow/SKILL.md`. Status: `active-connected` (untested in E0; Windows `python3` alias requires `E3.1` verification).
+- **Dynamic Workflows (`run_workflow`):** Status: **`verified-operational`** (`E3.1`–`E3.4`). Empirically uses Antigravity's bundled Python `3.13.18` runtime rather than the broken `python3.exe` Store alias; supports `parallel()`, `pipeline()`, `trajectory()`, JSON-schema `finish` outputs, and `workspace="branch"` worktree isolation on Windows (`LIM-008`: custom un-installed `agents/*.md` `type_name` does not resolve until globally installed).
 - **Built-In Skills (`13`):** `agy-customizations`, `antigravity-guide`, `automation`, `conversations`, `generative_ui`, `mcp-app-development`, `migrate-agent-settings`, `migrate-workflows`, `plugin`, `run-workflow`, `swarm_monitor`, `swarm_pane`, `ui-plugin-navigation`. Status: `installed-operational`.
 
 ## 4. Global Governance
@@ -71,4 +71,5 @@ This registry records the **empirically inspected** capabilities on this worksta
 - **Immediate Attention / Degradation Items:**
   1. `chrome-devtools-plugin` lacks an active MCP server (`LIM-002`) — route runtime UI inspection to `browser` subagent until configured.
   2. `agy` CLI is absent on `PATH` (`LIM-001`) — local Python validator enforces strict schema rules in the interim.
-  3. `python3.exe` alias failure (`LIM-003`) — test `run_workflow` runtime compatibility first in `E3.1`.
+  3. `python3.exe` alias failure in shell (`LIM-003`) — `run_workflow` runtime resolved this via bundled Python `3.13.18` (`E3.1`); standalone scripts continue using `python`.
+  4. Windows Standard Sandbox `asyncio` / `socket.socketpair` loopback block (`LIM-009`) — offline Python tests use socket-free bounded coroutine execution instead of `asyncio.run()`.

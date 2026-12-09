@@ -148,3 +148,25 @@ Architectural Decision Records (ADRs) established across **Phase E0 (`ADR-001`â€
 - **Decision:** Define **7** role-scoped custom subagents (`product-researcher`, `requirements-engineer`, `system-architect`, `software-implementer`, `ui-design-engineer`, `security-integration-reviewer`, `acceptance-auditor`) validated against `schemas/agent-frontmatter.schema.json` using strictly verified Antigravity built-in tool names. Restrict `write_file`/`edit_file` strictly to the two implementers, and isolate `acceptance-auditor` to `tools: [read_file, send_message]`, `commandExecutionPolicy: off`, `inheritMcp: false`.
 - **Alternatives Considered:** Unscoped all-tool subagents; allowing implementers or reviewers with shell access to issue final `accepted` status. Rejected due to least-privilege, hang risk, and verification bias.
 - **Consequences:** All subagents route skills through `skills/engineering-router` without duplicating third-party skill content; `E3.1` must verify `run_workflow` compatibility with `mainAgent: false` and automatic `finish` tool injection before Phase `E3` workflows ship.
+
+---
+
+## ADR-014: Multi-Project Repository Isolation & Framework-Version Compatibility
+
+- **Status:** Accepted
+- **Date:** `2026-12-09`
+- **Context:** A single globally installed `engineering-os` framework will orchestrate multiple completely independent client software repositories on the same machine (for example, a Weather App and a Device Monitoring App). Any shared state inside the plugin directory or unvalidated schema assumptions risks cross-project state, branch, credential, or acceptance-evidence contamination.
+- **Decision:** Keep the shared `engineering-os` framework stateless across target projects and enforce strict per-repository isolation across all six lifecycle dimensions (repository identity/working directory, requirements/architecture, continuation state/history, branch ownership/checkpoints, environments/credentials, and verification evidence/acceptance criteria). Require planned `E4` continuation manifests and `E5` handover packets to carry `schemaVersion`, `frameworkVersion`, and `repositoryIdentity`, and add a mandatory **two-repository isolation and continuation drill** to Phase `E6` acceptance criteria (`AC-E6-05`).
+- **Alternatives Considered:** Storing a central multi-repo SQLite/JSON cache inside `~/.gemini/config/plugins/engineering-os/` or omitting framework version metadata from checkpoints. Rejected due to cross-project leakage risk and unsafe upgrades when the shared plugin evolves.
+- **Consequences:** `E3` workflow outputs record `frameworkVersion` and `repositoryRoot` without writing project state into `engineering-os`; `E4`/`E5` implement full `frameworkVersion` + `repositoryIdentity` compatibility checks; `E6` validates two independent repositories side-by-side before `E7` distribution.
+
+---
+
+## ADR-015: Adaptive Dynamic Workflows & Bounded Execution Guardrails
+
+- **Status:** Accepted
+- **Date:** `2026-12-09`
+- **Context:** Phase `E3` dynamic workflows (`workflows/*.py`) execute via Antigravity's `run_workflow` runtime (verified on Windows via bundled Python `3.13.18` in `E3.1`). Blindly running every specialist agent on every prompt wastes tokens and latency, concurrent branches without disjoint path ownership risk merge collisions, unbounded retries cause speculative fix loops, and offline tests inside Windows Standard Sandbox hang if they construct `asyncio` `ProactorEventLoop` loopback sockets (`socket.socketpair()`).
+- **Decision:** Require all `E3` workflows (`discover_and_architect.py`, `parallel_build_verify.py`, `acceptance_audit.py`) to be self-contained stdlib-only scripts emitting [workflow-output.schema.json](../schemas/workflow-output.schema.json), defaulting to empirically verified built-in `research`/`self` runtime types until `LIM-008` global plugin loading is validated, adapting stage execution to complexity/governance/route inputs, enforcing pre-flight DAG + disjoint `ownedPaths` partitioning + `max_retries <= 3` + duplicate-`rootCauseSignature` loop stops, enforcing deterministic hard-fail audit overrides, and running offline tests through a socket-free bounded coroutine stepper (`_run_coro`).
+- **Alternatives Considered:** Unconditional full-pipeline execution; importing local helper modules directly inside `run_workflow` scripts (forbidden by `run_workflow`); using `asyncio.run` inside sandboxed unit tests. Rejected due to runtime incompatibility, sandbox hangs, and loop/cost hazards.
+- **Consequences:** All 4 workflows work cleanly both live under `run_workflow` and deterministically offline inside Windows Standard Sandbox.

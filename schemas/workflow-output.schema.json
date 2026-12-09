@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/workflow-output.schema.json",
+  "title": "Engineering-OS Dynamic Workflow Output Contract",
+  "description": "Structured versioned output contract emitted by E3 dynamic workflows for compatibility with E4 continuity and E5 audit tooling.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "workflowId",
+    "frameworkVersion",
+    "repositoryRoot",
+    "complexity",
+    "governanceDetected",
+    "routedCapabilities",
+    "stagesExecuted",
+    "stagesSkipped",
+    "retriesUsed",
+    "evidence",
+    "limitations",
+    "status",
+    "result"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "workflowId": {
+      "type": "string",
+      "enum": [
+        "discover_and_architect",
+        "parallel_build_verify",
+        "acceptance_audit"
+      ]
+    },
+    "frameworkVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "repositoryRoot": {
+      "type": "string",
+      "minLength": 1
+    },
+    "complexity": {
+      "type": "string",
+      "enum": ["trivial", "focused", "standard", "complex"]
+    },
+    "governanceDetected": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "routedCapabilities": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "stagesExecuted": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "stagesSkipped": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["stage", "reason"],
+        "properties": {
+          "stage": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "retriesUsed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "evidence": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "implemented",
+        "tested",
+        "verified",
+        "passed",
+        "conditional",
+        "failed",
+        "blocked"
+      ]
+    },
+    "result": {
+      "type": "object"
+    }
+  }
+}

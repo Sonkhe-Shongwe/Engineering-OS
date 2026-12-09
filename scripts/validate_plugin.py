@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import re
 import sys
@@ -75,6 +76,16 @@ REQUIRED_E2_FILES = (
     "agents/ui-design-engineer.md",
     "agents/security-integration-reviewer.md",
     "agents/acceptance-auditor.md",
+)
+REQUIRED_E3_FILES = (
+    "schemas/workflow-output.schema.json",
+    "docs/workflow-architecture.md",
+    "docs/e3-verification-report.md",
+    "workflows/e3_compat_probe.py",
+    "workflows/discover_and_architect.py",
+    "workflows/parallel_build_verify.py",
+    "workflows/acceptance_audit.py",
+    "tests/test_e3_workflows.py",
 )
 
 VERIFIED_AGENT_TOOLS = frozenset(
@@ -333,6 +344,8 @@ def validate_required_files_and_rules(report: ValidationReport, active_phase: st
         required.extend(REQUIRED_E1_FILES)
     if active_phase not in {"E0", "E1"}:
         required.extend(REQUIRED_E2_FILES)
+    if active_phase not in {"E0", "E1", "E2"}:
+        required.extend(REQUIRED_E3_FILES)
 
     missing_or_empty: list[str] = []
     for rel in required:
@@ -364,10 +377,12 @@ def validate_required_files_and_rules(report: ValidationReport, active_phase: st
         )
 
     empty_dirs = [
-        d for d in ("skills", "agents", "rules") if (ROOT / d).exists() and not any((ROOT / d).iterdir())
+        d
+        for d in ("skills", "agents", "rules", "workflows")
+        if (ROOT / d).exists() and not any((ROOT / d).iterdir())
     ]
     report.check(
-        "No empty placeholder plugin directories (skills/agents/rules)",
+        "No empty placeholder plugin directories (skills/agents/rules/workflows)",
         len(empty_dirs) == 0,
         f"Empty directories found: {empty_dirs}",
     )
@@ -383,6 +398,13 @@ def validate_required_files_and_rules(report: ValidationReport, active_phase: st
         premature = [p for p in ("workflows", "hooks.json") if (ROOT / p).exists()]
         report.check(
             "No premature E3-E4 components present in E2",
+            len(premature) == 0,
+            f"Premature paths found: {premature}",
+        )
+    elif active_phase == "E3":
+        premature = [p for p in ("hooks.json",) if (ROOT / p).exists()]
+        report.check(
+            "No premature E4 hooks.json present in E3",
             len(premature) == 0,
             f"Premature paths found: {premature}",
         )
@@ -910,6 +932,8 @@ def validate_windows_script_hygiene(report: ValidationReport) -> None:
     candidate_files.extend(sorted((ROOT / "scripts").glob("*")))
     if (ROOT / "skills").is_dir():
         candidate_files.extend(sorted((ROOT / "skills").glob("*/scripts/*.py")))
+    if (ROOT / "workflows").is_dir():
+        candidate_files.extend(sorted((ROOT / "workflows").glob("*.py")))
     if (ROOT / "tests").is_dir():
         candidate_files.extend(sorted((ROOT / "tests").glob("*.py")))
 
@@ -961,6 +985,50 @@ def validate_no_local_paths(report: ValidationReport) -> None:
     )
 
 
+def validate_workflows(report: ValidationReport) -> None:
+    """Validate schemas/workflow-output.schema.json and workflows/*.py self-containment."""
+    workflows_dir = ROOT / "workflows"
+    if not workflows_dir.is_dir():
+        return
+
+    schema_path = ROOT / "schemas" / "workflow-output.schema.json"
+    schema_data, schema_err = load_json(schema_path)
+    report.check(
+        "workflow-output.schema.json valid JSON",
+        schema_err is None and isinstance(schema_data, dict),
+        schema_err or "Expected JSON object",
+    )
+
+    stdlib = set(sys.stdlib_module_names)
+    errors: list[str] = []
+    wf_files = sorted(workflows_dir.glob("*.py"))
+    for wf in wf_files:
+        rel = str(wf.relative_to(ROOT))
+        src = wf.read_text(encoding="utf-8")
+        try:
+            compile(src, str(wf), "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+            tree = ast.parse(src, mode="exec")
+        except SyntaxError as exc:
+            errors.append(f"{rel}: SyntaxError {exc}")
+            continue
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    top = alias.name.split(".")[0]
+                    if top not in stdlib:
+                        errors.append(f"{rel}: non-stdlib import {top!r}")
+            elif isinstance(node, ast.ImportFrom):
+                top = (node.module or "").split(".")[0]
+                if node.level != 0 or top not in stdlib:
+                    errors.append(f"{rel}: local/non-stdlib import from {node.module!r}")
+
+    report.check(
+        f"All {len(wf_files)} workflows/*.py compile with top-level await and stdlib-only imports",
+        len(wf_files) == 4 and len(errors) == 0,
+        "; ".join(errors),
+    )
+
+
 def main() -> int:
     report = ValidationReport()
     validate_plugin_manifest(report)
@@ -968,6 +1036,7 @@ def main() -> int:
     validate_required_files_and_rules(report, active_phase)
     validate_routing_matrix(report)
     validate_agents(report)
+    validate_workflows(report)
     validate_markdown_links(report)
     validate_windows_script_hygiene(report)
     validate_no_local_paths(report)
