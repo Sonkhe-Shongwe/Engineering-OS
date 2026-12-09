@@ -359,6 +359,13 @@ class EngineeringRouterTests(unittest.TestCase):
         self.assertEqual(route["budget"]["enforcementKind"], "capability_count_cap")
         self.assertIs(route["budget"]["measuredTokenBudget"], False)
 
+    def test_skill_md_has_no_stale_e1_phase_boundary_copy(self) -> None:
+        skill_text = (ROOT / "skills" / "engineering-router" / "SKILL.md").read_text(
+            encoding="utf-8"
+        )
+        self.assertNotIn("not_started in E1", skill_text)
+        self.assertNotIn("not_started in `E1`", skill_text)
+
 
 if __name__ == "__main__":
     unittest.main()

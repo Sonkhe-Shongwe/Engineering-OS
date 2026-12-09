@@ -65,6 +65,7 @@ REQUIRED_E2_FILES = (
     "schemas/agent-frontmatter.schema.json",
     "docs/agent-architecture.md",
     "docs/e1-audit-reconciliation.md",
+    "docs/e2-audit-reconciliation.md",
     "docs/e2-verification-report.md",
     "tests/test_e2_agents.py",
     "agents/product-researcher.md",
@@ -90,15 +91,10 @@ VERIFIED_AGENT_TOOLS = frozenset(
         "read_resource",
     }
 )
-READ_ONLY_AGENT_NAMES = frozenset(
-    {
-        "product-researcher",
-        "requirements-engineer",
-        "system-architect",
-        "security-integration-reviewer",
-        "acceptance-auditor",
-    }
-)
+STRICT_READ_ONLY_AGENTS = frozenset({"requirements-engineer", "acceptance-auditor"})
+NON_EDITING_MCP_AGENTS = frozenset({"product-researcher", "system-architect"})
+SANDBOXED_VERIFICATION_AGENTS = frozenset({"security-integration-reviewer"})
+WRITE_AGENTS = frozenset({"software-implementer", "ui-design-engineer"})
 AUDITOR_FORBIDDEN_TOOLS = frozenset(
     {"write_file", "edit_file", "run_command", "call_mcp_tool", "invoke_subagent"}
 )
@@ -763,7 +759,8 @@ def validate_agents(report: ValidationReport) -> None:
 
     errors: list[str] = []
     auditor_ok = False
-    readonly_ok = True
+    tiers_ok = True
+    portable_bodies_ok = True
 
     agent_files = sorted(agents_dir.glob("*.md"))
     for agent_md in agent_files:
@@ -795,14 +792,52 @@ def validate_agents(report: ValidationReport) -> None:
         for spath in fm.get("skills", []):
             if not (ROOT / spath / "SKILL.md").is_file():
                 errors.append(f"{rel}: missing skill path {spath!r}")
-        if fm["name"] in READ_ONLY_AGENT_NAMES and any(t in tools for t in ("write_file", "edit_file")):
-            readonly_ok = False
-            errors.append(f"{rel}: read-only specialist includes write/edit tool")
-        if fm["name"] == "acceptance-auditor":
+
+        body = agent_md.read_text(encoding="utf-8").split("---", 2)[2]
+        if "skills/engineering-router/" in body:
+            portable_bodies_ok = False
+            errors.append(f"{rel}: body uses CWD-relative skills/engineering-router/ path")
+
+        name = fm["name"]
+        tool_set = set(tools)
+        if name in STRICT_READ_ONLY_AGENTS:
+            if (
+                tool_set != {"read_file", "send_message"}
+                or fm["commandExecutionPolicy"] != "off"
+                or fm.get("inheritMcp") is not False
+            ):
+                tiers_ok = False
+                errors.append(f"{rel}: violates Tier 1 strict read-only boundary")
+        elif name in NON_EDITING_MCP_AGENTS:
+            if fm["commandExecutionPolicy"] != "off" or any(
+                t in tool_set for t in ("write_file", "edit_file", "run_command")
+            ):
+                tiers_ok = False
+                errors.append(f"{rel}: violates Tier 2 no-edit/no-shell boundary")
+        elif name in SANDBOXED_VERIFICATION_AGENTS:
+            if (
+                fm["commandExecutionPolicy"] != "sandbox"
+                or fm.get("inheritMcp") is not False
+                or any(t in tool_set for t in ("write_file", "edit_file", "call_mcp_tool"))
+            ):
+                tiers_ok = False
+                errors.append(f"{rel}: violates Tier 3 behaviourally non-editing sandboxed boundary")
+        elif name in WRITE_AGENTS:
+            if fm["commandExecutionPolicy"] != "sandbox" or not {"write_file", "edit_file"}.issubset(
+                tool_set
+            ):
+                tiers_ok = False
+                errors.append(f"{rel}: violates Tier 4 sandboxed implementer boundary")
+        else:
+            tiers_ok = False
+            errors.append(f"{rel}: unassigned permission tier")
+
+        if name == "acceptance-auditor":
             auditor_ok = (
                 fm["commandExecutionPolicy"] == "off"
+                and fm.get("inheritMcp") is False
                 and not any(t in tools for t in AUDITOR_FORBIDDEN_TOOLS)
-                and set(tools) == {"read_file", "send_message"}
+                and tool_set == {"read_file", "send_message"}
             )
 
     report.check(
@@ -811,9 +846,14 @@ def validate_agents(report: ValidationReport) -> None:
         "; ".join(errors),
     )
     report.check(
-        "Read-only specialist roles omit write_file and edit_file",
-        readonly_ok,
-        "Read-only role violated",
+        "All 4 agent permission tiers strictly enforced (read-only vs sandboxed reviewer vs implementer)",
+        tiers_ok,
+        "Agent permission tier boundary violated",
+    )
+    report.check(
+        "Agent prompt bodies avoid CWD-relative skills/engineering-router/ paths",
+        portable_bodies_ok,
+        "Workspace-relative router path found in agent body",
     )
     report.check(
         "acceptance-auditor enforces strict read-only independence (no write/edit/shell/MCP tools)",

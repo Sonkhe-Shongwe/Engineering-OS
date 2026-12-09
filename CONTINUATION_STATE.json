@@ -165,6 +165,7 @@
     { "path": "docs/agent-architecture.md", "purpose": "Phase E2 7-specialist subagent roster and role-isolation rules", "status": "verified" },
     { "path": "docs/e1-verification-report.md", "purpose": "Executed E1 validation, scenario coverage, and budget report", "status": "verified" },
     { "path": "docs/e1-audit-reconciliation.md", "purpose": "Triage and resolution of 6 independent E1 audit findings", "status": "verified" },
+    { "path": "docs/e2-audit-reconciliation.md", "purpose": "Triage and resolution of 4 independent E2 audit findings (AUD-E2-01..04)", "status": "verified" },
     { "path": "docs/e2-verification-report.md", "purpose": "Executed E2 validation, agent tests, and bounded live subagent report", "status": "verified" },
     { "path": "docs/engineering-decision-register.md", "purpose": "Architectural Decision Records ADR-001 through ADR-013", "status": "verified" },
     { "path": "docs/roadmap.md", "purpose": "Phased E0-E7 implementation package breakdown", "status": "verified" },
@@ -180,11 +181,11 @@
     { "path": "agents/system-architect.md", "purpose": "Read-only system, API & schema architecture subagent", "status": "verified" },
     { "path": "agents/software-implementer.md", "purpose": "Sandboxed TDD backend, systems & CLI implementer subagent", "status": "verified" },
     { "path": "agents/ui-design-engineer.md", "purpose": "Sandboxed web/mobile UI & UX implementer subagent", "status": "verified" },
-    { "path": "agents/security-integration-reviewer.md", "purpose": "Read-only source + sandboxed security/test reviewer subagent", "status": "verified" },
+    { "path": "agents/security-integration-reviewer.md", "purpose": "Behaviourally non-editing sandboxed security & test verification reviewer subagent", "status": "verified" },
     { "path": "agents/acceptance-auditor.md", "purpose": "Strictly read-only independent acceptance auditor subagent", "status": "verified" },
     { "path": "scripts/validate_plugin.py", "purpose": "Zero-dependency Python 3.12 repository, skill, agent, and hygiene validator", "status": "verified" },
-    { "path": "tests/test_e1_routing.py", "purpose": "24 unit tests covering 100% ecosystem mapping, CLI, 16 scenarios & 5 audit fixes", "status": "verified" },
-    { "path": "tests/test_e2_agents.py", "purpose": "5 unit tests covering E2 agent schemas, verified tools, and role isolation", "status": "verified" }
+    { "path": "tests/test_e1_routing.py", "purpose": "25 unit tests covering 100% ecosystem mapping, CLI, 16 scenarios & audit fixes", "status": "verified" },
+    { "path": "tests/test_e2_agents.py", "purpose": "7 unit tests covering E2 agent schemas, verified tools, permission tiers & portable router paths", "status": "verified" }
   ],
   "verification": {
     "lastRunAt": "2026-12-09T11:49:11+02:00",

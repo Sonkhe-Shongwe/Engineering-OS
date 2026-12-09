@@ -27,8 +27,19 @@ Two bounded read-only subagent runs were executed live using `define_subagent` (
      - Synchronized `docs/agent-architecture.md` roster table and documented `inheritCustomizations: true` tradeoff and `E3.1` `run_workflow` compatibility gate (`mainAgent: false` + `finish` tool injection).
      - Upgraded `parse_agent_frontmatter` in `scripts/validate_plugin.py` to support folded scalars and inline YAML lists.
 
-## 3. Configuration Validation vs. Runtime Operation Distinction
+## 3. Per-Agent Verification Matrix & Runtime Distinction (`AUD-E2-03`)
 
-- **Verified via Static Schema & Unit Tests:** All `7` `agents/*.md` files satisfy Antigravity frontmatter contracts, verified tool allowlists, and strict implementer/auditor isolation.
-- **Demonstrated via Live Bounded Subagent Runs:** Prompt execution, read-only tool isolation (`EnableWriteTools: false`), structured audit output, and zero-hang termination verified for `eos-acceptance-auditor` and `eos-system-architect`. Note: `define_subagent` enforces coarse boolean flags (`EnableWriteTools`, `EnableMCPTools`, `EnableSubagentTools`) rather than `agents/*.md` per-tool allowlists, which are enforced by Antigravity's plugin loader once installed.
-- **Not Yet Executed (Deferred):** Global plugin auto-discovery of `agents/*.md` from `~/.gemini/config/plugins/` (`LIM-008`, deferred per `ADR-008`), `agy plugin validate --strict .` (`LIM-001`), and `run_workflow` `type_name` / `finish` verification (`E3.1`).
+Not all `7` plugin agents have been operationally verified at runtime. The table below preserves the strict distinction between static schema validation, bounded `define_subagent` prompt tests (`2` personas only), and installed plugin `agents/*.md` loader execution (`0/7` executed so far; deferred per `LIM-008` / `ADR-008`):
+
+| Agent (`agents/<name>.md`) | Permission Tier | Static Schema & Tool Allowlist Verified | Bounded `define_subagent` Prompt Test | Installed Plugin Loader Execution (`agents/*.md`) |
+| :--- | :--- | :--- | :--- | :--- |
+| `product-researcher` | Tier 2 (No-Edit/No-Shell + MCP) | Yes (`validate_plugin.py`, `test_e2_agents.py`) | Not Executed | Not Executed (`LIM-008`) |
+| `requirements-engineer` | Tier 1 (Technically Read-Only) | Yes (`validate_plugin.py`, `test_e2_agents.py`) | Not Executed | Not Executed (`LIM-008`) |
+| `system-architect` | Tier 2 (No-Edit/No-Shell + MCP) | Yes (`validate_plugin.py`, `test_e2_agents.py`) | Executed (`eos-system-architect` via `define_subagent`, `Model: flash`) | Not Executed (`LIM-008`) |
+| `software-implementer` | Tier 4 (Sandboxed Implementer) | Yes (`validate_plugin.py`, `test_e2_agents.py`) | Not Executed | Not Executed (`LIM-008`) |
+| `ui-design-engineer` | Tier 4 (Sandboxed Implementer) | Yes (`validate_plugin.py`, `test_e2_agents.py`) | Not Executed | Not Executed (`LIM-008`) |
+| `security-integration-reviewer` | Tier 3 (Behaviourally Non-Editing Sandboxed Reviewer) | Yes (`validate_plugin.py`, `test_e2_agents.py`) | Not Executed | Not Executed (`LIM-008`) |
+| `acceptance-auditor` | Tier 1 (Technically Read-Only) | Yes (`validate_plugin.py`, `test_e2_agents.py`) | Executed (`eos-acceptance-auditor` via `define_subagent`, `Model: flash`) | Not Executed (`LIM-008`) |
+
+- **Demonstrated Live Execution Scope:** Prompt execution, coarse read-only flag isolation (`EnableWriteTools: false`), structured output, and zero-hang termination were demonstrated for **`2`** `define_subagent` runs (`eos-acceptance-auditor`, `eos-system-architect`). `define_subagent` enforces coarse booleans rather than `agents/*.md` per-tool allowlists or plugin `skills:` path mounting, which remain Antigravity plugin-loader responsibilities once installed.
+- **Not Yet Executed (Deferred):** Live global plugin auto-discovery of all `7` `agents/*.md` definitions from `~/.gemini/config/plugins/` (`LIM-008`, deferred per `ADR-008`) and `agy plugin validate --strict .` (`LIM-001`). See [e2-audit-reconciliation.md](e2-audit-reconciliation.md) for full reconciliation of `AUD-E2-01`–`AUD-E2-04`.

@@ -96,6 +96,35 @@ class EngineeringAgentsTests(unittest.TestCase):
         self.assertIs(fm["inheritMcp"], False)
         self.assertIn("Independent Acceptance Auditor", body)
 
+    def test_permission_tiers_distinguish_strict_readonly_vs_sandboxed_reviewer(self) -> None:
+        for strict_ro in ("requirements-engineer", "acceptance-auditor"):
+            fm, _ = self.parsed_agents[strict_ro]
+            self.assertEqual(set(fm["tools"]), {"read_file", "send_message"})
+            self.assertEqual(fm["commandExecutionPolicy"], "off")
+            self.assertIs(fm["inheritMcp"], False)
+
+        for no_shell_mcp in ("product-researcher", "system-architect"):
+            fm, _ = self.parsed_agents[no_shell_mcp]
+            self.assertEqual(fm["commandExecutionPolicy"], "off")
+            self.assertNotIn("run_command", fm["tools"])
+            self.assertIn("call_mcp_tool", fm["tools"])
+
+        rev_fm, rev_body = self.parsed_agents["security-integration-reviewer"]
+        self.assertEqual(rev_fm["commandExecutionPolicy"], "sandbox")
+        self.assertIs(rev_fm["inheritMcp"], False)
+        self.assertEqual(set(rev_fm["tools"]), {"read_file", "run_command", "send_message"})
+        self.assertNotIn("call_mcp_tool", rev_fm["tools"])
+        self.assertIn("behaviourally non-editing", rev_body.lower())
+        self.assertIn("git status --porcelain", rev_body)
+
+    def test_agent_bodies_avoid_workspace_relative_router_paths(self) -> None:
+        for stem, (_, body) in self.parsed_agents.items():
+            self.assertNotIn(
+                "skills/engineering-router/",
+                body,
+                f"{stem}.md body must not hardcode CWD-relative skills/engineering-router/ paths",
+            )
+
     def test_agent_bodies_reference_valid_router_capabilities(self) -> None:
         # Ensure backticked skill/MCP/subagent IDs mentioned in agent instructions exist in routing-matrix.json.
         verified_tools = set(self.schema["properties"]["tools"]["items"]["enum"])

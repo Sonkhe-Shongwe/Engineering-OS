@@ -38,7 +38,7 @@ Skip this router when a prompt clearly maps to a single installed skill (for exa
    - Load **at most `3` skills per active phase** and **at most `6` total skills** across the plan (a cardinality heuristic; external `SKILL.md` token counts are not measured at runtime).
    - Read each external `SKILL.md` only when entering its phase; never inline third-party skill content into Engineering-OS files.
 5. **Respect Phase Boundaries**
-   - Custom `E2` subagents, `E3` dynamic workflow scripts, and `E4`/`E5` `/eos-*` lifecycle commands (`init`, `continue`, `checkpoint`, `handover`, `audit`, `status`) are **planned** (`not_started` in `E1`). Never invoke unimplemented commands or claim direct real-time inter-agent communication.
+   - Phase `E2` specialist subagents (`agents/*.md`, statically validated; global plugin discovery deferred per `LIM-008`) and Phase `E3` dynamic workflow scripts (`workflows/*.py`) exist as Engineering-OS components; Phase `E4`/`E5` `/eos-*` lifecycle commands (`init`, `continue`, `checkpoint`, `handover`, `audit`, `status`) and `hooks.json` remain **planned** (`not_started`). Never invoke unimplemented commands or claim direct real-time inter-agent communication.
 
 ## Verification
 
