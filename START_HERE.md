@@ -4,10 +4,10 @@ Welcome to **Engineering-OS**. This file provides a deterministic starting point
 
 ## 1. Current State (60-Second Orientation)
 
-- **Repository:** Local Antigravity plugin repository (`engineering-os` `v0.1.0`).
-- **Completed Scope:** **Phase E0 — Foundation and Architecture** (`E0.1`–`E0.5`).
-- **Not Yet Implemented:** Phases `E1`–`E7` (routing skills, custom subagents, dynamic workflows, continuity hooks, ChatGPT/GitHub playbooks, practical validation trial, and distribution).
-- **Next Authorized Package:** `E1.1 — Routing Taxonomy & Intent Classification Matrix` (requires explicit user authorization to begin Phase E1).
+- **Repository:** Local Antigravity plugin repository (`engineering-os` `v0.2.0`).
+- **Completed Scope:** **Phase E0 (`accepted`)** and **Phase E1 — Intelligent Skill Routing (`verified`)** (`E1.1`–`E1.4`).
+- **Not Yet Implemented:** Phases `E2`–`E7` (specialist subagents, dynamic workflows, continuity hooks, ChatGPT/GitHub playbooks, practical validation trial, and distribution).
+- **Next Authorized Package:** `E2.1 — Agent Role Architecture & Tool Allowlist Design` (requires explicit user authorization to begin Phase E2).
 
 ## 2. Ordered Reading Sequence
 
@@ -24,34 +24,40 @@ Read these files in order at the start of any new session:
 
 | File | Purpose |
 | :--- | :--- |
-| [plugin.json](plugin.json) | Strict Antigravity v1 plugin manifest (`name: "engineering-os"`) |
+| [plugin.json](plugin.json) | Strict Antigravity v1 plugin manifest (`name: "engineering-os"`, `v0.2.0`) |
 | [README.md](README.md) | User-facing overview and repository directory guide |
 | [AGENTS.md](AGENTS.md) | Repository-scoped workspace rules (plain Markdown, `< 24 KB`) |
+| [rules/AGENTS.md](rules/AGENTS.md) | Compact plugin runtime routing rules (`2,999` bytes plain Markdown) |
+| [skills/engineering-router/SKILL.md](skills/engineering-router/SKILL.md) | Intelligent hybrid skill, MCP & subagent router |
 | [CONTINUATION_STATE.json](CONTINUATION_STATE.json) | Persistent checkpoint state validated against [schemas/continuation-state.schema.json](schemas/continuation-state.schema.json) |
 | [docs/architecture.md](docs/architecture.md) | Layered architecture and Antigravity primitive mapping |
 | [docs/capability-registry.md](docs/capability-registry.md) | Observed status of 92 skills, 6 plugins, 3 MCP servers, and host CLIs |
 | [docs/skill-integration-strategy.md](docs/skill-integration-strategy.md) | Non-duplication ownership matrix and graceful degradation rules |
-| [docs/engineering-decision-register.md](docs/engineering-decision-register.md) | `ADR-001` through `ADR-011` |
+| [docs/routing-taxonomy.md](docs/routing-taxonomy.md) | Phase E1 intents, stacks, phase slots, budget caps, and `CONF-001`–`CONF-008` |
+| [docs/e1-verification-report.md](docs/e1-verification-report.md) | Executed E1 test/validator evidence and rule budget measurements |
+| [docs/engineering-decision-register.md](docs/engineering-decision-register.md) | `ADR-001` through `ADR-012` |
 | [docs/roadmap.md](docs/roadmap.md) | Measurable packages for Phases `E0`–`E7` |
 | [docs/acceptance-criteria.md](docs/acceptance-criteria.md) | Objective pass/fail acceptance gates |
 | [docs/validation-strategy.md](docs/validation-strategy.md) | Multi-layer validation protocol and known test gaps |
-| [scripts/validate_plugin.py](scripts/validate_plugin.py) | Automated Windows-native schema, link, and state validator |
+| [scripts/validate_plugin.py](scripts/validate_plugin.py) | Automated Windows-native schema, link, budget, and state validator |
+| [tests/test_e1_routing.py](tests/test_e1_routing.py) | Deterministic coverage, CLI, and 16-scenario routing tests |
 
 ## 4. Local Verification Commands
 
-Run these commands in PowerShell from the repository root to verify foundation integrity:
+Run these commands in PowerShell from the repository root to verify plugin and routing integrity:
 
 ```powershell
 python scripts/validate_plugin.py
+python -m unittest discover -s tests -v
 git status --short --branch
 git log -1 --stat
 git tag -l
 ```
 
-## 5. Resuming Work (Phase E1 Handoff)
+## 5. Resuming Work (Phase E2 Handoff)
 
-When the user authorizes **Phase E1 (Intelligent Skill Routing)**:
+When the user authorizes **Phase E2 (Specialist Engineering Agents)**:
 
-1. Confirm `python scripts/validate_plugin.py` passes on the clean `e0-foundation-r1` baseline.
-2. Execute package `E1.1` per [docs/roadmap.md](docs/roadmap.md) and [docs/skill-integration-strategy.md](docs/skill-integration-strategy.md).
+1. Confirm `python scripts/validate_plugin.py` and `python -m unittest discover -s tests -v` pass on the clean `e1-routing` baseline.
+2. Execute package `E2.1` per [docs/roadmap.md](docs/roadmap.md) and [docs/routing-taxonomy.md](docs/routing-taxonomy.md).
 3. Record all changes and verification results in [CONTINUATION_STATE.json](CONTINUATION_STATE.json) before concluding.

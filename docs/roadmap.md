@@ -1,37 +1,45 @@
 # Engineering-OS Implementation Roadmap
 
-Every phase (`E0`–`E7`) is decomposed into measurable implementation packages with explicit deliverables and verification gates. Only **Phase E0** is implemented; Phases `E1`–`E7` are `not_started`.
+Every phase (`E0`–`E7`) is decomposed into measurable implementation packages with explicit deliverables and verification gates. **Phase E0** is `accepted` and **Phase E1** is `verified` locally; Phases `E2`–`E7` are `not_started`.
 
 ---
 
-## Phase E0: Foundation and Architecture (`verified`)
+## Phase E0: Foundation and Architecture (`accepted`)
 
-- **`E0.1` — Plugin Manifest & Repository Scaffold** (`verified`)
+- **`E0.1` — Plugin Manifest & Repository Scaffold** (`accepted`)
   - *Deliverables:* [plugin.json](../plugin.json), [assets/logo.svg](../assets/logo.svg), [.gitignore](../.gitignore), [README.md](../README.md).
   - *Verification Gate:* Strict Antigravity v1 schema validation (`0` unknown properties, valid `logo` path).
-- **`E0.2` — Governance & Continuity Protocol** (`verified`)
+- **`E0.2` — Governance & Continuity Protocol** (`accepted`)
   - *Deliverables:* [AGENTS.md](../AGENTS.md), [START_HERE.md](../START_HERE.md), [schemas/continuation-state.schema.json](../schemas/continuation-state.schema.json), [CONTINUATION_STATE.json](../CONTINUATION_STATE.json).
   - *Verification Gate:* `AGENTS.md` plain Markdown (no frontmatter, `<= 24,000` bytes); `CONTINUATION_STATE.json` schema-valid with zero inflated progress.
-- **`E0.3` — Empirical Ecosystem Registry & Integration Strategy** (`verified`)
+- **`E0.3` — Empirical Ecosystem Registry & Integration Strategy** (`accepted`)
   - *Deliverables:* [docs/capability-registry.md](capability-registry.md), [docs/skill-integration-strategy.md](skill-integration-strategy.md).
   - *Verification Gate:* All 92 skills, 6 plugins, 3 MCP servers, and host tool statuses match observed session evidence; zero external files modified.
-- **`E0.4` — Architecture, ADRs, Roadmap, Criteria & Validation Docs** (`verified`)
+- **`E0.4` — Architecture, ADRs, Roadmap, Criteria & Validation Docs** (`accepted`)
   - *Deliverables:* [docs/architecture.md](architecture.md), [docs/engineering-decision-register.md](engineering-decision-register.md) (`ADR-001`–`ADR-011`), [docs/roadmap.md](roadmap.md), [docs/acceptance-criteria.md](acceptance-criteria.md), [docs/validation-strategy.md](validation-strategy.md).
   - *Verification Gate:* All relative links resolve cleanly; `E0`–`E7` packages match `CONTINUATION_STATE.json`; cross-platform continuity & multi-agent collaboration architectural requirements incorporated.
-- **`E0.5` — Automated Validation & Local Git Checkpoint** (`verified`)
+- **`E0.5` — Automated Validation & Local Git Checkpoint** (`accepted`)
   - *Deliverables:* [scripts/validate_plugin.py](../scripts/validate_plugin.py), local Git repo on `main`, annotated tags `e0-foundation` and `e0-foundation-r1`.
   - *Verification Gate:* `python scripts/validate_plugin.py` exits `0` after final edit; `git status` clean; zero Git remotes; zero global install.
 
 ---
 
-## Phase E1: Intelligent Skill Routing (`not_started`)
+## Phase E1: Intelligent Skill Routing (`verified`)
 
-- *Architectural Implications Considered (Design Constraint):* Routing taxonomy must reserve intent categories for continuity, handover, repository reconciliation, and existing-repo governance preservation without overwriting host repository rules.
+- *Architectural Implications Considered (Design Constraint):* Routing taxonomy reserves `continuity_handover_and_governance` and `CONF-008` for continuity, handover, repository reconciliation, and existing-repo governance preservation without overwriting host repository rules.
 
-- **`E1.1` — Routing Taxonomy & Intent Classification Matrix:** Map task intents, risk tiers, and fallback rules across all 92 skills and 3 MCPs without duplicating skill instructions. *Gate:* 100% of registered skills mapped with deterministic conflict-resolution order.
-- **`E1.2` — Engineering-OS Router Skill (`skills/engineering-router/SKILL.md`):** Author progressive-disclosure routing skill (`SKILL.md` + `references/`) following Antigravity one-level scan and frontmatter rules. *Gate:* Validator confirms valid skill directory, frontmatter `name == folder`, and concise token footprint.
-- **`E1.3` — Plugin Runtime Rules (`rules/AGENTS.md`) Within Budget:** Author concise plugin-scoped operational rules (`< 8 KB`) enforcing router consultation and fallback discipline. *Gate:* Combined rules size verified comfortably inside Antigravity's `24 KB` / `20,000`-token budget.
-- **`E1.4` — Deterministic Routing Scenario Verification:** Test routing matrix against >= 12 representative engineering prompts (UI, Postgres, Rust/C++, security audit, browser QA degraded fallback, research). *Gate:* Documented pass report with 0 duplicate/conflicting skill assignments.
+- **`E1.1` — Routing Taxonomy & Intent Classification Matrix** (`verified`)
+  - *Deliverables:* [schemas/routing-matrix.schema.json](../schemas/routing-matrix.schema.json), [skills/engineering-router/references/routing-matrix.json](../skills/engineering-router/references/routing-matrix.json), [docs/routing-taxonomy.md](routing-taxonomy.md).
+  - *Verification Gate:* 100% of registered capabilities (`92` skills + `3` MCPs + `4` subagents = `99`) mapped with `16` intents, `15` stacks, `requiresBefore`, and `CONF-001`–`CONF-008`.
+- **`E1.2` — Engineering-OS Router Skill (`skills/engineering-router/SKILL.md`)** (`verified`)
+  - *Deliverables:* [skills/engineering-router/SKILL.md](../skills/engineering-router/SKILL.md), [skills/engineering-router/references/fallback-playbooks.md](../skills/engineering-router/references/fallback-playbooks.md), [skills/engineering-router/scripts/resolve_route.py](../skills/engineering-router/scripts/resolve_route.py).
+  - *Verification Gate:* Validator confirms one-level scan depth, frontmatter `name == folder`, valid relative links, and deterministic CLI/API resolution.
+- **`E1.3` — Plugin Runtime Rules (`rules/AGENTS.md`) Within Budget** (`verified`)
+  - *Deliverables:* [rules/AGENTS.md](../rules/AGENTS.md) (`2,999` bytes plain Markdown, no frontmatter).
+  - *Verification Gate:* Combined `AGENTS.md` + `rules/AGENTS.md` measured at `6,250` bytes (`~1,563` tokens), well inside Antigravity's `24 KB` / `20,000`-token budget.
+- **`E1.4` — Deterministic Routing Scenario Verification** (`verified`)
+  - *Deliverables:* Upgraded [scripts/validate_plugin.py](../scripts/validate_plugin.py), [tests/test_e1_routing.py](../tests/test_e1_routing.py), [docs/e1-verification-report.md](e1-verification-report.md), local Git tag `e1-routing`.
+  - *Verification Gate:* `19/19` unit tests pass (`16` scenarios + `3` structural/CLI tests) and `validate_plugin.py` passes with `0` failures.
 
 ---
 

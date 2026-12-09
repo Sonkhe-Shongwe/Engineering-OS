@@ -1,6 +1,6 @@
 # Engineering Decision Register
 
-Architectural Decision Records (ADRs) established in **Phase E0 (Foundation)** on `2026-12-09` (`ADR-001`–`ADR-008` preserved; `ADR-006` and `ADR-008` reconciled with `ADR-009`–`ADR-011`).
+Architectural Decision Records (ADRs) established in **Phase E0 (`ADR-001`–`ADR-011`)** and **Phase E1 (`ADR-012`)** on `2026-12-09` (`ADR-001`–`ADR-008` preserved; `ADR-006` and `ADR-008` reconciled with `ADR-009`–`ADR-011`).
 
 ---
 
@@ -124,3 +124,14 @@ Architectural Decision Records (ADRs) established in **Phase E0 (Foundation)** o
 - **Decision:** Require explicit branch ownership and concurrent-modification reconciliation safeguards, strict separation between implementation roles and independent read-only acceptance auditing, and a cohesive set of reusable native plugin skill commands (`/eos-init`, `/eos-continue`, `/eos-checkpoint`, `/eos-handover`, `/eos-audit`, `/eos-status`) planned for Phases `E4`–`E5`.
 - **Alternatives Considered:** Implicit shared-branch editing; permitting implementer agents to self-certify acceptance; inventing unsupported slash-command configuration files. Rejected due to overwrite/merge risks, verification bias, and Antigravity schema non-compliance.
 - **Consequences:** `E2` enforces read-only auditor tool allowlists, `E3` binds parallel workers to isolated branches with ownership metadata, and `E4`/`E5` deliver the reusable lifecycle skills and Windows-native safeguard hooks.
+
+---
+
+## ADR-012: Hybrid Native-First Skill Routing with Machine-Readable Composition Matrix
+
+- **Status:** Accepted
+- **Date:** `2026-12-09`
+- **Context:** Antigravity natively discovers installed skill `name` and `description` metadata for single-skill tasks, but native discovery alone does not encode multi-skill dependency chains, cross-ecosystem conflict arbitration (`CONF-001`–`CONF-008`), empirical degradation fallbacks (`chrome-devtools-plugin` -> `subagent:browser`), or strict context-budget caps.
+- **Decision:** Implement a hybrid native-first architecture (`E1.1`–`E1.4`): defer trivial single-skill prompts to Antigravity's native discovery while routing multi-domain, stack-composed, overlapping, or degraded tasks through `skills/engineering-router/` backed by a schema-validated `routing-matrix.json` (`99` capabilities) and deterministic Python `3.12` resolver (`resolve_route.py`), governed by a compact plain-Markdown `rules/AGENTS.md` (`2,999` bytes).
+- **Alternatives Considered:** Pure Markdown prose routing rules only (non-testable, prone to drift/omission across 99 capabilities); replacing Antigravity native discovery for every trivial prompt (unnecessary token and tool overhead).
+- **Consequences:** Every routing rule, dependency prerequisite, conflict arbitration, and fallback is deterministically testable offline (`tests/test_e1_routing.py`) and reusable by `E2` custom subagents and `E3` dynamic workflows without duplicating third-party skill instructions.

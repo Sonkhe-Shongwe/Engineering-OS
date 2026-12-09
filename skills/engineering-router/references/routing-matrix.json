@@ -1,0 +1,369 @@
+{
+  "schemaVersion": "1.0.0",
+  "budget": {
+    "maxSkillsPerPhase": 3,
+    "maxTotalSkillsPerPlan": 6,
+    "pluginRulesMaxBytes": 8000
+  },
+  "ecosystemSummary": {
+    "skills": 92,
+    "mcpServers": 3,
+    "builtInSubagents": 4,
+    "totalCapabilities": 99
+  },
+  "intents": [
+    {
+      "id": "planning_and_requirements",
+      "title": "Planning, Brainstorming & Requirements",
+      "description": "Feature scoping, structured planning, multi-step decomposition, and spec compliance.",
+      "keywords": ["plan", "design doc", "spec", "requirement", "brainstorm", "roadmap", "scope", "feature"],
+      "primaryPhase": "plan",
+      "defaultCapabilities": ["brainstorming", "writing-plans", "executing-plans"]
+    },
+    {
+      "id": "research_and_docs",
+      "title": "Product Research & Library Documentation",
+      "description": "Version-accurate SDK/framework documentation lookup and live web investigation.",
+      "keywords": ["docs", "documentation", "sdk", "api reference", "version", "research", "investigate", "compare", "web search", "latest"],
+      "primaryPhase": "discover",
+      "defaultCapabilities": ["context7_context7", "parallel_parallel-search", "subagent:research"]
+    },
+    {
+      "id": "system_and_api_architecture",
+      "title": "System & API Architecture",
+      "description": "Clean/hexagonal architecture, DDD bounded contexts, REST and GraphQL API design.",
+      "keywords": ["architecture", "clean architecture", "hexagonal", "ddd", "microservice", "rest", "graphql", "api design", "endpoint"],
+      "primaryPhase": "design",
+      "defaultCapabilities": ["architecture-patterns", "api-design-principles"]
+    },
+    {
+      "id": "database_postgres",
+      "title": "PostgreSQL & Supabase Data Engineering",
+      "description": "Postgres schemas, migrations, indexes, RLS policies, triggers, queues, and query tuning.",
+      "keywords": ["postgres", "postgresql", "supabase", "sql", "migration", "schema", "rls", "index", "pgvector", "query"],
+      "primaryPhase": "design",
+      "defaultCapabilities": ["supabase-postgres-best-practices"]
+    },
+    {
+      "id": "frontend_web_ui",
+      "title": "Frontend Web UI & Design Craft",
+      "description": "HTML/CSS/DOM standards, React/Next.js composition and performance, UI craft, and accessibility.",
+      "keywords": ["ui", "frontend", "react", "next.js", "nextjs", "css", "html", "modal", "dialog", "popover", "table", "form", "dashboard", "landing page", "redesign", "component", "accessibility", "a11y", "dark mode", "responsive"],
+      "primaryPhase": "design",
+      "defaultCapabilities": ["modern-web-guidance", "impeccable", "vercel-react-best-practices"]
+    },
+    {
+      "id": "motion_and_interaction_polish",
+      "title": "Motion, Choreography, Gestures & UI Polish",
+      "description": "Spring physics, staggered choreography, frame-budget animation perf, layout shift fixes, drag/swipe sheets, and micro-interaction polish.",
+      "keywords": ["animate", "animation", "motion", "choreograph", "stagger", "gesture", "drag", "swipe", "drawer", "sheet", "cls", "layout shift", "jank", "interrupt", "toast", "sonner", "micro-interaction", "hover", "tone down animation", "remove animation"],
+      "primaryPhase": "polish",
+      "defaultCapabilities": ["emil-design-eng", "animate", "choreograph"]
+    },
+    {
+      "id": "mobile_and_native_apple",
+      "title": "Mobile Web, Expo & Native Swift/Apple UI",
+      "description": "Touch-native mobile web fixes, Expo/Reanimated motion, Apple HIG polish, and modern Swift 6 development.",
+      "keywords": ["mobile", "touch", "ios", "iphone", "ipad", "swift", "swiftui", "expo", "react native", "reanimated", "apple", "pwa", "notch"],
+      "primaryPhase": "implement",
+      "defaultCapabilities": ["mobile-native", "write-swift", "animate-expo"]
+    },
+    {
+      "id": "figma_design_bridge",
+      "title": "Figma Design-to-Code, Authoring & Diagrams",
+      "description": "Translating Figma nodes to code, Code Connect mappings, Figma file/library editing, FigJam diagrams, shaders, and Weave workflows.",
+      "keywords": ["figma", "figjam", "code connect", "diagram", "flowchart", "erd", "sequence diagram", "weave", "shader", "design token"],
+      "primaryPhase": "design",
+      "defaultCapabilities": ["figma-design-to-code", "figma_figma"]
+    },
+    {
+      "id": "backend_and_systems",
+      "title": "Backend Services & Systems Languages",
+      "description": "Node.js/Express/Fastify backends, modern Python tooling, and modern C++20/23/26 idioms.",
+      "keywords": ["backend", "node", "nodejs", "express", "fastify", "server", "python", "ruff", "uv", "c++", "cpp", "modern-cpp"],
+      "primaryPhase": "implement",
+      "defaultCapabilities": ["nodejs-backend-patterns", "modern-python", "modern-cpp"]
+    },
+    {
+      "id": "ml_and_devops_cicd",
+      "title": "MLOps Pipelines & CI/CD Automation",
+      "description": "End-to-end ML training/deployment pipelines, canary/zero-downtime CI/CD, and GitHub Actions workflows.",
+      "keywords": ["ml", "mlops", "machine learning", "model training", "ci/cd", "cicd", "pipeline", "github actions", "canary", "deployment"],
+      "primaryPhase": "implement",
+      "defaultCapabilities": ["ml-pipeline-workflow", "deployment-pipeline-design", "github-actions-templates"]
+    },
+    {
+      "id": "testing_and_debugging",
+      "title": "TDD, Property-Based Testing & Systematic Debugging",
+      "description": "Test-driven development, hypothesis/fast-check/proptest invariants, root-cause debugging, and completion verification.",
+      "keywords": ["test", "tdd", "unit test", "property-based", "hypothesis", "fast-check", "proptest", "debug", "bug", "failing", "regression", "verify"],
+      "primaryPhase": "verify",
+      "defaultCapabilities": ["test-driven-development", "systematic-debugging", "verification-before-completion"]
+    },
+    {
+      "id": "security_and_compliance_audit",
+      "title": "Security Review, Rust Audit, Supply Chain & Maturity",
+      "description": "Differential PR security review, Rust unsafe/concurrency review, dependency supply-chain audit, spec compliance, and code maturity scoring.",
+      "keywords": ["security", "audit", "vulnerability", "differential", "diff", "rust", "unsafe", "supply chain", "dependency", "advisory", "smart contract", "blockchain", "maturity", "compliance", "code review"],
+      "primaryPhase": "audit",
+      "defaultCapabilities": ["differential-review", "supply-chain-risk-auditor", "requesting-code-review"]
+    },
+    {
+      "id": "browser_runtime_verification",
+      "title": "Live Browser Runtime Inspection & Web QA",
+      "description": "Live web UI verification, console/network/LCP/a11y/cookie/memory inspection, and worst-case UI stress testing.",
+      "keywords": ["browser", "localhost", "runtime", "screenshot", "lcp", "cwv", "core web vitals", "cookie", "memory leak", "heap", "devtools", "stress test", "worst case"],
+      "primaryPhase": "verify",
+      "defaultCapabilities": ["subagent:browser", "break-ui"]
+    },
+    {
+      "id": "antigravity_platform_and_discovery",
+      "title": "Antigravity Platform, Workflows, Plugins & Skill Discovery",
+      "description": "Antigravity CLI/IDE/plugin/skill authoring, dynamic workflows, subagent orchestration, and Marketplace/open-skill discovery.",
+      "keywords": ["antigravity", "agy", "plugin", "skill", "hook", "mcp", "workflow", "run_workflow", "parallel", "subagent", "swarm", "schedule", "cron", "automation", "find a skill", "marketplace", "generative ui", "conversation"],
+      "primaryPhase": "meta",
+      "defaultCapabilities": ["agy-customizations", "plugin", "run-workflow"]
+    },
+    {
+      "id": "chrome_extensions",
+      "title": "Chrome Extensions (Manifest V3)",
+      "description": "Building, debugging, and publishing Chrome browser extensions using Manifest V3.",
+      "keywords": ["chrome extension", "browser extension", "manifest v3", "manifest.json", "service worker", "content script", "side panel", "popup"],
+      "primaryPhase": "design",
+      "defaultCapabilities": ["chrome-extensions", "modern-web-guidance"]
+    },
+    {
+      "id": "continuity_handover_and_governance",
+      "title": "Cross-Platform Continuity, Handovers & Governance Preservation",
+      "description": "Reserved Phase E4/E5 slot for repository reconciliation, interruption-safe checkpoints, bidirectional ChatGPT/GitHub handovers, branch ownership, and existing-repo governance preservation.",
+      "keywords": ["continuity", "checkpoint", "handover", "handoff", "chatgpt", "reconcile", "reconciliation", "branch ownership", "resume", "continuation", "existing repo", "governance", "audit trail"],
+      "primaryPhase": "handoff",
+      "defaultCapabilities": ["using-git-worktrees", "finishing-a-development-branch", "receiving-code-review"],
+      "futurePhaseNote": "Reserved for planned Phase E4 (/eos-init, /eos-continue, /eos-checkpoint, /eos-status) and Phase E5 (/eos-handover, /eos-audit) skills; E0 continuity artifacts remain authoritative today."
+    }
+  ],
+  "stacks": [
+    { "id": "html_css_dom", "title": "HTML/CSS/DOM Web Platform", "keywords": ["html", "css", "dom", "popover", "dialog", "web component", "viewport"], "preferredCapabilities": ["modern-web-guidance", "web-design-guidelines", "subagent:browser"] },
+    { "id": "react_nextjs", "title": "React & Next.js", "keywords": ["react", "next.js", "nextjs", "jsx", "tsx", "sonner", "tailwind"], "preferredCapabilities": ["vercel-composition-patterns", "vercel-react-best-practices", "ask-sonner"] },
+    { "id": "nodejs_ts", "title": "Node.js & TypeScript", "keywords": ["node", "nodejs", "typescript", "express", "fastify", "npm"], "preferredCapabilities": ["nodejs-backend-patterns", "api-design-principles"] },
+    { "id": "postgres_supabase", "title": "PostgreSQL & Supabase", "keywords": ["postgres", "postgresql", "supabase", "sql", "pgvector", "rls"], "preferredCapabilities": ["supabase-postgres-best-practices"] },
+    { "id": "python", "title": "Python", "keywords": ["python", "pyproject", "uv", "ruff", "pytest", "hypothesis"], "preferredCapabilities": ["modern-python", "property-based-testing"] },
+    { "id": "rust", "title": "Rust", "keywords": ["rust", "cargo", "crate", "tokio", "unsafe", "proptest"], "preferredCapabilities": ["rust-review", "property-based-testing"] },
+    { "id": "cpp", "title": "C++20/23/26", "keywords": ["c++", "cpp", "cmake", "clang", "std::expected"], "preferredCapabilities": ["modern-cpp"] },
+    { "id": "swift_ios", "title": "Swift & SwiftUI (iOS/macOS)", "keywords": ["swift", "swiftui", "ios", "xcode", "macos"], "preferredCapabilities": ["write-swift", "apple-design", "figma-swiftui"] },
+    { "id": "expo_react_native", "title": "Expo & React Native", "keywords": ["expo", "react native", "reanimated", "gesture handler"], "preferredCapabilities": ["animate-expo", "mobile-native"] },
+    { "id": "ml_pipeline", "title": "MLOps & Machine Learning", "keywords": ["ml", "mlops", "pytorch", "training", "eval", "dataset"], "preferredCapabilities": ["ml-pipeline-workflow", "modern-python"] },
+    { "id": "github_actions_cicd", "title": "GitHub Actions & CI/CD", "keywords": ["github actions", "ci/cd", "canary", "deployment", "workflow yaml"], "preferredCapabilities": ["github-actions-templates", "deployment-pipeline-design"] },
+    { "id": "figma", "title": "Figma & FigJam", "keywords": ["figma", "figjam", "slides", "weave", "code connect"], "preferredCapabilities": ["figma-design-to-code", "figma-use", "figma_figma"] },
+    { "id": "chrome_extension", "title": "Chrome Extension (MV3)", "keywords": ["chrome extension", "manifest v3", "service worker", "popup", "side panel"], "preferredCapabilities": ["chrome-extensions", "modern-web-guidance"] },
+    { "id": "smart_contract_web3", "title": "Smart Contracts & Blockchain", "keywords": ["solidity", "smart contract", "blockchain", "mev", "echidna", "medusa"], "preferredCapabilities": ["code-maturity-assessor", "property-based-testing", "spec-to-code-compliance"] },
+    { "id": "antigravity_plugin", "title": "Antigravity Plugin & Customizations", "keywords": ["plugin.json", "skill.md", "hooks.json", "mcp_config.json", "antigravity", "agy"], "preferredCapabilities": ["agy-customizations", "plugin", "writing-skills"] }
+  ],
+  "capabilities": [
+    { "id": "agy-customizations", "kind": "skill", "provider": "antigravity-builtin", "status": "installed-operational", "intents": ["antigravity_platform_and_discovery"], "stacks": ["antigravity_plugin"], "phaseSlot": "design", "priority": 90, "requiresBefore": [], "fallback": null, "notes": "Authoritative rules/skills/plugins/hooks/MCP discovery guide." },
+    { "id": "antigravity-guide", "kind": "skill", "provider": "antigravity-builtin", "status": "installed-operational", "intents": ["antigravity_platform_and_discovery"], "stacks": ["antigravity_plugin"], "phaseSlot": "discover", "priority": 85, "requiresBefore": [], "fallback": null, "notes": "Antigravity CLI, IDE, App, and SDK sitemap." },
+    { "id": "automation", "kind": "skill", "provider": "antigravity-builtin", "status": "installed-operational", "intents": ["antigravity_platform_and_discovery"], "stacks": ["antigravity_plugin"], "phaseSlot": "implement", "priority": 70, "requiresBefore": [], "fallback": null, "notes": "Interactive scheduled/cron automation designer." },
+    { "id": "conversations", "kind": "skill", "provider": "antigravity-builtin", "status": "installed-operational", "intents": ["antigravity_platform_and_discovery", "continuity_handover_and_governance"], "stacks": ["antigravity_plugin"], "phaseSlot": "meta", "priority": 65, "requiresBefore": [], "fallback": null, "notes": "Programmatic local Antigravity conversation management." },
+    { "id": "generative_ui", "kind": "skill", "provider": "antigravity-builtin", "status": "installed-operational", "intents": ["antigravity_platform_and_discovery", "frontend_web_ui"], "stacks": ["html_css_dom"], "phaseSlot": "implement", "priority": 60, "requiresBefore": [], "fallback": null, "notes": "Rich interactive HTML widgets inside chat or artifacts." },
+    { "id": "mcp-app-development", "kind": "skill", "provider": "antigravity-builtin", "status": "installed-operational", "intents": ["antigravity_platform_and_discovery"], "stacks": ["antigravity_plugin", "nodejs_ts"], "phaseSlot": "implement", "priority": 75, "requiresBefore": ["agy-customizations"], "fallback": null, "notes": "Build and package interactive UI apps for MCP tools." },
+    { "id": "migrate-agent-settings", "kind": "skill", "provider": "antigravity-builtin", "status": "installed-operational", "intents": ["antigravity_platform_and_discovery"], "stacks": ["antigravity_plugin"], "phaseSlot": "implement", "priority": 60, "requiresBefore": [], "fallback": null, "notes": "Import settings from Claude Code, Codex, Cursor, or Gemini CLI." },
+    { "id": "migrate-workflows", "kind": "skill", "provider": "antigravity-builtin", "status": "installed-operational", "intents": ["antigravity_platform_and_discovery"], "stacks": ["antigravity_plugin"], "phaseSlot": "implement", "priority": 60, "requiresBefore": [], "fallback": null, "notes": "Migrate legacy workflow files to modern skills." },
+    { "id": "plugin", "kind": "skill", "provider": "antigravity-builtin", "status": "installed-operational", "intents": ["antigravity_platform_and_discovery"], "stacks": ["antigravity_plugin"], "phaseSlot": "implement", "priority": 90, "requiresBefore": ["agy-customizations"], "fallback": null, "notes": "Create, bundle, enable, or manage Antigravity plugins." },
+    { "id": "run-workflow", "kind": "skill", "provider": "antigravity-builtin", "status": "installed-operational", "intents": ["antigravity_platform_and_discovery"], "stacks": ["antigravity_plugin", "python"], "phaseSlot": "implement", "priority": 85, "requiresBefore": [], "fallback": null, "notes": "Dynamic Python workflow orchestration (requires python3 verification in E3.1 per LIM-003)." },
+    { "id": "swarm_monitor", "kind": "skill", "provider": "antigravity-builtin", "status": "installed-operational", "intents": ["antigravity_platform_and_discovery"], "stacks": ["antigravity_plugin"], "phaseSlot": "meta", "priority": 20, "requiresBefore": ["swarm_pane"], "fallback": null, "notes": "ONLY for monitor workers inside an active /swarm session." },
+    { "id": "swarm_pane", "kind": "skill", "provider": "antigravity-builtin", "status": "installed-operational", "intents": ["antigravity_platform_and_discovery"], "stacks": ["antigravity_plugin"], "phaseSlot": "meta", "priority": 25, "requiresBefore": [], "fallback": null, "notes": "ONLY for coordinators inside an explicit /swarm session." },
+    { "id": "ui-plugin-navigation", "kind": "skill", "provider": "antigravity-builtin", "status": "installed-operational", "intents": ["antigravity_platform_and_discovery"], "stacks": ["antigravity_plugin"], "phaseSlot": "meta", "priority": 55, "requiresBefore": [], "fallback": null, "notes": "Surface one-click UI plugin side-pane toggles." },
+
+    { "id": "brainstorming", "kind": "skill", "provider": "superpowers", "status": "installed-operational", "intents": ["planning_and_requirements", "frontend_web_ui", "system_and_api_architecture"], "stacks": [], "phaseSlot": "plan", "priority": 95, "requiresBefore": [], "fallback": null, "notes": "Mandatory before creative features or greenfield architecture." },
+    { "id": "diagnosing-superpowers", "kind": "skill", "provider": "superpowers", "status": "installed-operational", "intents": ["antigravity_platform_and_discovery", "testing_and_debugging"], "stacks": ["antigravity_plugin"], "phaseSlot": "audit", "priority": 55, "requiresBefore": [], "fallback": null, "notes": "Post-mortem diagnosis for superpowers workflow runs." },
+    { "id": "dispatching-parallel-agents", "kind": "skill", "provider": "superpowers", "status": "installed-operational", "intents": ["planning_and_requirements", "antigravity_platform_and_discovery"], "stacks": [], "phaseSlot": "plan", "priority": 75, "requiresBefore": [], "fallback": null, "notes": "Split 2+ independent non-overlapping tasks across parallel agents." },
+    { "id": "executing-plans", "kind": "skill", "provider": "superpowers", "status": "installed-operational", "intents": ["planning_and_requirements"], "stacks": [], "phaseSlot": "implement", "priority": 70, "requiresBefore": ["writing-plans"], "fallback": null, "notes": "Inline sequential plan execution (mutually exclusive with subagent-driven-development per CONF-007)." },
+    { "id": "finishing-a-development-branch", "kind": "skill", "provider": "superpowers", "status": "installed-operational", "intents": ["continuity_handover_and_governance", "testing_and_debugging"], "stacks": [], "phaseSlot": "handoff", "priority": 90, "requiresBefore": ["verification-before-completion"], "fallback": null, "notes": "Branch integration/cleanup after all verification gates pass." },
+    { "id": "receiving-code-review", "kind": "skill", "provider": "superpowers", "status": "installed-operational", "intents": ["continuity_handover_and_governance", "security_and_compliance_audit"], "stacks": [], "phaseSlot": "audit", "priority": 85, "requiresBefore": [], "fallback": null, "notes": "Technical verification of inbound PR/review feedback before applying changes." },
+    { "id": "requesting-code-review", "kind": "skill", "provider": "superpowers", "status": "installed-operational", "intents": ["security_and_compliance_audit", "testing_and_debugging"], "stacks": [], "phaseSlot": "audit", "priority": 82, "requiresBefore": [], "fallback": null, "notes": "Pre-merge review discipline." },
+    { "id": "subagent-driven-development", "kind": "skill", "provider": "superpowers", "status": "installed-operational", "intents": ["planning_and_requirements"], "stacks": [], "phaseSlot": "implement", "priority": 80, "requiresBefore": ["writing-plans"], "fallback": null, "notes": "Execute multi-task plan using independent subagents (CONF-007)." },
+    { "id": "systematic-debugging", "kind": "skill", "provider": "superpowers", "status": "installed-operational", "intents": ["testing_and_debugging"], "stacks": [], "phaseSlot": "discover", "priority": 95, "requiresBefore": [], "fallback": null, "notes": "Root-cause investigation before proposing fixes." },
+    { "id": "test-driven-development", "kind": "skill", "provider": "superpowers", "status": "installed-operational", "intents": ["testing_and_debugging", "backend_and_systems"], "stacks": [], "phaseSlot": "implement", "priority": 90, "requiresBefore": [], "fallback": null, "notes": "Write failing tests first before implementation code." },
+    { "id": "using-git-worktrees", "kind": "skill", "provider": "superpowers", "status": "installed-operational", "intents": ["continuity_handover_and_governance", "planning_and_requirements"], "stacks": [], "phaseSlot": "plan", "priority": 80, "requiresBefore": [], "fallback": null, "notes": "Isolated worktree setup for concurrent or branch-owned work." },
+    { "id": "using-superpowers", "kind": "skill", "provider": "superpowers", "status": "installed-operational", "intents": ["antigravity_platform_and_discovery"], "stacks": [], "phaseSlot": "meta", "priority": 50, "requiresBefore": [], "fallback": null, "notes": "Superpowers skill invocation discipline (note Windows bash hook caveat LIM-006)." },
+    { "id": "verification-before-completion", "kind": "skill", "provider": "superpowers", "status": "installed-operational", "intents": ["testing_and_debugging", "security_and_compliance_audit"], "stacks": [], "phaseSlot": "verify", "priority": 98, "requiresBefore": [], "fallback": null, "notes": "Mandatory evidence gate before any completion claim." },
+    { "id": "writing-plans", "kind": "skill", "provider": "superpowers", "status": "installed-operational", "intents": ["planning_and_requirements"], "stacks": [], "phaseSlot": "plan", "priority": 92, "requiresBefore": [], "fallback": null, "notes": "Multi-step implementation planning before editing code." },
+    { "id": "writing-skills", "kind": "skill", "provider": "superpowers", "status": "installed-operational", "intents": ["antigravity_platform_and_discovery"], "stacks": ["antigravity_plugin"], "phaseSlot": "implement", "priority": 80, "requiresBefore": ["agy-customizations"], "fallback": null, "notes": "Skill authoring methodology and verification." },
+
+    { "id": "context7-mcp", "kind": "skill", "provider": "context7", "status": "installed-operational", "intents": ["research_and_docs"], "stacks": [], "phaseSlot": "discover", "priority": 85, "requiresBefore": [], "fallback": null, "notes": "Companion usage instructions for context7_context7 MCP." },
+
+    { "id": "modern-web-guidance", "kind": "skill", "provider": "modern-web-guidance-plugin", "status": "installed-sandbox-constrained", "intents": ["frontend_web_ui", "chrome_extensions"], "stacks": ["html_css_dom", "react_nextjs", "chrome_extension"], "phaseSlot": "design", "priority": 95, "requiresBefore": [], "fallback": { "targetId": "parallel_parallel-search", "mode": "web_fetch_official_specs", "reason": "npx -y modern-web-guidance@latest requires network/npm blocked in standard sandbox (LIM-005)." }, "notes": "Mandatory first check for HTML/CSS/client-side web UI tasks." },
+    { "id": "chrome-extensions", "kind": "skill", "provider": "modern-web-guidance-plugin", "status": "installed-operational", "intents": ["chrome_extensions"], "stacks": ["chrome_extension"], "phaseSlot": "implement", "priority": 95, "requiresBefore": [], "fallback": null, "notes": "Manifest V3 Chrome extension architecture and Web Store guidance." },
+
+    { "id": "a11y-debugging", "kind": "skill", "provider": "chrome-devtools-plugin", "status": "degraded", "intents": ["browser_runtime_verification", "frontend_web_ui"], "stacks": ["html_css_dom", "react_nextjs"], "phaseSlot": "verify", "priority": 30, "requiresBefore": [], "fallback": { "targetId": "subagent:browser", "mode": "webview_a11y_inspection", "reason": "chrome-devtools-plugin MCP server is unconfigured (LIM-002)." }, "notes": "Degraded until chrome-devtools-mcp is configured." },
+    { "id": "chrome-devtools", "kind": "skill", "provider": "chrome-devtools-plugin", "status": "degraded", "intents": ["browser_runtime_verification"], "stacks": ["html_css_dom", "react_nextjs", "chrome_extension"], "phaseSlot": "verify", "priority": 35, "requiresBefore": [], "fallback": { "targetId": "subagent:browser", "mode": "native_browser_subagent", "reason": "chrome-devtools-plugin MCP server is unconfigured (LIM-002)." }, "notes": "Degraded until chrome-devtools-mcp is configured." },
+    { "id": "cookie-debugging", "kind": "skill", "provider": "chrome-devtools-plugin", "status": "degraded", "intents": ["browser_runtime_verification", "security_and_compliance_audit"], "stacks": ["html_css_dom", "nodejs_ts"], "phaseSlot": "verify", "priority": 25, "requiresBefore": [], "fallback": { "targetId": "subagent:browser", "mode": "native_browser_session_check", "reason": "chrome-devtools-plugin MCP server is unconfigured (LIM-002)." }, "notes": "Degraded until chrome-devtools-mcp is configured." },
+    { "id": "debug-optimize-lcp", "kind": "skill", "provider": "chrome-devtools-plugin", "status": "degraded", "intents": ["browser_runtime_verification", "frontend_web_ui"], "stacks": ["html_css_dom", "react_nextjs"], "phaseSlot": "verify", "priority": 30, "requiresBefore": [], "fallback": { "targetId": "subagent:browser", "mode": "native_browser_perf_check", "reason": "chrome-devtools-plugin MCP server is unconfigured (LIM-002)." }, "notes": "Degraded until chrome-devtools-mcp is configured." },
+    { "id": "memory-leak-debugging", "kind": "skill", "provider": "chrome-devtools-plugin", "status": "degraded", "intents": ["browser_runtime_verification", "testing_and_debugging"], "stacks": ["html_css_dom", "nodejs_ts"], "phaseSlot": "verify", "priority": 25, "requiresBefore": [], "fallback": { "targetId": "subagent:browser", "mode": "native_browser_fallback_with_warning", "reason": "Heap snapshot MCP tools unavailable until chrome-devtools-mcp is configured (LIM-002)." }, "notes": "Degraded; Node/browser heap snapshots require chrome-devtools-mcp." },
+    { "id": "troubleshooting", "kind": "skill", "provider": "chrome-devtools-plugin", "status": "degraded", "intents": ["browser_runtime_verification"], "stacks": ["html_css_dom"], "phaseSlot": "discover", "priority": 20, "requiresBefore": [], "fallback": { "targetId": "subagent:browser", "mode": "native_browser_subagent", "reason": "Troubleshoots chrome-devtools-mcp connection issues (LIM-002)." }, "notes": "Only needed when diagnosing chrome-devtools-mcp setup." },
+
+    { "id": "figma-3d-transforms", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge"], "stacks": ["figma"], "phaseSlot": "design", "priority": 60, "requiresBefore": ["figma-use"], "fallback": null, "notes": "Figma 3D transforms and perspective." },
+    { "id": "figma-code-connect", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge"], "stacks": ["figma", "react_nextjs"], "phaseSlot": "implement", "priority": 75, "requiresBefore": [], "fallback": null, "notes": "Map Figma components to codebase components." },
+    { "id": "figma-code-workflows", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge"], "stacks": ["figma"], "phaseSlot": "implement", "priority": 65, "requiresBefore": [], "fallback": null, "notes": "Bring existing code or repos into Figma." },
+    { "id": "figma-create-new-file", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge"], "stacks": ["figma"], "phaseSlot": "plan", "priority": 70, "requiresBefore": [], "fallback": null, "notes": "Mandatory before create_new_file." },
+    { "id": "figma-design-to-code", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge", "frontend_web_ui"], "stacks": ["figma", "react_nextjs", "html_css_dom"], "phaseSlot": "design", "priority": 95, "requiresBefore": [], "fallback": null, "notes": "MANDATORY prerequisite before figma_figma:get_design_context." },
+    { "id": "figma-generate-design", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge"], "stacks": ["figma"], "phaseSlot": "design", "priority": 80, "requiresBefore": ["figma-use"], "fallback": null, "notes": "Translate app views into Figma using design system tokens." },
+    { "id": "figma-generate-diagram", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge", "system_and_api_architecture"], "stacks": ["figma"], "phaseSlot": "design", "priority": 85, "requiresBefore": [], "fallback": null, "notes": "MANDATORY prerequisite before figma_figma:generate_diagram." },
+    { "id": "figma-generate-library", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge"], "stacks": ["figma"], "phaseSlot": "design", "priority": 75, "requiresBefore": ["figma-use"], "fallback": null, "notes": "Build or reconcile Figma design system libraries." },
+    { "id": "figma-generative-plugins", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge"], "stacks": ["figma"], "phaseSlot": "implement", "priority": 55, "requiresBefore": [], "fallback": null, "notes": "MANDATORY before create/update_generative_plugin." },
+    { "id": "figma-implement-motion", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge", "motion_and_interaction_polish"], "stacks": ["figma"], "phaseSlot": "polish", "priority": 75, "requiresBefore": ["figma-design-to-code"], "fallback": null, "notes": "Translate Figma motion specs into production code." },
+    { "id": "figma-shaders", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge"], "stacks": ["figma"], "phaseSlot": "implement", "priority": 55, "requiresBefore": [], "fallback": null, "notes": "MANDATORY before create_shader or update_shader." },
+    { "id": "figma-spec", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge", "planning_and_requirements"], "stacks": ["figma"], "phaseSlot": "plan", "priority": 70, "requiresBefore": [], "fallback": null, "notes": "Create/review Figma PRD or spec documents." },
+    { "id": "figma-swiftui", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge", "mobile_and_native_apple"], "stacks": ["figma", "swift_ios"], "phaseSlot": "design", "priority": 85, "requiresBefore": [], "fallback": null, "notes": "Bidirectional SwiftUI <-> Figma translation." },
+    { "id": "figma-use", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge"], "stacks": ["figma"], "phaseSlot": "plan", "priority": 92, "requiresBefore": [], "fallback": null, "notes": "MANDATORY prerequisite before any figma_figma:use_figma call." },
+    { "id": "figma-use-figjam", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge"], "stacks": ["figma"], "phaseSlot": "design", "priority": 65, "requiresBefore": ["figma-use"], "fallback": null, "notes": "FigJam context helper for use_figma." },
+    { "id": "figma-use-motion", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge"], "stacks": ["figma"], "phaseSlot": "polish", "priority": 60, "requiresBefore": ["figma-use"], "fallback": null, "notes": "Animate Figma nodes via use_figma." },
+    { "id": "figma-use-slides", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge"], "stacks": ["figma"], "phaseSlot": "design", "priority": 60, "requiresBefore": ["figma-use"], "fallback": null, "notes": "Slides context helper for use_figma." },
+    { "id": "figma-weave-workflows", "kind": "skill", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge"], "stacks": ["figma"], "phaseSlot": "design", "priority": 60, "requiresBefore": [], "fallback": null, "notes": "Required before building Figma Weave DAGs." },
+
+    { "id": "impeccable", "kind": "skill", "provider": "standalone-impeccable", "status": "installed-sandbox-constrained", "intents": ["frontend_web_ui", "mobile_and_native_apple"], "stacks": ["html_css_dom", "react_nextjs", "swift_ios"], "phaseSlot": "design", "priority": 90, "requiresBefore": [], "fallback": { "targetId": "web-design-guidelines", "mode": "launcher_unavailable_direct_context", "reason": "External impeccable.exe binary is sandbox-constrained (LIM-004); use documented Launcher-unavailable mode reading PRODUCT.md, DESIGN.md, and reference/craft-floor.md." }, "notes": "Visual craft, layout, typography, critique, harden, and design-system workflows." },
+
+    { "id": "animate", "kind": "skill", "provider": "emil-kowalski", "status": "installed-operational", "intents": ["motion_and_interaction_polish"], "stacks": ["html_css_dom", "react_nextjs"], "phaseSlot": "polish", "priority": 95, "requiresBefore": [], "fallback": null, "notes": "Build web animations from scratch with right curve, duration, and exit." },
+    { "id": "animate-expo", "kind": "skill", "provider": "emil-kowalski", "status": "installed-operational", "intents": ["motion_and_interaction_polish", "mobile_and_native_apple"], "stacks": ["expo_react_native"], "phaseSlot": "implement", "priority": 95, "requiresBefore": [], "fallback": null, "notes": "Reanimated, Gesture Handler, and haptics in React Native / Expo." },
+    { "id": "animation-performance", "kind": "skill", "provider": "emil-kowalski", "status": "installed-operational", "intents": ["motion_and_interaction_polish"], "stacks": ["html_css_dom", "react_nextjs"], "phaseSlot": "verify", "priority": 88, "requiresBefore": [], "fallback": null, "notes": "Frame-budget optimization and composite-only property checks." },
+    { "id": "animation-vocabulary", "kind": "skill", "provider": "emil-kowalski", "status": "installed-operational", "intents": ["motion_and_interaction_polish"], "stacks": ["html_css_dom", "react_nextjs"], "phaseSlot": "discover", "priority": 65, "requiresBefore": [], "fallback": null, "notes": "Reverse-lookup glossary for motion effect terms." },
+    { "id": "apple-design", "kind": "skill", "provider": "emil-kowalski", "status": "installed-operational", "intents": ["mobile_and_native_apple", "motion_and_interaction_polish"], "stacks": ["swift_ios", "html_css_dom"], "phaseSlot": "design", "priority": 90, "requiresBefore": [], "fallback": null, "notes": "Apple HIG physical motion, translucent depth, and optical typography." },
+    { "id": "ask-sonner", "kind": "skill", "provider": "emil-kowalski", "status": "installed-operational", "intents": ["frontend_web_ui", "motion_and_interaction_polish"], "stacks": ["react_nextjs"], "phaseSlot": "implement", "priority": 80, "requiresBefore": [], "fallback": null, "notes": "Sonner toast library integration and troubleshooting." },
+    { "id": "break-ui", "kind": "skill", "provider": "emil-kowalski", "status": "installed-operational", "intents": ["browser_runtime_verification", "frontend_web_ui", "testing_and_debugging"], "stacks": ["html_css_dom", "react_nextjs"], "phaseSlot": "verify", "priority": 86, "requiresBefore": [], "fallback": null, "notes": "Worst-case data and edge-case UI stress testing." },
+    { "id": "choreograph", "kind": "skill", "provider": "emil-kowalski", "status": "installed-operational", "intents": ["motion_and_interaction_polish"], "stacks": ["html_css_dom", "react_nextjs"], "phaseSlot": "polish", "priority": 92, "requiresBefore": [], "fallback": null, "notes": "Coordinate staggered lists, hero entrances, and multi-part transitions." },
+    { "id": "emil-design-eng", "kind": "skill", "provider": "emil-kowalski", "status": "installed-operational", "intents": ["motion_and_interaction_polish", "frontend_web_ui"], "stacks": ["html_css_dom", "react_nextjs"], "phaseSlot": "polish", "priority": 90, "requiresBefore": [], "fallback": null, "notes": "Component polish: press/hover states, popover origin, tooltip timing." },
+    { "id": "find-animation-opportunities", "kind": "skill", "provider": "emil-kowalski", "status": "installed-operational", "intents": ["motion_and_interaction_polish"], "stacks": ["html_css_dom", "react_nextjs"], "phaseSlot": "discover", "priority": 75, "requiresBefore": [], "fallback": null, "notes": "Read-only audit proposing purposeful motion opportunities." },
+    { "id": "fix-layout-shift", "kind": "skill", "provider": "emil-kowalski", "status": "installed-operational", "intents": ["motion_and_interaction_polish", "browser_runtime_verification"], "stacks": ["html_css_dom", "react_nextjs"], "phaseSlot": "verify", "priority": 90, "requiresBefore": [], "fallback": null, "notes": "Eliminate CLS and post-interaction layout jumps." },
+    { "id": "gestures", "kind": "skill", "provider": "emil-kowalski", "status": "installed-operational", "intents": ["motion_and_interaction_polish", "mobile_and_native_apple"], "stacks": ["html_css_dom", "react_nextjs", "expo_react_native"], "phaseSlot": "implement", "priority": 90, "requiresBefore": [], "fallback": null, "notes": "1:1 drag, swipe, fling, and sheet interactions." },
+    { "id": "improve-animations", "kind": "skill", "provider": "emil-kowalski", "status": "installed-operational", "intents": ["motion_and_interaction_polish"], "stacks": ["html_css_dom", "react_nextjs"], "phaseSlot": "audit", "priority": 80, "requiresBefore": [], "fallback": null, "notes": "Read-only motion roadmap and prioritized improvement audit." },
+    { "id": "interrupt-ui", "kind": "skill", "provider": "emil-kowalski", "status": "installed-operational", "intents": ["motion_and_interaction_polish", "testing_and_debugging"], "stacks": ["html_css_dom", "react_nextjs"], "phaseSlot": "verify", "priority": 87, "requiresBefore": [], "fallback": null, "notes": "Ensure every animation is cleanly interruptible mid-flight." },
+    { "id": "mobile-native", "kind": "skill", "provider": "emil-kowalski", "status": "installed-operational", "intents": ["mobile_and_native_apple", "frontend_web_ui"], "stacks": ["html_css_dom", "react_nextjs", "expo_react_native"], "phaseSlot": "polish", "priority": 92, "requiresBefore": [], "fallback": null, "notes": "Phone-native CSS/meta-tag fixes (100vh, safe-area, touch-action, sticky hover)." },
+    { "id": "remove-animations", "kind": "skill", "provider": "emil-kowalski", "status": "installed-operational", "intents": ["motion_and_interaction_polish"], "stacks": ["html_css_dom", "react_nextjs"], "phaseSlot": "polish", "priority": 85, "requiresBefore": [], "fallback": null, "notes": "Subtract unnecessary or slow motion cleanly." },
+    { "id": "write-swift", "kind": "skill", "provider": "emil-kowalski", "status": "installed-operational", "intents": ["mobile_and_native_apple", "backend_and_systems"], "stacks": ["swift_ios"], "phaseSlot": "implement", "priority": 95, "requiresBefore": [], "fallback": null, "notes": "Modern Swift 6 concurrency, value types, Swift Testing, and ARC performance." },
+
+    { "id": "vercel-composition-patterns", "kind": "skill", "provider": "vercel", "status": "installed-operational", "intents": ["frontend_web_ui"], "stacks": ["react_nextjs"], "phaseSlot": "design", "priority": 88, "requiresBefore": [], "fallback": null, "notes": "Compound components, context providers, and React 19 API patterns." },
+    { "id": "vercel-react-best-practices", "kind": "skill", "provider": "vercel", "status": "installed-operational", "intents": ["frontend_web_ui"], "stacks": ["react_nextjs"], "phaseSlot": "implement", "priority": 92, "requiresBefore": [], "fallback": null, "notes": "React and Next.js bundle, rendering, and data-fetching performance." },
+    { "id": "web-design-guidelines", "kind": "skill", "provider": "vercel", "status": "installed-operational", "intents": ["frontend_web_ui", "browser_runtime_verification"], "stacks": ["html_css_dom", "react_nextjs"], "phaseSlot": "audit", "priority": 80, "requiresBefore": [], "fallback": null, "notes": "Baseline Web Interface Guidelines accessibility and UX checklist." },
+
+    { "id": "supabase-postgres-best-practices", "kind": "skill", "provider": "supabase", "status": "installed-operational", "intents": ["database_postgres"], "stacks": ["postgres_supabase"], "phaseSlot": "design", "priority": 98, "requiresBefore": [], "fallback": null, "notes": "Mandatory before any Postgres table, migration, RLS, index, or query work." },
+
+    { "id": "code-maturity-assessor", "kind": "skill", "provider": "trail-of-bits", "status": "installed-operational", "intents": ["security_and_compliance_audit"], "stacks": ["smart_contract_web3"], "phaseSlot": "audit", "priority": 86, "requiresBefore": [], "fallback": null, "notes": "Trail of Bits 9-category maturity scorecard for blockchain/smart-contract repos." },
+    { "id": "differential-review", "kind": "skill", "provider": "trail-of-bits", "status": "installed-operational", "intents": ["security_and_compliance_audit"], "stacks": [], "phaseSlot": "audit", "priority": 95, "requiresBefore": [], "fallback": null, "notes": "Security-focused differential PR/commit review with blast-radius analysis." },
+    { "id": "modern-cpp", "kind": "skill", "provider": "trail-of-bits", "status": "installed-operational", "intents": ["backend_and_systems"], "stacks": ["cpp"], "phaseSlot": "implement", "priority": 95, "requiresBefore": [], "fallback": null, "notes": "Modern C++20/23/26 safety and idiom guidance." },
+    { "id": "modern-python", "kind": "skill", "provider": "trail-of-bits", "status": "installed-operational", "intents": ["backend_and_systems", "ml_and_devops_cicd"], "stacks": ["python", "ml_pipeline"], "phaseSlot": "implement", "priority": 95, "requiresBefore": [], "fallback": null, "notes": "Modern Python project setup and checks using uv, ruff, and ty." },
+    { "id": "property-based-testing", "kind": "skill", "provider": "trail-of-bits", "status": "installed-operational", "intents": ["testing_and_debugging"], "stacks": ["python", "rust", "nodejs_ts", "smart_contract_web3"], "phaseSlot": "verify", "priority": 92, "requiresBefore": [], "fallback": null, "notes": "Hypothesis, fast-check, proptest, jqwik, rapid, and Echidna/Medusa invariants." },
+    { "id": "rust-review", "kind": "skill", "provider": "trail-of-bits", "status": "installed-operational", "intents": ["security_and_compliance_audit", "backend_and_systems"], "stacks": ["rust"], "phaseSlot": "audit", "priority": 96, "requiresBefore": [], "fallback": null, "notes": "Rust unsafe/FFI, concurrency, panic-DoS, and async security review." },
+    { "id": "spec-to-code-compliance", "kind": "skill", "provider": "trail-of-bits", "status": "installed-operational", "intents": ["security_and_compliance_audit", "planning_and_requirements"], "stacks": ["smart_contract_web3"], "phaseSlot": "audit", "priority": 88, "requiresBefore": [], "fallback": null, "notes": "Compare implementation rigorously against whitepaper/protocol/design specs." },
+    { "id": "supply-chain-risk-auditor", "kind": "skill", "provider": "trail-of-bits", "status": "installed-operational", "intents": ["security_and_compliance_audit"], "stacks": ["nodejs_ts", "python", "rust"], "phaseSlot": "audit", "priority": 90, "requiresBefore": [], "fallback": null, "notes": "Audit dependencies and lockfiles for advisories, abandonment, and install scripts." },
+
+    { "id": "api-design-principles", "kind": "skill", "provider": "wshobson", "status": "installed-operational", "intents": ["system_and_api_architecture"], "stacks": ["nodejs_ts", "python", "rust"], "phaseSlot": "design", "priority": 92, "requiresBefore": [], "fallback": null, "notes": "REST and GraphQL contract design principles." },
+    { "id": "architecture-patterns", "kind": "skill", "provider": "wshobson", "status": "installed-operational", "intents": ["system_and_api_architecture"], "stacks": ["nodejs_ts", "python", "rust"], "phaseSlot": "design", "priority": 95, "requiresBefore": [], "fallback": null, "notes": "Clean Architecture, Hexagonal Architecture, and DDD patterns." },
+    { "id": "deployment-pipeline-design", "kind": "skill", "provider": "wshobson", "status": "installed-operational", "intents": ["ml_and_devops_cicd"], "stacks": ["github_actions_cicd"], "phaseSlot": "design", "priority": 90, "requiresBefore": [], "fallback": null, "notes": "Multi-stage CI/CD pipelines, canary rollouts, and approval gates." },
+    { "id": "github-actions-templates", "kind": "skill", "provider": "wshobson", "status": "installed-operational", "intents": ["ml_and_devops_cicd", "continuity_handover_and_governance"], "stacks": ["github_actions_cicd"], "phaseSlot": "implement", "priority": 92, "requiresBefore": [], "fallback": null, "notes": "Production-ready GitHub Actions workflow templates." },
+    { "id": "ml-pipeline-workflow", "kind": "skill", "provider": "wshobson", "status": "installed-operational", "intents": ["ml_and_devops_cicd"], "stacks": ["ml_pipeline", "python"], "phaseSlot": "implement", "priority": 95, "requiresBefore": [], "fallback": null, "notes": "End-to-end MLOps pipeline from data prep to serving." },
+    { "id": "nodejs-backend-patterns", "kind": "skill", "provider": "wshobson", "status": "installed-operational", "intents": ["backend_and_systems", "system_and_api_architecture"], "stacks": ["nodejs_ts"], "phaseSlot": "implement", "priority": 95, "requiresBefore": [], "fallback": null, "notes": "Production Node.js Express/Fastify middleware, error handling, and auth." },
+
+    { "id": "find-skills", "kind": "skill", "provider": "standalone-discovery", "status": "installed-sandbox-constrained", "intents": ["antigravity_platform_and_discovery"], "stacks": ["antigravity_plugin"], "phaseSlot": "discover", "priority": 80, "requiresBefore": [], "fallback": { "targetId": "parallel_parallel-search", "mode": "marketplace_or_web_search", "reason": "npx skills find requires network access blocked in standard sandbox (LIM-005)." }, "notes": "Discover installable open ecosystem skills via skills.sh." },
+
+    { "id": "context7_context7", "kind": "mcp", "provider": "context7", "status": "active-connected", "intents": ["research_and_docs"], "stacks": [], "phaseSlot": "discover", "priority": 98, "requiresBefore": [], "fallback": { "targetId": "parallel_parallel-search", "mode": "official_docs_web_fetch", "reason": "If Context7 does not cover a niche library, fall back to official docs via Parallel." }, "notes": "Primary MCP server for version-accurate library/SDK documentation." },
+    { "id": "parallel_parallel-search", "kind": "mcp", "provider": "parallel", "status": "verified-operational", "intents": ["research_and_docs"], "stacks": [], "phaseSlot": "discover", "priority": 94, "requiresBefore": [], "fallback": null, "notes": "Verified operational hosted MCP for live web search and URL extraction." },
+    { "id": "figma_figma", "kind": "mcp", "provider": "figma", "status": "registered-auth-unverified", "intents": ["figma_design_bridge"], "stacks": ["figma"], "phaseSlot": "implement", "priority": 90, "requiresBefore": ["figma-design-to-code"], "fallback": null, "notes": "Registered lazy MCP server; confirm Figma authentication before relying on live node reads (LIM-007)." },
+
+    { "id": "subagent:self", "kind": "subagent", "provider": "antigravity-builtin", "status": "active-connected", "intents": ["planning_and_requirements", "antigravity_platform_and_discovery"], "stacks": [], "phaseSlot": "implement", "priority": 75, "requiresBefore": [], "fallback": null, "notes": "Delegate full-capability isolated task." },
+    { "id": "subagent:research", "kind": "subagent", "provider": "antigravity-builtin", "status": "active-connected", "intents": ["research_and_docs"], "stacks": [], "phaseSlot": "discover", "priority": 90, "requiresBefore": [], "fallback": null, "notes": "Read-only sandbox codebase exploration and survey subagent." },
+    { "id": "subagent:browser", "kind": "subagent", "provider": "antigravity-builtin", "status": "active-connected", "intents": ["browser_runtime_verification", "frontend_web_ui"], "stacks": ["html_css_dom", "react_nextjs"], "phaseSlot": "verify", "priority": 95, "requiresBefore": [], "fallback": null, "notes": "Built-in webview browser agent (Model: flash default); primary runtime QA path while chrome-devtools-plugin MCP is degraded (LIM-002)." },
+    { "id": "subagent:image-generator", "kind": "subagent", "provider": "antigravity-builtin", "status": "active-connected", "intents": ["frontend_web_ui"], "stacks": ["html_css_dom", "react_nextjs"], "phaseSlot": "implement", "priority": 65, "requiresBefore": [], "fallback": null, "notes": "Generate or edit bespoke raster visual assets." }
+  ],
+  "conflictRules": [
+    {
+      "id": "CONF-001",
+      "title": "UI Critique vs Micro-Interaction Polish vs Baseline Checklist",
+      "triggers": ["frontend_web_ui", "impeccable", "emil-design-eng", "web-design-guidelines"],
+      "preferred": ["impeccable", "emil-design-eng"],
+      "suppressedOrDeferred": ["web-design-guidelines"],
+      "rationale": "Use impeccable for holistic visual/UX craft and emil-design-eng for micro-interactions; defer web-design-guidelines unless a baseline interface audit is requested."
+    },
+    {
+      "id": "CONF-002",
+      "title": "Deep Motion & Choreography Precedence",
+      "triggers": ["motion_and_interaction_polish", "animate", "choreograph", "gestures"],
+      "preferred": ["animate", "choreograph", "gestures", "animation-performance", "interrupt-ui", "fix-layout-shift", "remove-animations", "animate-expo"],
+      "suppressedOrDeferred": ["impeccable"],
+      "rationale": "Defer generic impeccable motion guidance in favor of specialized Emil Kowalski motion skills when the task is motion-centric."
+    },
+    {
+      "id": "CONF-003",
+      "title": "Library Docs vs Live Web Research",
+      "triggers": ["research_and_docs", "context7_context7", "parallel_parallel-search"],
+      "preferred": ["context7_context7", "parallel_parallel-search"],
+      "suppressedOrDeferred": [],
+      "rationale": "Prefer context7_context7 for library/SDK APIs and parallel_parallel-search for live specs, releases, advisories, or general web lookup."
+    },
+    {
+      "id": "CONF-004",
+      "title": "Runtime Browser QA Degradation Fallback",
+      "triggers": ["browser_runtime_verification", "chrome-devtools", "a11y-debugging", "debug-optimize-lcp", "cookie-debugging", "memory-leak-debugging"],
+      "preferred": ["subagent:browser"],
+      "suppressedOrDeferred": ["chrome-devtools", "a11y-debugging", "debug-optimize-lcp", "cookie-debugging", "memory-leak-debugging", "troubleshooting"],
+      "rationale": "chrome-devtools-plugin MCP server is unconfigured (LIM-002); automatically route live browser QA to subagent:browser with explicit degradation notice."
+    },
+    {
+      "id": "CONF-005",
+      "title": "Execution Topology & Unprompted Swarm Guardrail",
+      "triggers": ["antigravity_platform_and_discovery", "run-workflow", "swarm_pane", "swarm_monitor"],
+      "preferred": ["run-workflow", "subagent:self"],
+      "suppressedOrDeferred": ["swarm_pane", "swarm_monitor"],
+      "rationale": "Never auto-select swarm_pane/swarm_monitor unless user explicitly invoked /swarm; attach LIM-003 python3 warning whenever run-workflow is selected."
+    },
+    {
+      "id": "CONF-006",
+      "title": "Sandbox-Constrained Tool Fallback Playbooks",
+      "triggers": ["modern-web-guidance", "impeccable", "find-skills"],
+      "preferred": ["modern-web-guidance", "impeccable", "find-skills"],
+      "suppressedOrDeferred": [],
+      "rationale": "Attach explicit sandbox fallback playbooks (LIM-004, LIM-005) rather than silently failing when npx or external binaries are blocked."
+    },
+    {
+      "id": "CONF-007",
+      "title": "Plan Execution Mode Exclusivity",
+      "triggers": ["planning_and_requirements", "subagent-driven-development", "executing-plans"],
+      "preferred": ["subagent-driven-development"],
+      "suppressedOrDeferred": ["executing-plans"],
+      "rationale": "Never load both executing-plans and subagent-driven-development simultaneously; default to subagent-driven-development when independent subagents fit."
+    },
+    {
+      "id": "CONF-008",
+      "title": "Existing-Repo Governance & Continuity Non-Assumption",
+      "triggers": ["continuity_handover_and_governance"],
+      "preferred": ["using-git-worktrees", "finishing-a-development-branch", "receiving-code-review"],
+      "suppressedOrDeferred": [],
+      "rationale": "Preserve host repository governance; never assume uncommitted local work is published or claim direct real-time inter-agent comms; note planned E4/E5 /eos-* commands without claiming they are implemented."
+    }
+  ],
+  "pipelines": [
+    {
+      "id": "frontend_web_delivery",
+      "title": "Frontend Web Feature Delivery",
+      "triggerIntents": ["frontend_web_ui", "motion_and_interaction_polish"],
+      "orderedPhases": [
+        { "phaseSlot": "plan", "capabilities": ["brainstorming", "writing-plans"] },
+        { "phaseSlot": "design", "capabilities": ["modern-web-guidance", "impeccable", "vercel-composition-patterns"] },
+        { "phaseSlot": "implement", "capabilities": ["vercel-react-best-practices"] },
+        { "phaseSlot": "polish", "capabilities": ["emil-design-eng", "animate"] },
+        { "phaseSlot": "verify", "capabilities": ["subagent:browser", "break-ui", "verification-before-completion"] }
+      ]
+    },
+    {
+      "id": "backend_postgres_delivery",
+      "title": "Backend API & PostgreSQL Feature Delivery",
+      "triggerIntents": ["system_and_api_architecture", "database_postgres", "backend_and_systems"],
+      "orderedPhases": [
+        { "phaseSlot": "discover", "capabilities": ["context7_context7"] },
+        { "phaseSlot": "design", "capabilities": ["architecture-patterns", "api-design-principles", "supabase-postgres-best-practices"] },
+        { "phaseSlot": "implement", "capabilities": ["nodejs-backend-patterns", "test-driven-development"] },
+        { "phaseSlot": "verify", "capabilities": ["property-based-testing", "verification-before-completion"] },
+        { "phaseSlot": "audit", "capabilities": ["differential-review"] }
+      ]
+    }
+  ]
+}

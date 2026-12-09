@@ -3,34 +3,34 @@
   "project": {
     "name": "engineering-os",
     "displayName": "Engineering-OS",
-    "pluginVersion": "0.1.0",
-    "repositoryScope": "Phase E0 foundation only (local workspace; not globally installed or published)"
+    "pluginVersion": "0.2.0",
+    "repositoryScope": "Phases E0 (accepted) and E1 (verified) only; local workspace, not globally installed or published"
   },
   "currentPhase": {
-    "id": "E0",
-    "name": "Foundation and Architecture",
+    "id": "E1",
+    "name": "Intelligent Skill Routing",
     "status": "verified"
   },
   "nextAuthorizedPackage": {
-    "id": "E1.1",
-    "phase": "E1",
-    "title": "Routing Taxonomy & Intent Classification Matrix",
+    "id": "E2.1",
+    "phase": "E2",
+    "title": "Agent Role Architecture & Tool Allowlist Design",
     "prerequisites": [
-      "Phase E0 verification suite passes with 0 failures",
-      "Local Git checkpoint tag e0-foundation-r1 created",
-      "Explicit user authorization to begin Phase E1"
+      "Phase E1 verification and routing scenario tests pass with 0 failures",
+      "Local Git checkpoint tag e1-routing created",
+      "Explicit user authorization to begin Phase E2"
     ],
     "authorizationRequired": true
   },
   "git": {
     "initialized": true,
     "branch": "main",
-    "checkpointTag": "e0-foundation-r1",
+    "checkpointTag": "e1-routing",
     "remotePublished": false,
     "globallyInstalled": false
   },
   "environmentSnapshot": {
-    "capturedAt": "2026-12-09T10:04:13+02:00",
+    "capturedAt": "2026-12-09T10:36:04+02:00",
     "os": "Windows",
     "shell": "PowerShell 5.1.26100.9818",
     "tools": {
@@ -58,24 +58,24 @@
     {
       "id": "E0",
       "name": "Foundation and Architecture",
-      "status": "verified",
+      "status": "accepted",
       "packages": [
-        { "id": "E0.1", "title": "Plugin Manifest & Repository Scaffold", "status": "verified" },
-        { "id": "E0.2", "title": "Governance & Continuity Protocol", "status": "verified" },
-        { "id": "E0.3", "title": "Empirical Ecosystem Registry & Integration Strategy", "status": "verified" },
-        { "id": "E0.4", "title": "Architecture, ADRs, Roadmap, Criteria & Validation Docs", "status": "verified" },
-        { "id": "E0.5", "title": "Automated Validation & Local Git Checkpoint", "status": "verified" }
+        { "id": "E0.1", "title": "Plugin Manifest & Repository Scaffold", "status": "accepted" },
+        { "id": "E0.2", "title": "Governance & Continuity Protocol", "status": "accepted" },
+        { "id": "E0.3", "title": "Empirical Ecosystem Registry & Integration Strategy", "status": "accepted" },
+        { "id": "E0.4", "title": "Architecture, ADRs, Roadmap, Criteria & Validation Docs", "status": "accepted" },
+        { "id": "E0.5", "title": "Automated Validation & Local Git Checkpoint", "status": "accepted" }
       ]
     },
     {
       "id": "E1",
       "name": "Intelligent Skill Routing",
-      "status": "not_started",
+      "status": "verified",
       "packages": [
-        { "id": "E1.1", "title": "Routing Taxonomy & Intent Classification Matrix", "status": "not_started" },
-        { "id": "E1.2", "title": "Engineering-OS Router Skill (skills/engineering-router/SKILL.md)", "status": "not_started" },
-        { "id": "E1.3", "title": "Plugin Runtime Rules (rules/AGENTS.md) Within Budget", "status": "not_started" },
-        { "id": "E1.4", "title": "Deterministic Routing Scenario Verification", "status": "not_started" }
+        { "id": "E1.1", "title": "Routing Taxonomy & Intent Classification Matrix", "status": "verified" },
+        { "id": "E1.2", "title": "Engineering-OS Router Skill (skills/engineering-router/SKILL.md)", "status": "verified" },
+        { "id": "E1.3", "title": "Plugin Runtime Rules (rules/AGENTS.md) Within Budget", "status": "verified" },
+        { "id": "E1.4", "title": "Deterministic Routing Scenario Verification", "status": "verified" }
       ]
     },
     {
@@ -145,32 +145,42 @@
     }
   ],
   "artifacts": [
-    { "path": "plugin.json", "purpose": "Strict Antigravity v1 plugin manifest", "status": "verified" },
-    { "path": "assets/logo.svg", "purpose": "Square 128x128 transparent plugin logo", "status": "verified" },
-    { "path": ".gitignore", "purpose": "Windows, Python, Node, IDE, and secret ignore rules", "status": "verified" },
+    { "path": "plugin.json", "purpose": "Strict Antigravity v1 plugin manifest (v0.2.0)", "status": "verified" },
+    { "path": "assets/logo.svg", "purpose": "Square 128x128 transparent plugin logo", "status": "accepted" },
+    { "path": ".gitignore", "purpose": "Windows, Python, Node, IDE, and secret ignore rules", "status": "accepted" },
     { "path": "README.md", "purpose": "User-facing plugin overview and repository map", "status": "verified" },
-    { "path": "AGENTS.md", "purpose": "Always-on repository rules (plain Markdown, <= 24 KB)", "status": "verified" },
+    { "path": "AGENTS.md", "purpose": "Always-on repository rules (plain Markdown, 3251 bytes)", "status": "accepted" },
     { "path": "START_HERE.md", "purpose": "Deterministic session onboarding and handoff guide", "status": "verified" },
-    { "path": "schemas/continuation-state.schema.json", "purpose": "JSON Schema (Draft 2020-12) for CONTINUATION_STATE.json", "status": "verified" },
+    { "path": "schemas/continuation-state.schema.json", "purpose": "JSON Schema (Draft 2020-12) for CONTINUATION_STATE.json", "status": "accepted" },
+    { "path": "schemas/routing-matrix.schema.json", "purpose": "JSON Schema (Draft 2020-12) for routing-matrix.json", "status": "verified" },
     { "path": "CONTINUATION_STATE.json", "purpose": "Machine-readable project state and checkpoint ledger", "status": "verified" },
-    { "path": "docs/architecture.md", "purpose": "Layered system architecture and Antigravity primitive mapping", "status": "verified" },
-    { "path": "docs/capability-registry.md", "purpose": "Empirical inventory of installed plugins, skills, MCPs, and CLIs", "status": "verified" },
-    { "path": "docs/skill-integration-strategy.md", "purpose": "Non-duplication routing, composition, and fallback rules", "status": "verified" },
-    { "path": "docs/engineering-decision-register.md", "purpose": "Architectural Decision Records ADR-001 through ADR-011", "status": "verified" },
+    { "path": "docs/architecture.md", "purpose": "Layered system architecture and Antigravity primitive mapping", "status": "accepted" },
+    { "path": "docs/capability-registry.md", "purpose": "Empirical inventory of installed plugins, skills, MCPs, and CLIs", "status": "accepted" },
+    { "path": "docs/skill-integration-strategy.md", "purpose": "Non-duplication routing, composition, and fallback rules", "status": "accepted" },
+    { "path": "docs/routing-taxonomy.md", "purpose": "Phase E1 intents, stacks, phase slots, budgets, and conflict rules", "status": "verified" },
+    { "path": "docs/e1-verification-report.md", "purpose": "Executed E1 validation, scenario coverage, and budget report", "status": "verified" },
+    { "path": "docs/engineering-decision-register.md", "purpose": "Architectural Decision Records ADR-001 through ADR-012", "status": "verified" },
     { "path": "docs/roadmap.md", "purpose": "Phased E0-E7 implementation package breakdown", "status": "verified" },
-    { "path": "docs/acceptance-criteria.md", "purpose": "Measurable pass/fail criteria for E0 and summary gates for E1-E7", "status": "verified" },
+    { "path": "docs/acceptance-criteria.md", "purpose": "Measurable pass/fail criteria for E0, E1 and planned gates for E2-E7", "status": "verified" },
     { "path": "docs/validation-strategy.md", "purpose": "Multi-layer validation methodology and execution instructions", "status": "verified" },
-    { "path": "scripts/validate_plugin.py", "purpose": "Zero-dependency Python 3.12 repository and manifest validator", "status": "verified" }
+    { "path": "rules/AGENTS.md", "purpose": "Compact plugin runtime routing rules (2999 bytes plain Markdown)", "status": "verified" },
+    { "path": "skills/engineering-router/SKILL.md", "purpose": "Hybrid native-first skill, MCP & subagent router", "status": "verified" },
+    { "path": "skills/engineering-router/references/routing-matrix.json", "purpose": "Machine-readable 99-capability routing, dependency & conflict matrix", "status": "verified" },
+    { "path": "skills/engineering-router/references/fallback-playbooks.md", "purpose": "Graceful degradation playbooks for LIM-001..LIM-008", "status": "verified" },
+    { "path": "skills/engineering-router/scripts/resolve_route.py", "purpose": "Deterministic Python 3.12 route & context-budget resolver", "status": "verified" },
+    { "path": "scripts/validate_plugin.py", "purpose": "Zero-dependency Python 3.12 repository, skill, and matrix validator", "status": "verified" },
+    { "path": "tests/test_e1_routing.py", "purpose": "19 unit tests covering 100% ecosystem mapping, CLI, and 16 routing scenarios", "status": "verified" }
   ],
   "verification": {
-    "lastRunAt": "2026-12-09T10:20:47+02:00",
-    "validatorCommand": "python scripts/validate_plugin.py",
+    "lastRunAt": "2026-12-09T10:40:03+02:00",
+    "validatorCommand": "python scripts/validate_plugin.py; python -m unittest discover -s tests -v",
     "status": "passed",
-    "checksPassed": 23,
+    "checksPassed": 53,
     "checksFailed": 0,
-    "evidenceSummary": "23/23 checks passed after incorporating cross-platform continuity & multi-agent collaboration architectural directive (ADR-009 to ADR-011, E1-E5 updates, strict Antigravity v1 plugin.json schema, AGENTS.md 3251 bytes plain Markdown, CONTINUATION_STATE.json E1-E7 not_started invariants, relative Markdown link integrity, Windows-native script hygiene).",
+    "evidenceSummary": "34/34 validate_plugin.py checks passed (strict v1 plugin.json, 99-capability routing-matrix.json, one-level skills/ scan & SKILL.md frontmatter, combined rules 6250 bytes <= 24000, E2-E7 strictly not_started, link integrity, Windows hygiene) and 19/19 test_e1_routing.py unit tests passed in 0.311s (100% ecosystem coverage, CLI, and 16 scenarios).",
     "unexecutedChecks": [
-      "agy plugin validate --strict . (agy CLI not on PATH)"
+      "agy plugin validate --strict . (agy CLI not on PATH)",
+      "Live global plugin auto-discovery (~/.gemini/config/plugins/) deferred per ADR-008 and Phase E1 non-global-install constraint"
     ]
   },
   "knownLimitations": [
@@ -184,25 +194,25 @@
       "id": "LIM-002",
       "severity": "medium",
       "summary": "chrome-devtools-plugin (v1.10.1) skills are installed, but no Chrome DevTools MCP server is configured or active.",
-      "mitigation": "Mark chrome-devtools-plugin as degraded in capability-registry.md and route browser QA to the native Antigravity browser subagent until configured."
+      "mitigation": "Mark chrome-devtools-plugin as degraded in capability-registry.md and route browser QA to the native Antigravity browser subagent via CONF-004 until configured."
     },
     {
       "id": "LIM-003",
       "severity": "medium",
       "summary": "python3.exe resolves to a broken Windows Store App Execution Alias (ResourceUnavailable), while python (3.12.3) works; run_workflow docs specify python3.",
-      "mitigation": "Use python exclusively in local scripts and verify run_workflow compatibility on Windows in package E3.1 before building E3 workflows."
+      "mitigation": "Use python exclusively in local scripts, emit LIM-003 warnings when run-workflow is routed (CONF-005), and verify run_workflow compatibility on Windows in package E3.1."
     },
     {
       "id": "LIM-004",
       "severity": "low",
       "summary": "Impeccable engine binary (0.1.36) is cached outside the workspace at %USERPROFILE%\\.impeccable\\bin\\0.1.36\\impeccable.exe, constrained under standard sandbox mode.",
-      "mitigation": "Use Impeccable's documented 'Launcher unavailable' fallback (reading PRODUCT.md, DESIGN.md, and reference/craft-floor.md) inside sandbox, or authorize unsandboxed invocation when needed."
+      "mitigation": "Use Impeccable's documented 'Launcher unavailable' fallback (reading PRODUCT.md, DESIGN.md, and reference/craft-floor.md) via CONF-006 inside sandbox."
     },
     {
       "id": "LIM-005",
       "severity": "low",
       "summary": "modern-web-guidance and find-skills execute npx commands requiring network/registry access blocked in standard sandbox mode.",
-      "mitigation": "Use Parallel MCP or pre-cached/approved runs when network lookup is required; record offline fallback clearly."
+      "mitigation": "Route to Parallel MCP / search_marketplace fallbacks via CONF-006 when network lookup is blocked in sandbox."
     },
     {
       "id": "LIM-006",
@@ -214,7 +224,13 @@
       "id": "LIM-007",
       "severity": "low",
       "summary": "figma MCP server (figma_figma) is registered, but list_plugin_accounts reports no declared sign-ins and whoami was not tested.",
-      "mitigation": "Classify figma as registered / auth-unverified until tested in a design-to-code task."
+      "mitigation": "Classify figma as registered / auth-unverified and emit LIM-007 warning when routed until tested with live sign-in."
+    },
+    {
+      "id": "LIM-008",
+      "severity": "low",
+      "summary": "Live global plugin auto-discovery of skills/engineering-router/SKILL.md and rules/AGENTS.md across external workspaces has not been exercised because global installation is prohibited in Phase E1.",
+      "mitigation": "Verify live global plugin loading when authorized in Phase E6/E7 (ADR-008)."
     }
   ]
 }

@@ -14,33 +14,49 @@ Engineering-OS strictly separates lifecycle states and never promotes a delivera
 
 ---
 
-## 2. Phase E0 Acceptance Matrix (Foundation and Architecture)
+## 2. Phase E0 Acceptance Matrix (Foundation and Architecture — `accepted`)
 
-| ID | Criterion | Verification Method | Target State in E0 |
+| ID | Criterion | Verification Method | Current State |
 | :--- | :--- | :--- | :--- |
-| `AC-E0-01` | `plugin.json` complies strictly with `https://antigravity.google/schemas/v1/plugin.json` (`additionalProperties: false`, valid kebab-case `name`, non-brand-prefixed `name`/`displayName`, `<= 3` non-empty `suggestedPrompts`). | `scripts/validate_plugin.py` | `verified` |
-| `AC-E0-02` | `assets/logo.svg` exists at the relative `logo` path declared in `plugin.json` and is a valid non-empty `.svg` asset. | `scripts/validate_plugin.py` | `verified` |
-| `AC-E0-03` | All required E0 files (`README.md`, `AGENTS.md`, `START_HERE.md`, `CONTINUATION_STATE.json`, `schemas/continuation-state.schema.json`, `.gitignore`, `scripts/validate_plugin.py`, and all 7 `docs/*.md` files) exist and are non-empty. | `scripts/validate_plugin.py` | `verified` |
-| `AC-E0-04` | `AGENTS.md` contains **no** YAML frontmatter (`---`) and is strictly `<= 24,000` bytes. | `scripts/validate_plugin.py` | `verified` |
-| `AC-E0-05` | No empty placeholder plugin directories (`skills/`, `agents/`, `rules/`) or unimplemented `hooks.json` / `mcp_config.json` exist in Phase E0. | `scripts/validate_plugin.py` | `verified` |
-| `AC-E0-06` | `CONTINUATION_STATE.json` validates against `schemas/continuation-state.schema.json`, lists all E0 artifacts, marks `E1`–`E7` strictly `not_started`, and records actual verification metrics. | `scripts/validate_plugin.py` | `verified` |
-| `AC-E0-07` | Zero broken relative Markdown links across `README.md`, `AGENTS.md`, `START_HERE.md`, and `docs/*.md`. | `scripts/validate_plugin.py` | `verified` |
-| `AC-E0-08` | `docs/capability-registry.md` accurately reflects empirically inspected tools, plugins, MCPs, and known degradations without claiming untested tools work. | Direct inspection against session tool outputs | `verified` |
-| `AC-E0-09` | `docs/roadmap.md` decomposes all 8 phases (`E0`–`E7`) into measurable implementation packages matching `CONTINUATION_STATE.json`. | Cross-check `docs/roadmap.md` vs `CONTINUATION_STATE.json` | `verified` |
-| `AC-E0-10` | Validation script runs cleanly on native Windows (`python scripts/validate_plugin.py`) with zero `bash`/`jq`/`python3` dependencies. | PowerShell execution & script hygiene check | `verified` |
-| `AC-E0-11` | Local Git initialized on branch `main`, clean working tree post-commit, annotated checkpoint tag(s) (`e0-foundation` / `e0-foundation-r1`) created, and `git remote -v` is empty. | `git status`, `git log -1`, `git tag -l`, `git remote -v` | `verified` |
-| `AC-E0-12` | Zero changes outside this workspace: global constitution, `~/.gemini/config/`, installed plugins/skills untouched; plugin NOT globally installed. | Constraint audit & `CONTINUATION_STATE.json` flags | `verified` |
-| `AC-E0-13` | Cross-platform continuity and multi-agent collaboration requirements (`ADR-009`–`ADR-011`) incorporated into architecture, decision register, roadmap, and `E4`/`E5` acceptance criteria, with `E1`–`E3` design constraints documented, prior ADRs preserved/reconciled, and zero premature `E1`–`E5` implementation. | Inspection of docs, `CONTINUATION_STATE.json`, and validator output | `verified` |
+| `AC-E0-01` | `plugin.json` complies strictly with `https://antigravity.google/schemas/v1/plugin.json` (`additionalProperties: false`, valid kebab-case `name`, non-brand-prefixed `name`/`displayName`, `<= 3` non-empty `suggestedPrompts`). | `scripts/validate_plugin.py` | `accepted` |
+| `AC-E0-02` | `assets/logo.svg` exists at the relative `logo` path declared in `plugin.json` and is a valid non-empty `.svg` asset. | `scripts/validate_plugin.py` | `accepted` |
+| `AC-E0-03` | All required E0 files (`README.md`, `AGENTS.md`, `START_HERE.md`, `CONTINUATION_STATE.json`, `schemas/continuation-state.schema.json`, `.gitignore`, `scripts/validate_plugin.py`, and all 7 `docs/*.md` files) exist and are non-empty. | `scripts/validate_plugin.py` | `accepted` |
+| `AC-E0-04` | `AGENTS.md` contains **no** YAML frontmatter (`---`) and is strictly `<= 24,000` bytes. | `scripts/validate_plugin.py` | `accepted` |
+| `AC-E0-05` | No empty placeholder plugin directories (`skills/`, `agents/`, `rules/`) or unimplemented `hooks.json` / `mcp_config.json` exist in Phase E0. | `scripts/validate_plugin.py` | `accepted` |
+| `AC-E0-06` | `CONTINUATION_STATE.json` validates against `schemas/continuation-state.schema.json`, lists all E0 artifacts, marks future phases strictly `not_started`, and records actual verification metrics. | `scripts/validate_plugin.py` | `accepted` |
+| `AC-E0-07` | Zero broken relative Markdown links across `README.md`, `AGENTS.md`, `START_HERE.md`, and `docs/*.md`. | `scripts/validate_plugin.py` | `accepted` |
+| `AC-E0-08` | `docs/capability-registry.md` accurately reflects empirically inspected tools, plugins, MCPs, and known degradations without claiming untested tools work. | Direct inspection against session tool outputs | `accepted` |
+| `AC-E0-09` | `docs/roadmap.md` decomposes all 8 phases (`E0`–`E7`) into measurable implementation packages matching `CONTINUATION_STATE.json`. | Cross-check `docs/roadmap.md` vs `CONTINUATION_STATE.json` | `accepted` |
+| `AC-E0-10` | Validation script runs cleanly on native Windows (`python scripts/validate_plugin.py`) with zero `bash`/`jq`/`python3` dependencies. | PowerShell execution & script hygiene check | `accepted` |
+| `AC-E0-11` | Local Git initialized on branch `main`, clean working tree post-commit, annotated checkpoint tag(s) (`e0-foundation` / `e0-foundation-r1`) created, and `git remote -v` is empty. | `git status`, `git log -1`, `git tag -l`, `git remote -v` | `accepted` |
+| `AC-E0-12` | Zero changes outside this workspace: global constitution, `~/.gemini/config/`, installed plugins/skills untouched; plugin NOT globally installed. | Constraint audit & `CONTINUATION_STATE.json` flags | `accepted` |
+| `AC-E0-13` | Cross-platform continuity and multi-agent collaboration requirements (`ADR-009`–`ADR-011`) incorporated into architecture, decision register, roadmap, and `E4`/`E5` acceptance criteria, with `E1`–`E3` design constraints documented, prior ADRs preserved/reconciled, and zero premature `E1`–`E5` implementation. | Inspection of docs, `CONTINUATION_STATE.json`, and validator output | `accepted` |
 
 ---
 
-## 3. Planned Exit Gates for Future Phases (`E1`–`E7`)
+## 3. Phase E1 Acceptance Matrix (Intelligent Skill Routing — `verified`)
 
-All gates and criteria below are **planned** (`not_started`) and carry zero completion credit in Phase E0:
+| ID | Criterion | Verification Method | Current State |
+| :--- | :--- | :--- | :--- |
+| `AC-E1-01` | `routing-matrix.json` conforms to `schemas/routing-matrix.schema.json` and maps 100% of the `99` inspected capabilities (`92` skills, `3` MCP servers, `4` built-in subagents) with zero duplicates. | `scripts/validate_plugin.py` & `test_e1_routing.py` | `verified` |
+| `AC-E1-02` | `skills/engineering-router/SKILL.md` obeys Antigravity's one-level `skills/` scan depth and YAML frontmatter `name == folder_name` contract. | `scripts/validate_plugin.py` | `verified` |
+| `AC-E1-03` | `rules/AGENTS.md` uses plain Markdown (no frontmatter) at `<= 8,000` bytes (`2,999` bytes measured), and combined `AGENTS.md` + `rules/AGENTS.md` stays well within `24,000` bytes (`6,250` bytes measured). | `scripts/validate_plugin.py` | `verified` |
+| `AC-E1-04` | Deterministic intent classification and stack awareness handle multi-domain and stack-specific prompts cleanly (including React/Next.js, Expo/Swift, Rust, Python, C++, Postgres, Chrome Extensions, ML/CI). | `test_e1_routing.py` (`16` scenarios) | `verified` |
+| `AC-E1-05` | Dependency-aware sequencing enforces `requiresBefore` prerequisites strictly upstream (e.g., `figma-design-to-code` before `figma_figma`). | `test_e1_routing.py` | `verified` |
+| `AC-E1-06` | Context-budget enforcement caps every resolved plan at `<= 3` active capabilities per phase slot and `<= 6` total capabilities with zero duplicates. | `test_e1_routing.py` | `verified` |
+| `AC-E1-07` | Conflict arbitration (`CONF-001`–`CONF-008`) and graceful degradation fallbacks (`LIM-002` `chrome-devtools` -> `subagent:browser`, `LIM-004`/`LIM-005` sandbox fallbacks, `LIM-003` `python3` warning, no unprompted `/swarm`) are verified in execution. | `test_e1_routing.py` | `verified` |
+| `AC-E1-08` | Continuity/governance rule (`CONF-008`) preserves existing repo governance, distinguishes local uncommitted work from published state, makes zero real-time comms claims, and keeps E2–E7 `not_started`. | `test_e1_routing.py` & `validate_plugin.py` | `verified` |
+| `AC-E1-09` | Zero modifications to global constitution, `~/.gemini/config/`, third-party skills, or unrelated repositories; zero paid dependencies; zero global install or GitHub push. | Workspace & Git audit | `verified` |
+| `AC-E1-10` | Live global plugin auto-discovery (`~/.gemini/config/plugins/`) and `agy plugin validate --strict .` are explicitly documented as deferred/unexecuted (`LIM-001`, `LIM-008`) rather than claimed tested. | [docs/e1-verification-report.md](e1-verification-report.md) | `verified` |
 
-### Summary Exit Gates (`E1`–`E3`, `E6`–`E7`)
+---
 
-- **Phase E1 Exit Gate:** Router skill and compact `rules/AGENTS.md` pass all structure/budget checks, deterministically route >= 12 multi-domain test scenarios without skill duplication, and reserve continuity/handover/governance-compatibility intents without overwriting host repo rules.
+## 4. Planned Exit Gates & Acceptance Criteria for Future Phases (`E2`–`E7`)
+
+All gates and criteria below are **planned** (`not_started`) and carry zero completion credit in Phase E1:
+
+### Summary Exit Gates (`E2`–`E3`, `E6`–`E7`)
+
 - **Phase E2 Exit Gate:** Custom subagents (`agents/*.md`) pass frontmatter/tool-name validation and complete isolated test invocations, enforcing strict role separation between implementers and a read-only `acceptance-auditor` whose findings cite committed/verifiable evidence.
 - **Phase E3 Exit Gate:** Windows `run_workflow` compatibility confirmed (`E3.1`), and discovery, parallel build/verify (`workspace="branch"` with branch-ownership metadata), and independent audit workflows run end-to-end emitting versioned continuation-compatible structured `finish` outputs.
 - **Phase E6 Exit Gate:** End-to-end autonomous delivery trial on an isolated reference project passes automated test/runtime checks and an independent acceptance audit.

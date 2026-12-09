@@ -6,9 +6,9 @@ A reusable, technology-independent engineering orchestration plugin for **Google
 
 | Dimension | Current State |
 | :--- | :--- |
-| **Current Phase** | **E0 — Foundation and Architecture** (`verified` locally; awaiting human acceptance) |
-| **Implemented Phases** | `E0` only |
-| **Planned Phases (Not Implemented)** | `E1` Skill Routing, `E2` Specialist Agents, `E3` Dynamic Workflows, `E4` Project Intelligence & Continuity, `E5` ChatGPT & GitHub Collaboration, `E6` Practical Validation, `E7` Optimization & Distribution |
+| **Current Phase** | **E1 — Intelligent Skill Routing** (`verified` locally; awaiting human acceptance) |
+| **Completed Phases** | `E0` (`accepted`), `E1` (`verified`) |
+| **Planned Phases (Not Implemented)** | `E2` Specialist Agents, `E3` Dynamic Workflows, `E4` Project Intelligence & Continuity, `E5` ChatGPT & GitHub Collaboration, `E6` Practical Validation, `E7` Optimization & Distribution |
 | **Global Installation** | Not installed globally yet (`git.globallyInstalled: false`) |
 | **Remote Publishing** | Not published to GitHub yet (`git.remotePublished: false`) |
 
@@ -33,28 +33,44 @@ Engineering-OS/
 ├── .gitignore                               # Windows, Python, Node, IDE, and secret ignores
 ├── assets/
 │   └── logo.svg                             # 128x128 transparent high-contrast plugin icon
+├── rules/
+│   └── AGENTS.md                            # Compact plugin runtime routing rules (no frontmatter)
+├── skills/
+│   └── engineering-router/
+│       ├── SKILL.md                         # Hybrid native-first skill routing instructions
+│       ├── references/
+│       │   ├── routing-matrix.json          # 99-capability routing, dependency & conflict matrix
+│       │   └── fallback-playbooks.md        # Graceful degradation playbooks (LIM-001..LIM-008)
+│       └── scripts/
+│           └── resolve_route.py             # Deterministic Python 3.12 route & budget resolver
 ├── schemas/
-│   └── continuation-state.schema.json       # JSON Schema (Draft 2020-12) for CONTINUATION_STATE.json
+│   ├── continuation-state.schema.json       # JSON Schema (Draft 2020-12) for CONTINUATION_STATE.json
+│   └── routing-matrix.schema.json           # JSON Schema (Draft 2020-12) for routing-matrix.json
 ├── scripts/
 │   └── validate_plugin.py                   # Zero-dependency Windows-native repository validator
+├── tests/
+│   └── test_e1_routing.py                   # 19 unit tests (coverage, CLI & 16 routing scenarios)
 └── docs/
     ├── architecture.md                      # Layered system & Antigravity plugin topology
     ├── capability-registry.md               # Empirical inventory of local runtime, plugins & skills
     ├── skill-integration-strategy.md        # Non-duplication routing & fallback composition rules
-    ├── engineering-decision-register.md     # Architectural Decision Records (ADR-001 through ADR-011)
+    ├── routing-taxonomy.md                  # E1 intents, stacks, slots, budgets & conflict rules
+    ├── e1-verification-report.md            # Executed E1 verification & budget evidence
+    ├── engineering-decision-register.md     # Architectural Decision Records (ADR-001 through ADR-012)
     ├── roadmap.md                           # Phased E0–E7 decomposition into measurable packages
-    ├── acceptance-criteria.md               # Measurable pass/fail gates for E0 and planned phases
+    ├── acceptance-criteria.md               # Measurable pass/fail gates for E0, E1 & planned phases
     └── validation-strategy.md               # Multi-layer local, schema, and CLI validation strategy
 ```
 
-> **Note on deferred plugin subdirectories:** Per `ADR-003`, `skills/`, `agents/`, `rules/`, `hooks.json`, and `mcp_config.json` are intentionally omitted in Phase E0 so no empty stubs or untested runtime definitions are shipped prematurely. They will be introduced in Phases `E1`–`E4`.
+> **Note on deferred plugin subdirectories:** `agents/`, `workflows/`, and `hooks.json` are intentionally omitted until Phases `E2`–`E4` so no empty stubs or untested runtime definitions are shipped prematurely.
 
 ## Quick Verification
 
-Run the Windows-native validation suite from the repository root:
+Run the Windows-native validation and routing scenario test suites from the repository root:
 
 ```powershell
 python scripts/validate_plugin.py
+python -m unittest discover -s tests -v
 ```
 
 When the Antigravity CLI (`agy`) is available on `PATH`, run strict native manifest validation as well:
@@ -63,7 +79,7 @@ When the Antigravity CLI (`agy`) is available on `PATH`, run strict native manif
 agy plugin validate --strict .
 ```
 
-## Boundaries & Non-Goals (Phase E0)
+## Boundaries & Non-Goals (Current Phase E1)
 
 - Does **not** modify the global `Universal Software Engineering Constitution` (`RULE[user_global]`), `~/.gemini/config/`, installed plugins, or third-party skills.
 - Does **not** install `engineering-os` globally or publish to GitHub.

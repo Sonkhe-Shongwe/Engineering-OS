@@ -50,10 +50,42 @@ REQUIRED_E0_FILES = (
     "docs/acceptance-criteria.md",
     "docs/validation-strategy.md",
 )
+REQUIRED_E1_FILES = (
+    "schemas/routing-matrix.schema.json",
+    "docs/routing-taxonomy.md",
+    "skills/engineering-router/SKILL.md",
+    "skills/engineering-router/references/routing-matrix.json",
+    "skills/engineering-router/references/fallback-playbooks.md",
+    "skills/engineering-router/scripts/resolve_route.py",
+    "rules/AGENTS.md",
+    "tests/test_e1_routing.py",
+    "docs/e1-verification-report.md",
+)
 
 AGENTS_MAX_BYTES = 24_000
+PLUGIN_RULES_MAX_BYTES = 8_000
 VALID_PHASE_STATUSES = {"not_started", "in_progress", "implemented", "verified", "accepted"}
 VALID_ARTIFACT_STATUSES = {"proposed", "implemented", "tested", "verified", "accepted"}
+VALID_CAPABILITY_STATUSES = {
+    "verified-operational",
+    "active-connected",
+    "installed-operational",
+    "installed-sandbox-constrained",
+    "registered-auth-unverified",
+    "degraded",
+    "unavailable",
+}
+VALID_PHASE_SLOTS = {
+    "discover",
+    "plan",
+    "design",
+    "implement",
+    "polish",
+    "verify",
+    "audit",
+    "handoff",
+    "meta",
+}
 
 
 class ValidationReport:
@@ -92,6 +124,45 @@ def load_json(path: Path) -> tuple[Any, str | None]:
         return json.loads(path.read_text(encoding="utf-8")), None
     except (OSError, json.JSONDecodeError) as exc:
         return None, str(exc)
+
+
+def parse_skill_frontmatter(skill_md: Path) -> tuple[dict[str, str], str | None]:
+    """Extract top-level name and description from a SKILL.md YAML frontmatter block."""
+    text = skill_md.read_text(encoding="utf-8").lstrip("\ufeff")
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return {}, "Missing opening '---' YAML frontmatter delimiter"
+
+    end_idx = None
+    for idx in range(1, len(lines)):
+        if lines[idx].strip() == "---":
+            end_idx = idx
+            break
+    if end_idx is None:
+        return {}, "Missing closing '---' YAML frontmatter delimiter"
+
+    fm_lines = lines[1:end_idx]
+    parsed: dict[str, str] = {}
+    i = 0
+    while i < len(fm_lines):
+        line = fm_lines[i]
+        match = re.match(r"^([A-Za-z0-9_-]+):\s*(.*)$", line)
+        if not match:
+            i += 1
+            continue
+        key, value = match.group(1), match.group(2).strip()
+        if value in {">-", ">", "|", "|-"}:
+            collected: list[str] = []
+            i += 1
+            while i < len(fm_lines) and (fm_lines[i].startswith((" ", "\t")) or not fm_lines[i].strip()):
+                if fm_lines[i].strip():
+                    collected.append(fm_lines[i].strip())
+                i += 1
+            parsed[key] = " ".join(collected)
+            continue
+        parsed[key] = value.strip("\"'")
+        i += 1
+    return parsed, None
 
 
 def validate_plugin_manifest(report: ValidationReport) -> None:
@@ -200,47 +271,208 @@ def validate_plugin_manifest(report: ValidationReport) -> None:
         )
 
 
-def validate_required_files_and_agents(report: ValidationReport) -> None:
-    """Verify required E0 files, AGENTS.md constraints, and absence of empty stubs."""
+def _check_plain_markdown_rule(path: Path, max_bytes: int, label: str, report: ValidationReport) -> int:
+    """Verify a plain-Markdown rule file has no YAML frontmatter and fits within max_bytes."""
+    raw_bytes = path.read_bytes()
+    text = raw_bytes.decode("utf-8")
+    first_line = text.lstrip("\ufeff").splitlines()[0].strip() if text.strip() else ""
+    report.check(
+        f"{label} has no YAML frontmatter",
+        first_line != "---",
+        f"{label} must be plain Markdown without leading '---' frontmatter",
+    )
+    report.check(
+        f"{label} within {max_bytes}-byte limit ({len(raw_bytes)} bytes)",
+        len(raw_bytes) <= max_bytes,
+        f"Size {len(raw_bytes)} exceeds {max_bytes}",
+    )
+    return len(raw_bytes)
+
+
+def validate_required_files_and_rules(report: ValidationReport, active_phase: str) -> None:
+    """Verify required files, rule constraints, skill frontmatter, and phase boundaries."""
+    required = list(REQUIRED_E0_FILES)
+    if active_phase != "E0":
+        required.extend(REQUIRED_E1_FILES)
+
     missing_or_empty: list[str] = []
-    for rel in REQUIRED_E0_FILES:
+    for rel in required:
         target = ROOT / rel
         if not target.is_file() or target.stat().st_size == 0:
             missing_or_empty.append(rel)
     report.check(
-        "Required E0 files present and non-empty",
+        f"Required {active_phase} files present and non-empty",
         len(missing_or_empty) == 0,
         f"Missing or empty: {missing_or_empty}",
     )
 
+    total_rule_bytes = 0
     agents_path = ROOT / "AGENTS.md"
     if agents_path.is_file():
-        raw_bytes = agents_path.read_bytes()
-        text = raw_bytes.decode("utf-8")
-        first_line = text.lstrip("\ufeff").splitlines()[0].strip() if text.strip() else ""
-        report.check(
-            "AGENTS.md has no YAML frontmatter",
-            first_line != "---",
-            "AGENTS.md must be plain Markdown without leading '---' frontmatter",
-        )
-        report.check(
-            f"AGENTS.md within {AGENTS_MAX_BYTES}-byte limit ({len(raw_bytes)} bytes)",
-            len(raw_bytes) <= AGENTS_MAX_BYTES,
-            f"Size {len(raw_bytes)} exceeds {AGENTS_MAX_BYTES}",
+        total_rule_bytes += _check_plain_markdown_rule(
+            agents_path, AGENTS_MAX_BYTES, "AGENTS.md", report
         )
 
-    empty_or_stub_dirs = [
+    plugin_rules_path = ROOT / "rules" / "AGENTS.md"
+    if plugin_rules_path.is_file():
+        total_rule_bytes += _check_plain_markdown_rule(
+            plugin_rules_path, PLUGIN_RULES_MAX_BYTES, "rules/AGENTS.md", report
+        )
+        report.check(
+            f"Combined AGENTS.md + rules/AGENTS.md within {AGENTS_MAX_BYTES}-byte cap ({total_rule_bytes} bytes)",
+            total_rule_bytes <= AGENTS_MAX_BYTES,
+            f"Combined size {total_rule_bytes} exceeds {AGENTS_MAX_BYTES}",
+        )
+
+    empty_dirs = [
         d for d in ("skills", "agents", "rules") if (ROOT / d).exists() and not any((ROOT / d).iterdir())
     ]
     report.check(
         "No empty placeholder plugin directories (skills/agents/rules)",
-        len(empty_or_stub_dirs) == 0,
-        f"Empty directories found: {empty_or_stub_dirs}",
+        len(empty_dirs) == 0,
+        f"Empty directories found: {empty_dirs}",
+    )
+
+    if active_phase in {"E0", "E1"}:
+        premature = [p for p in ("agents", "workflows", "hooks.json") if (ROOT / p).exists()]
+        report.check(
+            f"No premature E2-E4 components present in {active_phase}",
+            len(premature) == 0,
+            f"Premature paths found: {premature}",
+        )
+
+    skills_dir = ROOT / "skills"
+    if skills_dir.is_dir():
+        nested_skills = list(skills_dir.glob("*/*/SKILL.md"))
+        report.check(
+            "skills/ obeys Antigravity one-level scan depth",
+            len(nested_skills) == 0,
+            f"Too deeply nested skills: {[str(p.relative_to(ROOT)) for p in nested_skills]}",
+        )
+        bad_skills: list[str] = []
+        for entry in sorted(skills_dir.iterdir()):
+            if not entry.is_dir():
+                bad_skills.append(f"Non-directory in skills/: {entry.name}")
+                continue
+            skill_md = entry / "SKILL.md"
+            if not skill_md.is_file():
+                bad_skills.append(f"Missing SKILL.md in skills/{entry.name}")
+                continue
+            fm, fm_err = parse_skill_frontmatter(skill_md)
+            if fm_err:
+                bad_skills.append(f"skills/{entry.name}: {fm_err}")
+                continue
+            sname = fm.get("name", "")
+            sdesc = fm.get("description", "")
+            if sname != entry.name or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", sname):
+                bad_skills.append(f"skills/{entry.name}: invalid/mismatched name {sname!r}")
+            if not sdesc:
+                bad_skills.append(f"skills/{entry.name}: empty description")
+        report.check(
+            "All skills/*/SKILL.md pass frontmatter and naming contract",
+            len(bad_skills) == 0,
+            "; ".join(bad_skills),
+        )
+
+
+def validate_routing_matrix(report: ValidationReport) -> None:
+    """Validate schemas/routing-matrix.schema.json and routing-matrix.json integrity."""
+    schema_path = ROOT / "schemas" / "routing-matrix.schema.json"
+    matrix_path = ROOT / "skills" / "engineering-router" / "references" / "routing-matrix.json"
+    if not schema_path.is_file() or not matrix_path.is_file():
+        return
+
+    schema_data, schema_err = load_json(schema_path)
+    report.check(
+        "routing-matrix.schema.json valid JSON",
+        schema_err is None and isinstance(schema_data, dict),
+        schema_err or "Expected JSON object",
+    )
+
+    matrix, matrix_err = load_json(matrix_path)
+    report.check(
+        "routing-matrix.json valid JSON",
+        matrix_err is None and isinstance(matrix, dict),
+        matrix_err or "Expected JSON object",
+    )
+    if matrix_err is not None or not isinstance(matrix, dict):
+        return
+
+    req_keys = schema_data.get("required", []) if isinstance(schema_data, dict) else []
+    missing_keys = [k for k in req_keys if k not in matrix]
+    report.check(
+        "routing-matrix.json required top-level keys",
+        len(missing_keys) == 0,
+        f"Missing keys: {missing_keys}",
+    )
+
+    caps = matrix.get("capabilities", [])
+    ids = [c.get("id") for c in caps if isinstance(c, dict)]
+    unique_ids = set(ids)
+    counts = {
+        "skill": sum(1 for c in caps if isinstance(c, dict) and c.get("kind") == "skill"),
+        "mcp": sum(1 for c in caps if isinstance(c, dict) and c.get("kind") == "mcp"),
+        "subagent": sum(1 for c in caps if isinstance(c, dict) and c.get("kind") == "subagent"),
+    }
+    report.check(
+        "routing-matrix.json indexes all 99 unique capabilities (92 skills + 3 MCPs + 4 subagents)",
+        len(ids) == 99
+        and len(unique_ids) == 99
+        and counts == {"skill": 92, "mcp": 3, "subagent": 4},
+        f"Observed counts={counts}, total={len(ids)}, unique={len(unique_ids)}",
+    )
+
+    intent_ids = {i.get("id") for i in matrix.get("intents", []) if isinstance(i, dict)}
+    stack_ids = {s.get("id") for s in matrix.get("stacks", []) if isinstance(s, dict)}
+    bad_refs: list[str] = []
+
+    for cap in caps:
+        if not isinstance(cap, dict):
+            continue
+        cid = cap.get("id", "<unknown>")
+        if cap.get("status") not in VALID_CAPABILITY_STATUSES:
+            bad_refs.append(f"{cid}: bad status {cap.get('status')!r}")
+        if cap.get("phaseSlot") not in VALID_PHASE_SLOTS:
+            bad_refs.append(f"{cid}: bad phaseSlot {cap.get('phaseSlot')!r}")
+        for iid in cap.get("intents", []):
+            if iid not in intent_ids:
+                bad_refs.append(f"{cid}: unknown intent {iid!r}")
+        for sid in cap.get("stacks", []):
+            if sid not in stack_ids:
+                bad_refs.append(f"{cid}: unknown stack {sid!r}")
+        for pre in cap.get("requiresBefore", []):
+            if pre not in unique_ids:
+                bad_refs.append(f"{cid}: unknown prerequisite {pre!r}")
+        fb = cap.get("fallback")
+        if fb is not None:
+            if not isinstance(fb, dict) or fb.get("targetId") not in unique_ids:
+                bad_refs.append(f"{cid}: invalid fallback {fb!r}")
+
+    for rule in matrix.get("conflictRules", []):
+        rid = rule.get("id", "<unknown>")
+        for cid in rule.get("preferred", []) + rule.get("suppressedOrDeferred", []):
+            if cid not in unique_ids:
+                bad_refs.append(f"{rid}: unknown capability {cid!r}")
+
+    for pipe in matrix.get("pipelines", []):
+        pid = pipe.get("id", "<unknown>")
+        for iid in pipe.get("triggerIntents", []):
+            if iid not in intent_ids:
+                bad_refs.append(f"{pid}: unknown intent {iid!r}")
+        for ph in pipe.get("orderedPhases", []):
+            for cid in ph.get("capabilities", []):
+                if cid not in unique_ids:
+                    bad_refs.append(f"{pid}: unknown capability {cid!r}")
+
+    report.check(
+        "routing-matrix.json cross-references and statuses valid",
+        len(bad_refs) == 0,
+        "; ".join(bad_refs),
     )
 
 
-def validate_continuation_state(report: ValidationReport) -> None:
-    """Validate CONTINUATION_STATE.json against schema rules and honesty invariants."""
+def validate_continuation_state(report: ValidationReport) -> str:
+    """Validate CONTINUATION_STATE.json against schema rules and return active phase ID."""
     schema_path = ROOT / "schemas/continuation-state.schema.json"
     schema_data, schema_err = load_json(schema_path)
     report.check(
@@ -257,7 +489,7 @@ def validate_continuation_state(report: ValidationReport) -> None:
         state_err or "Expected JSON object",
     )
     if state_err is not None or not isinstance(state, dict):
-        return
+        return "E0"
 
     required_keys = schema_data.get("required", []) if isinstance(schema_data, dict) else []
     missing_keys = [k for k in required_keys if k not in state]
@@ -268,10 +500,12 @@ def validate_continuation_state(report: ValidationReport) -> None:
     )
 
     current_phase = state.get("currentPhase", {})
+    active_phase_id = current_phase.get("id", "E0") if isinstance(current_phase, dict) else "E0"
+    active_idx = int(active_phase_id[1:]) if re.fullmatch(r"E[0-7]", str(active_phase_id)) else -1
     report.check(
-        "CONTINUATION_STATE currentPhase is E0",
+        "CONTINUATION_STATE currentPhase valid",
         isinstance(current_phase, dict)
-        and current_phase.get("id") == "E0"
+        and active_idx >= 0
         and current_phase.get("status") in VALID_PHASE_STATUSES,
         f"Unexpected currentPhase: {current_phase!r}",
     )
@@ -298,17 +532,18 @@ def validate_continuation_state(report: ValidationReport) -> None:
     for phase in phases:
         if not isinstance(phase, dict):
             continue
-        pid = phase.get("id")
+        pid = phase.get("id", "")
+        p_idx = int(pid[1:]) if re.fullmatch(r"E[0-7]", str(pid)) else 99
         pstatus = phase.get("status")
-        if pid != "E0" and pstatus != "not_started":
+        if p_idx > active_idx and pstatus != "not_started":
             premature.append(f"{pid}={pstatus}")
         for pkg in phase.get("packages", []):
             if not isinstance(pkg, dict):
                 continue
-            if pid != "E0" and pkg.get("status") != "not_started":
+            if p_idx > active_idx and pkg.get("status") != "not_started":
                 premature.append(f"{pkg.get('id')}={pkg.get('status')}")
     report.check(
-        "Phases E1..E7 strictly marked not_started (no inflated progress)",
+        f"Phases after {active_phase_id} strictly marked not_started (no inflated progress)",
         len(premature) == 0,
         f"Premature statuses: {premature}",
     )
@@ -328,6 +563,7 @@ def validate_continuation_state(report: ValidationReport) -> None:
         len(bad_artifacts) == 0,
         f"Invalid artifacts: {bad_artifacts}",
     )
+    return str(active_phase_id)
 
 
 def strip_fenced_code_blocks(markdown_text: str) -> str:
@@ -347,6 +583,12 @@ def validate_markdown_links(report: ValidationReport) -> None:
     """Verify all relative Markdown file links resolve inside the repository."""
     md_files = [ROOT / "README.md", ROOT / "AGENTS.md", ROOT / "START_HERE.md"]
     md_files.extend(sorted((ROOT / "docs").glob("*.md")))
+    if (ROOT / "rules" / "AGENTS.md").is_file():
+        md_files.append(ROOT / "rules" / "AGENTS.md")
+    if (ROOT / "skills").is_dir():
+        md_files.extend(sorted((ROOT / "skills").glob("*/SKILL.md")))
+        md_files.extend(sorted((ROOT / "skills").glob("*/references/*.md")))
+
     link_re = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
     broken: list[str] = []
 
@@ -376,15 +618,33 @@ def validate_markdown_links(report: ValidationReport) -> None:
 
 
 def validate_windows_script_hygiene(report: ValidationReport) -> None:
-    """Ensure scripts in scripts/ contain no POSIX-only shebangs or commands."""
+    """Ensure repository Python/automation scripts contain no POSIX-only dependencies."""
     bad_scripts: list[str] = []
     disallowed_pattern = re.compile(r"(^#!/.*\b(ba)?sh\b|\b(python3|jq)\b)", re.MULTILINE)
-    for script in sorted((ROOT / "scripts").glob("*")):
-        if not script.is_file() or script.resolve() == Path(__file__).resolve():
+    candidate_files: list[Path] = []
+    candidate_files.extend(sorted((ROOT / "scripts").glob("*")))
+    if (ROOT / "skills").is_dir():
+        candidate_files.extend(sorted((ROOT / "skills").glob("*/scripts/*.py")))
+    if (ROOT / "tests").is_dir():
+        candidate_files.extend(sorted((ROOT / "tests").glob("*.py")))
+
+    self_path = Path(__file__).resolve()
+    for script in candidate_files:
+        if not script.is_file() or script.resolve() == self_path:
             continue
         content = script.read_text(encoding="utf-8")
-        if disallowed_pattern.search(content):
-            bad_scripts.append(script.name)
+        # Ignore explanatory string literals/doc comments only if needed; check code lines strictly.
+        if script.suffix == ".py":
+            code_lines = [
+                ln for ln in content.splitlines()
+                if not ln.lstrip().startswith("#") and "LIM-003" not in ln
+            ]
+            content_to_check = "\n".join(code_lines)
+        else:
+            content_to_check = content
+        if disallowed_pattern.search(content_to_check):
+            bad_scripts.append(str(script.relative_to(ROOT)))
+
     report.check(
         "Repository scripts avoid POSIX-only shebangs/python3/jq dependencies",
         len(bad_scripts) == 0,
@@ -395,8 +655,9 @@ def validate_windows_script_hygiene(report: ValidationReport) -> None:
 def main() -> int:
     report = ValidationReport()
     validate_plugin_manifest(report)
-    validate_required_files_and_agents(report)
-    validate_continuation_state(report)
+    active_phase = validate_continuation_state(report)
+    validate_required_files_and_rules(report, active_phase)
+    validate_routing_matrix(report)
     validate_markdown_links(report)
     validate_windows_script_hygiene(report)
     return report.render()

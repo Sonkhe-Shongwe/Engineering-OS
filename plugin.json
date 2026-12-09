@@ -2,13 +2,13 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "engineering-os",
   "displayName": "Engineering-OS",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Reusable software engineering orchestration framework for Google Antigravity that coordinates native capabilities, specialist skills, agents, and evidence-backed workflows.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
+    "Route this engineering task across installed skills and fallbacks using engineering-router",
     "Inspect CONTINUATION_STATE.json and summarize the current Engineering-OS phase and next authorized package",
-    "Audit the local Antigravity capability registry and report operational vs degraded integrations",
-    "Run the Engineering-OS repository and plugin manifest validation suite"
+    "Run the Engineering-OS repository validation and routing scenario test suites"
   ],
   "author": {
     "name": "Sonkhe-Shongwe"
