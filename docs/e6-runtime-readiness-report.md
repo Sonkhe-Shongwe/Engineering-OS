@@ -2,118 +2,64 @@
 
 - **Date:** `2026-12-09`
 - **Framework Version:** `engineering-os` `v0.6.2`
-- **Scope:** Empirical investigation of `LIM-001` (`agy` CLI), `LIM-008` (Antigravity plugin discovery, `run_workflow` custom `type_name`, hooks, and cross-workspace isolation), and non-destructive **AcademIQ** E6 validation readiness.
+- **Scope:** Empirical investigation of `LIM-001` (`agy` CLI), `LIM-008` (Antigravity global plugin discovery, `run_workflow` custom `type_name`, hooks, and cross-workspace isolation), controlled global installation of `engineering-os` `v0.6.2`, and non-destructive **AcademIQ** E6 validation readiness.
 
 ---
 
-## 1. `LIM-001` Investigation: Antigravity CLI (`agy`)
+## 1. `LIM-001` Resolution: Antigravity CLI (`agy`)
 
-- **Host Check:** Searched `PATH` and standard Windows install locations (`%LOCALAPPDATA%`, `%USERPROFILE%\.local`, `%USERPROFILE%\.gemini`, `%ProgramFiles%`) for `agy*.exe` — **not installed** on this workstation.
-- **Official Installation & Validation Contract (fetched from `antigravity.google/docs/getting-started.md` & `build-plugins.md`):**
-  - Windows PowerShell installer: `irm https://antigravity.google/cli/install.ps1 | iex` (default location `%LOCALAPPDATA%\agy\bin\agy.exe`).
-  - Official strict validation command: `agy plugin validate --strict <plugin-dir>` (plus `--json` for CI filtering of expected multi-tool root `AGENTS.md` warnings).
-- **Status:** `agy plugin validate --strict .` remains **unexecuted** (`LIM-001` retained) until the owner installs `agy` CLI or authorizes installation. [scripts/validate_plugin.py](../scripts/validate_plugin.py) continues enforcing strict local v1 schema, frontmatter, hook, workflow, and hygiene checks offline (`0` failures).
+- **Installation & Binary Verification:** Following owner authorization, executed the official Windows installer (`irm https://antigravity.google/cli/install.ps1 | iex`). Confirmed SHA-512 verification and installation at `%LOCALAPPDATA%\agy\bin\agy.exe` (`agy --version`: **`1.5.27`**). Note: active shells opened prior to installation invoke the explicit binary path (`%LOCALAPPDATA%\agy\bin\agy.exe`) until the terminal session restarts to pick up `PATH`.
+- **Official Strict Validation Results (`agy plugin validate`):**
+  - **Staged Clean Runtime Payload (`36` files, `35` required runtime paths including `workflows/`):** `agy plugin validate --strict <staged-dir>` exited **`0`** (`skills 7 · agents 7 · rules 1 · hooks 2 · mcpServers 0 · sidecars 0`, `Validation passed`, `findings: []`).
+  - **Installed Global Payload (`%USERPROFILE%\.gemini\config\plugins\engineering-os`):** `agy plugin validate --strict` exited **`0`** with identical component counts and `0` findings.
+  - **Source Repository Root (`.`):** `agy plugin validate --json .` exited **`0`** with only the documented multi-tool repository warning on root `AGENTS.md` (`rules/AGENTS.md` is the active plugin rule).
+- **Status:** `LIM-001` **resolved**; [scripts/validate_plugin.py](../scripts/validate_plugin.py) remains synchronized for offline CI/sandbox checks.
 
 ---
 
-## 2. `LIM-008` Empirical Runtime Readiness Probes
+## 2. Controlled Global Installation, Safety Verification & Live Runtime Probes (`LIM-008`)
 
-All runtime probes were executed using a **reversible workspace-scoped staging directory** inside the session scratch folder (zero modifications to `~/.gemini/config/`, global plugins, or external repositories) and cleaned up immediately afterward.
+### 2.1 Reversible Backup, Swap Hardening & Controlled Global Install
 
-### 2.1 Live Language Server `GetAllPlugins` Discovery
+1. **Install Helper Hardening ([eos_install_helper.py](../scripts/eos_install_helper.py)):** Added pre-mutation SHA-256 backup verification (`_verify_backup_integrity`, `verify-backup`), isolated `stage` command, preserve-on-failure rename swap in `cmd_install`, and pre-swap backup hash validation + current-install preservation on failed rollback in `cmd_rollback` (`7/7` fixture tests pass in [test_e6_install_rollback.py](../tests/test_e6_install_rollback.py)).
+2. **Pre-Install Backup Verification:** Executed `eos_install_helper.py backup` + `verify-backup` to `%USERPROFILE%\.gemini\config\backups\pre-eos-20261209-172439` (`hadPriorInstall: false`, `hadConfigJson: true`, `siblingPlugins`: all `6` existing plugins recorded with per-file SHA-256 manifests).
+3. **Official `agy plugin install` Probe & Controlled Fallback:**
+   - Invoked `agy.exe plugin install <staged-dir>`; it exited **`1`** on Windows (`Error: failed to copy plugin: installing the plugin to ...: rename .../plugin .../engineering-os: Access is denied`) while leaving `%USERPROFILE%\.gemini\config\plugins\` untouched.
+   - Executed controlled fallback via official manual global plugin placement (`eos_install_helper.py install --source . --config-root "%USERPROFILE%\.gemini\config" --backup-dir "%USERPROFILE%\.gemini\config\backups\pre-eos-20261209-172623-helper" --confirm-global-install`): staged and verified **`36/36`** runtime files (including all `4` `workflows/*.py` scripts, `README.md`, `plugin.json`, `hooks.json`, `assets/logo.svg`, `rules/AGENTS.md`, `7` skills, `7` agents, `scripts/`, and `schemas/`), excluding `.git/`, `.eos/`, `tests/`, `docs/`, root `AGENTS.md`, `START_HERE.md`, and `CONTINUATION_STATE.json`.
+   - Verified post-install that all **`6` sibling plugins** (`chrome-devtools-plugin`, `context7`, `figma`, `modern-web-guidance-plugin`, `parallel`, `superpowers`) match their pre-install backup SHA-256 hashes identically.
 
-Queried the active Antigravity Language Server (`ANTIGRAVITY_LS_ADDRESS` / `ANTIGRAVITY_CSRF_TOKEN`) across three distinct test workspaces:
+### 2.2 Live Discovery (`agy plugin list` & Language Server `GetAllPlugins`)
 
-| Probe Workspace | Mechanism Tested | Observed `GetAllPlugins` Result |
+| Surface / Workspace | Mechanism Tested | Observed Result |
 | :--- | :--- | :--- |
-| `ws-plugin-dir` | Standard workspace plugin folder `.agents/plugins/engineering-os/` | **Discovered cleanly (`disabled: false`, `dir: "engineering-os"`):** all `7` skills (`engineering-router`, `eos-audit`, `eos-checkpoint`, `eos-continue`, `eos-handover`, `eos-init`, `eos-status`), all `7` custom agents (`acceptance-auditor`, `product-researcher`, `requirements-engineer`, `security-integration-reviewer`, `software-implementer`, `system-architect`, `ui-design-engineer`), plugin rule `rules/AGENTS.md`, and `hooks: true` ([hooks.json](../hooks.json)). |
-| `ws-plugins-json` | `.agents/plugins.json` pointing `entries[0].path` to external plugin parent folder | **Not discovered (`[]`):** tested with both Windows backslash and POSIX forward-slash paths; `GetAllPlugins` did not expand `.agents/plugins.json` indirection. |
-| `ws-clean` | Empty workspace with no `.agents/plugins/` | **Absent (`[]`):** confirms strict cross-workspace isolation when not globally installed. |
+| **`agy plugin list --json`** | Global CLI registry | `engineering-os` listed (`enabled: true`, `version: "0.6.2"`), all `7` skills, all `7` agents, `rules: ["AGENTS.md"]`, `hooks: ["eos-branch-and-safety-guard", "eos-continuity-session-hook"]`, alongside all `6` sibling plugins. |
+| **Language Server `GetAllPlugins`** (`Engineering-OS`, clean `e6_1_iso_alpha`, clean `e6_1_iso_beta`) | Live RPC with zero `.agents/plugins/` directories in test repos | Discovered globally (`isGlobal: true`, `disabled: false`, `dir: "engineering-os"`) with all `7` skills, all `7` agents, `rules/AGENTS.md`, and `hooks: true`. |
+| **Pre-install Workspace Probe** | Earlier `.agents/plugins.json` indirection probe | Returned `[]` (not supported by `GetAllPlugins`; replaced by global install). |
 
-### 2.2 Hook Execution & `run_workflow` Custom `type_name` Resolution
+### 2.3 Live Hook Execution, `run_workflow` Custom `type_name` & Cross-Workspace Isolation
 
-- **Windows Hook Execution (`cmd /c`):** Invoked `cmd /c python hooks/eos_hook_handler.py --event pre-tool-write` with `PLUGIN_ROOT` pointing to the staged `.agents/plugins/engineering-os` plugin and `cwd` pointing to `ws-clean`. Returned exit code `0` and strict protojson `{"decision": "deny", "reason": "Cross-project isolation guard: refusing write inside shared Engineering-OS plugin root from an external repository."}`.
-- **`run_workflow` Custom `type_name` Probe (`LIM-008`):** Executed `run_workflow` with `Cwd` set to `ws-plugin-dir` calling `agent(..., type_name="acceptance-auditor", model="flash_lite")`. Observed exact runtime response:
+- **Globally Installed Hooks (`cmd /c python hooks/eos_hook_handler.py`):**
+  - `session-start` on `Engineering-OS`: injected sanitized `[Engineering-OS Continuity] repo=Sonkhe-Shongwe/Engineering-OS | ...`.
+  - `pre-tool-write`: allowed authorized workspace file write (`{"decision": "allow"}`); **denied** write inside global `PLUGIN_ROOT` (`Cross-project isolation guard`) and external `e6_1_iso_beta` (`Path containment guard`).
+  - `pre-tool-command`: **denied** `git push --force origin main`; returned `force_ask` on `git push origin main`.
+- **Custom Agent `run_workflow` Probe (`LIM-008` Residual Finding):** Invoked `run_workflow` (`Cwd`: clean external workspace `e6_1_iso_alpha`, `type_name="acceptance-auditor"`, `schema={"type": "string"}`, `model="flash_lite"`). Observed verbatim failure:
   - `WorkflowError: failed to resolve agent "acceptance-auditor": subagent "acceptance-auditor" not found or not allowed to be invoked`.
-- **Empirical Conclusion:** Workspace-staged `.agents/plugins/engineering-os/` is fully valid for Antigravity Language Server discovery (skills, rules, 7 agents, hooks) and preserves cross-workspace isolation, **but** `run_workflow` custom `type_name` resolution across external workspaces and automatic multi-repo plugin discovery without copying `.agents/plugins/engineering-os/` into each target repo depend on either global installation (`~/.gemini/config/plugins/engineering-os/`) or per-workspace `.agents/plugins/` staging (with workflows continuing to use verified `research`/`self` runtime types until custom `type_name` resolution is verified under a supported install).
+  - **Conclusion:** Live global discovery (`agy plugin list --json`, `GetAllPlugins`, strict validation, hooks) is operational across workspaces, while custom `type_name` resolution inside this pre-install Antigravity conversation did not recognize the newly installed plugin subagent. Testing `run_workflow` custom `type_name` in a **newly started post-install Antigravity conversation** remains an unexecuted check (`E6.1` stays `in_progress`, and workflows continue defaulting to verified `research`/`self` runtime types until confirmed in a fresh session).
+- **Cross-Workspace Continuity, Routing & Handover Isolation (`e6_1_iso_alpha` vs `e6_1_iso_beta`):**
+  - Executed globally installed `resolve_route.py` (`Next.js+Postgres` vs `Rust` audit), `eos_continuity.py` (`init`, `checkpoint`, `status`, `verify-integrity`), and `eos_handover.py` (`export --allow-local-draft` -> `ingest`) across two unrelated scratch Git repositories.
+  - Observed distinct `repositoryIdentity.id` (`owner/iso-alpha` vs `owner/iso-beta`), distinct `sourceTreeSha256Live`, cross-repo `ingest` rejection (`Cross-repository handover rejected`), and zero stray files written inside `Engineering-OS` or `%USERPROFILE%\.gemini\config\plugins\engineering-os\`; temporary scratch workspaces were deleted after verification.
 
 ---
 
-## 3. Corrected Global Installation Procedure, Payload Inventory, Backup & Rollback (Approval Required)
+## 3. Maintained Global Installation, Backup & Rollback Reference
 
-Per `AGENTS.md` Section 7 and owner instructions, **zero changes have been made to `~/.gemini/config/`** and `agy` CLI is not yet installed. The corrected, reversible global installation procedure below addresses Findings 4 and 5 and is ready for execution once explicit final approval is granted.
-
-### 3.1 Official Antigravity CLI (`agy`) Installation & Strict Validation
-
-1. **Install `agy` CLI (Windows PowerShell, requires network & owner approval):**
-   ```powershell
-   irm https://antigravity.google/cli/install.ps1 | iex
-   ```
-   Expected binary location: `%LOCALAPPDATA%\agy\bin\agy.exe`.
-2. **Verify CLI binary and strict plugin manifest/component compliance:**
-   ```powershell
-   agy --version
-   agy plugin validate --strict "$env:USERPROFILE\.gemini\config\plugins\engineering-os"
-   ```
-   *(If validating the source repository directly, `agy plugin validate --json .` may emit an expected multi-tool warning on root `AGENTS.md` while strictly validating all plugin components under `rules/`, `skills/`, `agents/`, `hooks.json`, and `plugin.json`.)*
-
-### 3.2 Precise Target Scope & Runtime Dependency Inventory
-
-- **Target Installation Directory:** `%USERPROFILE%\.gemini\config\plugins\engineering-os\`
-- **Preserved Outside Scope:** Existing `config.json` preferences, all third-party plugins (`superpowers`, `context7`, `parallel`, `modern-web-guidance-plugin`, `chrome-devtools-plugin`, `figma`), standalone global skills (`~/.gemini/config/skills/`), and `Sonkhe-Shongwe/AcademIQ-`.
-- **Runtime Payload (`11` top-level entries, `35` verified required paths, `36` files total via [eos_install_helper.py](../scripts/eos_install_helper.py)):**
-
-| Entry | Purpose & Runtime Dependencies |
-| :--- | :--- |
-| `plugin.json`, `README.md`, `hooks.json` | Antigravity v1 manifest, plugin detail documentation, and root Windows-native lifecycle hooks (`cmd /c python hooks/...`). |
-| `assets/logo.svg` | 128x128 square transparent icon referenced by `plugin.json`. |
-| `rules/AGENTS.md` | Compact plain-Markdown runtime routing rules (`3,107` bytes, `< 8 KB`). |
-| `skills/` (`7` skills) | `engineering-router` (plus `references/routing-matrix.json`, `references/fallback-playbooks.md`, `scripts/resolve_route.py`), `eos-init`, `eos-continue`, `eos-checkpoint`, `eos-status`, `eos-handover`, `eos-audit`. |
-| `agents/` (`7` specialists) | `product-researcher.md`, `requirements-engineer.md`, `system-architect.md`, `software-implementer.md`, `ui-design-engineer.md`, `security-integration-reviewer.md`, `acceptance-auditor.md`. |
-| `workflows/` (`4` scripts) | `e3_compat_probe.py`, `discover_and_architect.py` (invokes `skills/engineering-router/scripts/resolve_route.py`), `parallel_build_verify.py`, `acceptance_audit.py` (stdlib-only top-level `await` scripts). |
-| `hooks/eos_hook_handler.py` | Strict camelCase protojson handler for `PreToolUse`, `SessionStart`, `PreInvocation`. |
-| `scripts/` & `schemas/` | `eos_continuity.py`, `eos_handover.py`, `eos_install_helper.py`, `validate_plugin.py`, and all `5` Draft 2020-12 schemas (`continuation-state`, `handover-packet`, `routing-matrix`, `agent-frontmatter`, `workflow-output`). |
-
-- **Explicitly Excluded Repository-Only Entries:** `.git/`, `.eos/`, `tests/`, `docs/`, root `AGENTS.md`, `START_HERE.md`, `CONTINUATION_STATE.json`, `.gitignore`.
-
-### 3.3 Backup, Reversible Installation & Prior-Install-Restoring Rollback
-
-1. **Automated Helper (Recommended, SHA-256 verified):**
-   ```powershell
-   $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-   $backupDir = "$env:USERPROFILE\.gemini\config\backups\pre-eos-$stamp"
-   # Verify payload inventory first (read-only):
-   python scripts/eos_install_helper.py inventory --source .
-   # Backup any prior config.json / engineering-os and atomically stage runtime payload:
-   python scripts/eos_install_helper.py install --source . --config-root "$env:USERPROFILE\.gemini\config" --backup-dir $backupDir --confirm-global-install
-   # Full rollback (removes current install AND restores prior engineering-os + config.json if backup recorded them):
-   python scripts/eos_install_helper.py rollback --config-root "$env:USERPROFILE\.gemini\config" --backup-dir $backupDir --confirm-global-install
-   ```
-2. **Equivalent Standalone PowerShell 5.1 Backup & Rollback Commands:**
-   ```powershell
-   # Backup
-   $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-   $backupDir = "$env:USERPROFILE\.gemini\config\backups\pre-eos-$stamp"
-   $target = "$env:USERPROFILE\.gemini\config\plugins\engineering-os"
-   New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
-   if (Test-Path "$env:USERPROFILE\.gemini\config\config.json") { Copy-Item "$env:USERPROFILE\.gemini\config\config.json" "$backupDir\config.json" }
-   if (Test-Path $target) { Copy-Item -Recurse $target "$backupDir\engineering-os" }
-
-   # Rollback (restores prior engineering-os installation if one existed)
-   if (Test-Path $target) { Remove-Item -Recurse -Force $target }
-   if (Test-Path "$backupDir\engineering-os") { Copy-Item -Recurse "$backupDir\engineering-os" $target }
-   if (Test-Path "$backupDir\config.json") { Copy-Item -Force "$backupDir\config.json" "$env:USERPROFILE\.gemini\config\config.json" }
-   ```
-- **Isolated Fixture Verification (`v0.6.2`):** Both [test_e6_install_rollback.py](../tests/test_e6_install_rollback.py) (`4/4 OK`: prior `v0.5.0` restore, fresh-install uninstall, `workflows/` + `README.md` completeness, global safety guard) and the standalone PowerShell 5.1 backup/restore snippet passed on isolated temporary config directories.
-
-### 3.4 Post-Install Live Runtime Verification Checklist
-
-Once approved and installed globally, execute these live checks (stopping and rolling back on any unexpected mismatch):
-
-1. `agy plugin validate --strict "$env:USERPROFILE\.gemini\config\plugins\engineering-os"` exits `0`.
-2. `agy plugin list --json` / Language Server `GetAllPlugins` RPC confirms `engineering-os` (`isGlobal: true`, `disabled: false`) with all `7` skills, all `7` agents, `rules/AGENTS.md`, `hooks: true`, and all sibling third-party plugins intact.
-3. Unrelated clean test workspace verifies cross-workspace discovery (`engineering-os` active without `.agents/plugins/` copying) and `run_workflow` resolves custom `type_name="acceptance-auditor"` cleanly.
-4. `hooks/eos_hook_handler.py` blocks writes from an external workspace into `%USERPROFILE%\.gemini\config\plugins\engineering-os\`.
+- **Active Global Install:** `%USERPROFILE%\.gemini\config\plugins\engineering-os\` (`v0.6.2`, `36` files).
+- **Verified Backups Preserved:** `%USERPROFILE%\.gemini\config\backups\pre-eos-20261209-172439` and `%USERPROFILE%\.gemini\config\backups\pre-eos-20261209-172623-helper`.
+- **Reversible Rollback Command (if ever needed):**
+  ```powershell
+  python scripts/eos_install_helper.py rollback --config-root "$env:USERPROFILE\.gemini\config" --backup-dir "$env:USERPROFILE\.gemini\config\backups\pre-eos-20261209-172623-helper" --confirm-global-install
+  ```
+  *([eos_install_helper.py](../scripts/eos_install_helper.py) validates all backup SHA-256 hashes before mutating any installed directory, restores any prior installation if recorded, and preserves all sibling plugins.)*
 
 ---
 

@@ -6,8 +6,8 @@ Welcome to **Engineering-OS**. This file provides a deterministic starting point
 
 - **Repository:** Public Antigravity plugin repository (`engineering-os` `v0.6.2`) — https://github.com/Sonkhe-Shongwe/Engineering-OS.
 - **Completed Scope:** **Phase E0 (`accepted`)** and **Phases E1–E5 (`verified`, audit-reconciled including `AUD-E5-01`–`AUD-E5-07`)**.
-- **Active Scope:** **Phase E6 (`in_progress`)** — `E6.1` Antigravity runtime readiness & non-destructive **AcademIQ** compatibility baseline (`E6.2`–`E6.5` and `E7` `not_started`).
-- **Next Authorized Action:** Owner decision on global plugin installation / `agy` CLI and live external ChatGPT audit of published `E5`/`E6.1` handover checkpoint before initiating AcademIQ `E6.2`.
+- **Active Scope:** **Phase E6 (`in_progress`)** — `E6.1` controlled global installation (`engineering-os` `v0.6.2` + `agy` `1.5.27`), live runtime discovery/hooks/isolation verified, `LIM-008` custom `run_workflow` `type_name` fresh-session test pending (`E6.2`–`E6.5` and `E7` `not_started`).
+- **Next Authorized Action:** Start a fresh post-install Antigravity conversation to test `run_workflow` custom `type_name="acceptance-auditor"`, complete live external ChatGPT audit of `H5`/`H6`, and obtain explicit owner authorization before initiating **AcademIQ** `E6.2`.
 
 ## 2. Ordered Reading Sequence
 
@@ -51,7 +51,7 @@ Read these files in order at the start of any new session:
 | [docs/e5-verification-report.md](docs/e5-verification-report.md) | Executed E5 handover, trust-boundary & read-only audit evidence |
 | [docs/e5-audit-reconciliation.md](docs/e5-audit-reconciliation.md) | Triage & resolution of 7 independent E5 audit findings (`AUD-E5-01`–`07`) |
 | [docs/e6-runtime-readiness-report.md](docs/e6-runtime-readiness-report.md) | Empirical Antigravity runtime readiness (`LIM-001`, `LIM-008`) & AcademIQ strategy |
-| [docs/engineering-decision-register.md](docs/engineering-decision-register.md) | `ADR-001` through `ADR-019` |
+| [docs/engineering-decision-register.md](docs/engineering-decision-register.md) | `ADR-001` through `ADR-020` |
 | [docs/roadmap.md](docs/roadmap.md) | Measurable packages for Phases `E0`–`E7` |
 | [docs/acceptance-criteria.md](docs/acceptance-criteria.md) | Objective pass/fail acceptance gates |
 | [docs/validation-strategy.md](docs/validation-strategy.md) | Multi-layer validation protocol and known test gaps |
@@ -64,7 +64,7 @@ Read these files in order at the start of any new session:
 | [tests/test_e3_workflows.py](tests/test_e3_workflows.py) | E3 socket-free offline workflow, adaptive gate, and audit regression tests |
 | [tests/test_e4_continuity.py](tests/test_e4_continuity.py) | E4 `v2.0.0` schema, non-destructive overlay, two-repo, hook & audit fix tests |
 | [tests/test_e5_collaboration.py](tests/test_e5_collaboration.py) | E5 handover round-trip, trust-boundary, cross-repo & `AUD-E5-01`–`10` regression tests |
-| [tests/test_e6_install_rollback.py](tests/test_e6_install_rollback.py) | Isolated runtime payload (`workflows/`) and prior-install rollback fixture tests |
+| [tests/test_e6_install_rollback.py](tests/test_e6_install_rollback.py) | Isolated runtime payload (`workflows/`), backup-hash verification & prior-install rollback safety tests |
 
 ## 4. Local Verification Commands
 

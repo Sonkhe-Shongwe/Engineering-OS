@@ -7,7 +7,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from argparse import Namespace
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -179,6 +181,93 @@ class PhaseE6InstallRollbackTests(unittest.TestCase):
             )
             self.assertEqual(rej.returncode, 2)
             self.assertIn("--confirm-global-install", rej.stderr)
+
+    def test_stage_and_verify_backup_subcommands(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            staged = Path(tmp) / "staged-eos"
+            st = _run_helper("stage", "--source", str(ROOT), "--dest", str(staged))
+            self.assertEqual(st.returncode, 0, st.stderr)
+            st_data = json.loads(st.stdout)
+            self.assertEqual(st_data["requiredPathsVerified"], len(eos_install_helper.REQUIRED_RUNTIME_PATHS))
+            self.assertEqual(
+                st_data["workflowsPresent"],
+                ["acceptance_audit.py", "discover_and_architect.py", "e3_compat_probe.py", "parallel_build_verify.py"],
+            )
+            self.assertTrue((staged / "workflows" / "acceptance_audit.py").is_file())
+            self.assertFalse((staged / ".git").exists())
+
+            cfg_root = Path(tmp) / "cfg"
+            prior_eos = cfg_root / "plugins" / "engineering-os"
+            prior_eos.mkdir(parents=True, exist_ok=True)
+            (prior_eos / "plugin.json").write_text('{"name":"engineering-os","version":"0.5.0"}\n', encoding="utf-8")
+            (cfg_root / "config.json").write_text('{"plugins":{}}\n', encoding="utf-8")
+
+            backup_dir = Path(tmp) / "bak"
+            bk = _run_helper("backup", "--config-root", str(cfg_root), "--backup-dir", str(backup_dir))
+            self.assertEqual(bk.returncode, 0, bk.stderr)
+            vb = _run_helper("verify-backup", "--backup-dir", str(backup_dir))
+            self.assertEqual(vb.returncode, 0, vb.stderr)
+            vb_data = json.loads(vb.stdout)
+            self.assertTrue(vb_data["ok"])
+            self.assertTrue(vb_data["hadPriorInstall"])
+            self.assertTrue(vb_data["hadConfigJson"])
+            self.assertEqual(vb_data["priorFilesVerified"], 1)
+
+    def test_rollback_aborts_without_destroying_current_install_when_backup_corrupted(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg_root = Path(tmp) / "cfg"
+            prior_eos = cfg_root / "plugins" / "engineering-os"
+            prior_eos.mkdir(parents=True, exist_ok=True)
+            (prior_eos / "plugin.json").write_text('{"name":"engineering-os","version":"0.5.0"}\n', encoding="utf-8")
+            (cfg_root / "config.json").write_text('{"plugins":{}}\n', encoding="utf-8")
+            backup_dir = Path(tmp) / "bak-corrupt"
+
+            inst = _run_helper("install", "--source", str(ROOT), "--config-root", str(cfg_root), "--backup-dir", str(backup_dir))
+            self.assertEqual(inst.returncode, 0, inst.stderr)
+            self.assertTrue((prior_eos / "workflows" / "acceptance_audit.py").is_file())
+
+            # Corrupt backed-up prior plugin payload.
+            (backup_dir / "engineering-os" / "plugin.json").write_text('{"corrupted":true}\n', encoding="utf-8")
+            rb = _run_helper("rollback", "--config-root", str(cfg_root), "--backup-dir", str(backup_dir))
+            self.assertEqual(rb.returncode, 2)
+            self.assertIn("SHA-256 verification failed", rb.stderr)
+            # Current working v0.6.2 installation MUST remain intact!
+            self.assertTrue((prior_eos / "workflows" / "acceptance_audit.py").is_file())
+            self.assertEqual((cfg_root / "config.json").read_text(encoding="utf-8"), '{"plugins":{}}\n')
+
+    def test_failed_install_swap_preserves_existing_working_installation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg_root = Path(tmp) / "cfg"
+            prior_eos = cfg_root / "plugins" / "engineering-os"
+            prior_eos.mkdir(parents=True, exist_ok=True)
+            prior_manifest = '{"name": "engineering-os", "version": "0.5.0"}\n'
+            (prior_eos / "plugin.json").write_text(prior_manifest, encoding="utf-8")
+            (prior_eos / "custom-legacy.txt").write_text("legacy-payload-v0.5.0\n", encoding="utf-8")
+            backup_dir = Path(tmp) / "bak-swap-fail"
+
+            real_rename = eos_install_helper.os.rename
+            calls = 0
+
+            def flaky_rename(src: str, dst: str) -> None:
+                nonlocal calls
+                calls += 1
+                if calls == 2:
+                    raise OSError("simulated swap failure")
+                real_rename(src, dst)
+
+            ns = Namespace(
+                source=str(ROOT),
+                config_root=str(cfg_root),
+                backup_dir=str(backup_dir),
+                confirm_global_install=False,
+            )
+            with mock.patch("eos_install_helper.os.rename", side_effect=flaky_rename):
+                with self.assertRaisesRegex(OSError, "simulated swap failure"):
+                    eos_install_helper.cmd_install(ns)
+
+            self.assertEqual((prior_eos / "plugin.json").read_text(encoding="utf-8"), prior_manifest)
+            self.assertEqual((prior_eos / "custom-legacy.txt").read_text(encoding="utf-8"), "legacy-payload-v0.5.0\n")
+            self.assertFalse((prior_eos / "workflows").exists())
 
 
 if __name__ == "__main__":

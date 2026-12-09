@@ -25,7 +25,7 @@ This registry records the **empirically inspected** capabilities on this worksta
 | `python3` | WindowsApps alias (`ResourceUnavailable`) | `unavailable` | Host `python3` broken in shell (`LIM-003`), while `run_workflow` uses bundled Python `3.13.18` cleanly (`E3.1` verified) |
 | `node` / `npm` / `npx` | Node `v24.22.0`, `npm.ps1`, `npx.ps1` | `installed-sandbox-constrained` | Local binary works; remote `@latest` installs need network |
 | `uv` | `uv.exe` (`~/.local/bin/uv.exe`) | `installed-operational` | Present on PATH |
-| `agy` (Antigravity CLI) | Not found on `PATH` or local install dirs | `unavailable` | Running inside Antigravity 2.0 App; official Windows installer `irm https://antigravity.google/cli/install.ps1 \| iex`; `agy plugin validate --strict` deferred (`LIM-001`) |
+| `agy` (Antigravity CLI) | `1.5.27` (`%LOCALAPPDATA%\agy\bin\agy.exe`) | `verified-operational` | Installed via official `install.ps1` (`LIM-001` resolved); `agy plugin validate --strict` passed (`0` findings on staged & installed `v0.6.2` payload) |
 | `gh` (GitHub CLI) | Installed; `config.yml` access denied in sandbox | `installed-sandbox-constrained` | Blocked in standard sandbox; remote publishing out of E0 scope |
 | `jq` | Not installed | `unavailable` | Replaced by Python `json` module |
 | `bash` | `WindowsApps\bash.exe` (WSL launcher) | `installed-sandbox-constrained` | Avoid in Engineering-OS scripts/hooks |
@@ -41,7 +41,7 @@ This registry records the **empirically inspected** capabilities on this worksta
 
 - **Universal Software Engineering Constitution (`RULE[user_global]`):** Active across 11 sections (Engineering Autonomy, Ambition, Research & Technical Accuracy, Methodology, Intelligent Delegation, Design Quality, Verification & Correctness, Project Continuity, Cost & Resource Discipline, Security & Approval Boundaries, Definition of Completion). Status: `verified-operational`.
 
-## 5. Installed Plugins (`6` in `~/.gemini/config/plugins/`)
+## 5. Installed Plugins (`7` in `~/.gemini/config/plugins/`)
 
 | Plugin | Version | Skills | MCP Server | Empirical Status | Observations & Fallbacks |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -67,11 +67,11 @@ This registry records the **empirically inspected** capabilities on this worksta
 ## 7. Summary Totals & Degradation Ledger
 
 - **Discovered Global/Built-In Skills Total:** `92` (`13` built-in + `42` plugin-bundled + `37` standalone global).
-- **Engineering-OS Plugin Skills (`globallyInstalled: false`):** `7` (`engineering-router`, `eos-init`, `eos-continue`, `eos-checkpoint`, `eos-status`, `eos-handover`, `eos-audit`). Reversible workspace staging under `.agents/plugins/engineering-os/` was empirically verified via Language Server `GetAllPlugins` RPC in `E6.1` (discovering all `7` skills, all `7` custom agents, `rules/AGENTS.md`, and `hooks.json` cleanly, with `[]` in clean workspaces and `WorkflowError` on `run_workflow` custom `type_name`; see [e6-runtime-readiness-report.md](e6-runtime-readiness-report.md)).
+- **Engineering-OS Plugin Skills (`globallyInstalled: true`):** `7` (`engineering-router`, `eos-init`, `eos-continue`, `eos-checkpoint`, `eos-status`, `eos-handover`, `eos-audit`). Installed globally in `%USERPROFILE%\.gemini\config\plugins\engineering-os\` (`v0.6.2`, `36` files) with verified backups; empirically discovered by `agy plugin list --json` and Language Server `GetAllPlugins` (`isGlobal: true`, `7` skills, `7` agents, `rules/AGENTS.md`, `hooks: true`) across unrelated workspaces, while pre-install-session `run_workflow` custom `type_name="acceptance-auditor"` returned `WorkflowError` pending fresh post-install session testing (`LIM-008`; see [e6-runtime-readiness-report.md](e6-runtime-readiness-report.md)).
 - **Active MCP Servers:** `3` (`context7_context7`, `parallel_parallel-search`, `figma_figma`).
 - **Immediate Attention / Degradation Items:**
   1. `chrome-devtools-plugin` lacks an active MCP server (`LIM-002`) — route runtime UI inspection to `browser` subagent until configured.
-  2. `agy` CLI is absent on `PATH` (`LIM-001`) — local Python validator enforces strict schema rules in the interim.
+  2. `LIM-008` custom agent `run_workflow` resolution (`WorkflowError` in pre-install session) — global discovery, strict validation, hooks, and cross-workspace isolation pass, while custom `type_name="acceptance-auditor"` awaits testing in a fresh post-install Antigravity conversation (workflows keep `research`/`self` defaults until confirmed).
   3. `python3.exe` alias failure in shell (`LIM-003`) — `run_workflow` runtime resolved this via bundled Python `3.13.18` (`E3.1`); standalone scripts continue using `python`.
   4. Windows Standard Sandbox `asyncio` / `socket.socketpair` loopback block (`LIM-009`) — offline Python tests use socket-free bounded coroutine execution instead of `asyncio.run()`.
   5. `run_workflow` `agent()` lacks native per-call wall-clock timeout (`LIM-010`) — hard OS timeouts apply to local `subprocess.run()` and `hooks.json` handlers while multi-agent workflows use cooperative `deadline_sec` bounds.

@@ -13,7 +13,7 @@
     "name": "engineering-os",
     "displayName": "Engineering-OS",
     "pluginVersion": "0.6.2",
-    "repositoryScope": "Phases E0 (accepted), E1-E5 (verified & audit-reconciled), and E6.1 (in_progress: runtime readiness & AcademIQ baseline); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS; not globally installed"
+    "repositoryScope": "Phases E0 (accepted), E1-E5 (verified & audit-reconciled), and E6.1 (in_progress: globally installed v0.6.2 + agy 1.5.27 verified, fresh-session run_workflow custom type_name pending); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS"
   },
   "currentPhase": {
     "id": "E6",
@@ -60,12 +60,12 @@
       "docs/roadmap.md"
     ],
     "acceptanceCriteriaRef": "docs/acceptance-criteria.md",
-    "summary": "Phases E0 (accepted), E1-E5 (verified & audit-reconciled), and E6.1 (in_progress: runtime readiness & AcademIQ baseline); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS; not globally installed"
+    "summary": "Phases E0 (accepted), E1-E5 (verified & audit-reconciled), and E6.1 (in_progress: globally installed v0.6.2 + agy 1.5.27 verified, fresh-session run_workflow custom type_name pending); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS"
   },
   "architectureAndDecisions": {
     "architectureRef": "docs/architecture.md",
     "decisionRegisterRef": "docs/engineering-decision-register.md",
-    "latestAdr": "ADR-019"
+    "latestAdr": "ADR-020"
   },
   "phases": [
     {
@@ -643,36 +643,35 @@
     },
     {
       "path": "tests/test_e6_install_rollback.py",
-      "purpose": "4 isolated fixture tests verifying workflows/ runtime payload completeness & prior-install rollback restoration",
+      "purpose": "7 isolated fixture tests verifying workflows/ runtime payload, SHA-256 backup validation, preserve-on-failure swap & prior-install rollback restoration",
       "status": "verified"
     }
   ],
   "verification": {
-    "lastRunAt": "2026-12-09T16:59:41+02:00",
+    "lastRunAt": "2026-12-09T18:00:34+02:00",
     "validatorCommand": "python scripts/validate_plugin.py; python -m unittest discover -s tests -v; python scripts/eos_continuity.py verify-integrity --repo .; python scripts/eos_handover.py audit --repo .",
     "status": "passed",
-    "checksPassed": 124,
+    "checksPassed": 127,
     "checksFailed": 0,
-    "evidenceSummary": "48/48 validate_plugin.py checks passed (v0.6.2) and 76/76 offline tests passed (25 E1 + 7 E2 + 11 E3 + 13 E4 + 16 E5 + 4 E6 install/rollback fixture tests), plus PowerShell 5.1 backup/restore fixture verified.",
+    "evidenceSummary": "48/48 validate_plugin.py checks passed (v0.6.2); 79/79 offline tests passed (25 E1 + 7 E2 + 11 E3 + 13 E4 + 16 E5 + 7 E6 install/rollback safety tests); agy 1.5.27 plugin validate --strict passed on staged and globally installed 36-file payloads (0 findings).",
     "unexecutedChecks": [
-      "agy plugin validate --strict . (LIM-001: agy CLI not installed on host)",
-      "Live global plugin installation (~/.gemini/config/plugins/engineering-os/) and run_workflow custom type_name resolution (LIM-008; awaiting owner final approval)",
-      "Live post-install verification and ChatGPT external audit of H3/H4",
+      "Fresh post-install Antigravity conversation probe of run_workflow custom type_name=acceptance-auditor (LIM-008)",
+      "External ChatGPT source audit of published H5/H6 E6.1 runtime readiness checkpoint",
       "AcademIQ E6.2-E6.5 practical delivery and two-repository isolation trial (pending owner authorization)"
     ],
     "sourceRevision": {
       "headSha": "c07d83ad54a4551c7c62108322393634cbec32c8",
       "treeHash": "6944da858b3998145ff7a5f06ce30edfc4dda357",
-      "sourceTreeSha256": "0e39c7a19d378ebabb9ce6131393924a9fde95f9c7d9435fcc9a798a8e1b577c",
+      "sourceTreeSha256": "534449fa20f99456957cc6c76fb1b2935b850ff7e3dd2326140d3cb4bef0c95d",
       "workingTreeClean": true
     }
   },
   "knownLimitations": [
     {
       "id": "LIM-001",
-      "severity": "medium",
-      "summary": "Antigravity CLI (agy) is not installed on PATH on this workstation.",
-      "mitigation": "Use scripts/validate_plugin.py enforcing strict Antigravity v1 JSON schema locally; owner approval required before running official Windows installer (irm https://antigravity.google/cli/install.ps1 | iex) and agy plugin validate --strict ."
+      "severity": "low",
+      "summary": "Resolved for runtime validation: official Antigravity CLI (agy 1.5.27) is installed at %LOCALAPPDATA%\\agy\\bin\\agy.exe and passed agy plugin validate --strict on both staged and globally installed v0.6.2 payloads; pre-existing shells need restart or explicit path until PATH reloads.",
+      "mitigation": "Restart shell for PATH pickup or invoke %LOCALAPPDATA%\\agy\\bin\\agy.exe; scripts/validate_plugin.py continues offline v1 schema validation."
     },
     {
       "id": "LIM-002",
@@ -713,8 +712,8 @@
     {
       "id": "LIM-008",
       "severity": "medium",
-      "summary": "Workspace-staged .agents/plugins/engineering-os/ was empirically discovered by Language Server GetAllPlugins (7 skills, 7 agents, rules/AGENTS.md, hooks.json) with clean cross-workspace isolation, while .agents/plugins.json indirection returned [] and run_workflow custom type_name=acceptance-auditor failed with WorkflowError; global install remains deferred (globallyInstalled: false).",
-      "mitigation": "Use per-workspace .agents/plugins/engineering-os/ staging for isolated trials or obtain explicit owner approval for global install (~/.gemini/config/plugins/engineering-os/) with documented backup/rollback; keep workflows on verified research/self types until global custom type_name is verified."
+      "summary": "Engineering-OS v0.6.2 is globally installed under ~/.gemini/config/plugins/engineering-os/ (globallyInstalled: true) and verified via agy plugin validate --strict, agy plugin list --json, Language Server GetAllPlugins (isGlobal: true, 7 skills, 7 agents, rules/AGENTS.md, hooks: true), live hook dispatch, and cross-workspace isolation; however, agy plugin install hit Windows Access is denied on directory rename (requiring eos_install_helper.py fallback), and run_workflow custom type_name=acceptance-auditor failed in the pre-install conversation with WorkflowError.",
+      "mitigation": "Retain reversible backups in ~/.gemini/config/backups/, test run_workflow custom type_name=acceptance-auditor inside a fresh post-install Antigravity conversation, and keep workflows on verified research/self types until confirmed."
     },
     {
       "id": "LIM-009",
@@ -767,9 +766,9 @@
       "remoteSyncState": "in_sync_live",
       "synchronized": true
     },
-    "globallyInstalled": false
+    "globallyInstalled": true
   },
-  "nextAuthorizedAction": "Await owner final approval for reversible global Engineering-OS installation and agy CLI installation; verify live global runtime readiness before starting AcademIQ E6.2",
+  "nextAuthorizedAction": "Start a fresh post-install Antigravity conversation to test run_workflow custom type_name=acceptance-auditor, complete live external ChatGPT audit of H5/H6, and await explicit owner authorization before initiating AcademIQ E6.2",
   "historicalContextRefs": [
     {
       "path": "START_HERE.md",
@@ -819,15 +818,15 @@
       "node": "v24.22.0",
       "npm": "present (npm.ps1 / npx.ps1)",
       "uv": "present (uv.exe)",
-      "agy": "not found on PATH",
+      "agy": "1.5.27 (%LOCALAPPDATA%\\agy\\bin\\agy.exe)",
       "jq": "not installed",
       "gh": "installed on host; blocked inside sandbox (config.yml access denied)",
       "bash": "WindowsApps\\bash.exe (WSL launcher)"
     },
     "ecosystemCounts": {
-      "totalDiscoveredSkills": 92,
+      "totalDiscoveredSkills": 99,
       "builtInSkills": 13,
-      "installedPlugins": 6,
+      "installedPlugins": 7,
       "standaloneGlobalSkills": 37,
       "activeMcpServers": 3,
       "degradedPlugins": 1
@@ -835,6 +834,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "canonicalSha256": "4c093965c5834e34c130fe15eb4d1c27491158f2e3d645343b78a447adeed936"
+    "canonicalSha256": "02b2339fdd196d13cba53a0572f1f6bb0765711af369d17cc303091bf15ea794"
   }
 }

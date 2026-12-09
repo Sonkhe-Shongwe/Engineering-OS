@@ -152,6 +152,35 @@ def cmd_inventory(args: argparse.Namespace) -> dict[str, Any]:
     return {"action": "inventory", "ok": True, **info}
 
 
+def _verify_backup_integrity(backup_dir: Path) -> dict[str, Any]:
+    """Verify backup-manifest.json and all backed-up artifacts match recorded SHA-256 hashes."""
+    manifest_path = backup_dir / "backup-manifest.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"Missing backup-manifest.json in {backup_dir}")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+    if manifest.get("hadPriorInstall"):
+        backup_plugin = backup_dir / PLUGIN_DIR_NAME
+        if not backup_plugin.is_dir():
+            raise FileNotFoundError(f"Backup recorded hadPriorInstall=true but missing {backup_plugin}")
+        actual_tree = _hash_tree(backup_plugin)
+        expected_tree = manifest.get("priorPluginManifest", {})
+        if actual_tree != expected_tree:
+            raise RuntimeError(
+                f"Backup plugin SHA-256 verification failed: expected {len(expected_tree)} files, got {len(actual_tree)}"
+            )
+
+    if manifest.get("hadConfigJson"):
+        backup_cfg = backup_dir / "config.json"
+        if not backup_cfg.is_file():
+            raise FileNotFoundError(f"Backup recorded hadConfigJson=true but missing {backup_cfg}")
+        actual_cfg_sha = hashlib.sha256(backup_cfg.read_bytes()).hexdigest()
+        if actual_cfg_sha != manifest.get("configJsonSha256"):
+            raise RuntimeError("Backup config.json SHA-256 verification failed")
+
+    return manifest
+
+
 def _perform_backup(config_root: Path, backup_dir: Path) -> dict[str, Any]:
     plugins_dir = config_root / "plugins"
     target_plugin = plugins_dir / PLUGIN_DIR_NAME
@@ -181,9 +210,10 @@ def _perform_backup(config_root: Path, backup_dir: Path) -> dict[str, Any]:
         "hadPriorInstall": had_prior,
         "priorPluginManifest": prior_manifest,
         "siblingPlugins": sorted(siblings.keys()),
+        "siblingPluginHashes": siblings,
     }
     (backup_dir / "backup-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    return manifest
+    return _verify_backup_integrity(backup_dir)
 
 
 def cmd_backup(args: argparse.Namespace) -> dict[str, Any]:
@@ -192,6 +222,20 @@ def cmd_backup(args: argparse.Namespace) -> dict[str, Any]:
     _enforce_global_guard(config_root, args.confirm_global_install)
     manifest = _perform_backup(config_root, backup_dir)
     return {"action": "backup", "ok": True, "backupDir": str(backup_dir), **manifest}
+
+
+def cmd_verify_backup(args: argparse.Namespace) -> dict[str, Any]:
+    backup_dir = Path(args.backup_dir).resolve()
+    manifest = _verify_backup_integrity(backup_dir)
+    return {
+        "action": "verify-backup",
+        "ok": True,
+        "backupDir": str(backup_dir),
+        "hadPriorInstall": bool(manifest.get("hadPriorInstall")),
+        "hadConfigJson": bool(manifest.get("hadConfigJson")),
+        "priorFilesVerified": len(manifest.get("priorPluginManifest", {})),
+        "siblingPlugins": manifest.get("siblingPlugins", []),
+    }
 
 
 def _copy_runtime_payload(source: Path, dest: Path) -> None:
@@ -204,6 +248,34 @@ def _copy_runtime_payload(source: Path, dest: Path) -> None:
         src_dir = source / dname
         if src_dir.is_dir():
             shutil.copytree(src_dir, dest / dname, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo"))
+
+
+def cmd_stage(args: argparse.Namespace) -> dict[str, Any]:
+    source = Path(args.source).resolve()
+    dest = Path(args.dest).resolve()
+    inv = verify_runtime_source(source)
+    if dest.exists() and any(dest.iterdir()):
+        raise FileExistsError(f"Staging destination already exists and is non-empty: {dest}")
+    _copy_runtime_payload(source, dest)
+    missing_staged = [rel for rel in REQUIRED_RUNTIME_PATHS if not (dest / rel).is_file()]
+    if missing_staged:
+        raise RuntimeError(f"Staged payload missing required files: {missing_staged}")
+    leaked_excluded = [entry for entry in EXCLUDED_REPO_ENTRIES if (dest / entry).exists()]
+    if leaked_excluded:
+        raise RuntimeError(f"Repository-only entries leaked into staged payload: {leaked_excluded}")
+    staged_manifest = _hash_tree(dest)
+    manifest_sha = hashlib.sha256(
+        json.dumps(staged_manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    return {
+        "action": "stage",
+        "ok": True,
+        "stagedPath": str(dest),
+        "filesCount": len(staged_manifest),
+        "requiredPathsVerified": inv["requiredPathsVerified"],
+        "workflowsPresent": sorted(p.name for p in (dest / "workflows").glob("*.py")),
+        "manifestSha256": manifest_sha,
+    }
 
 
 def cmd_install(args: argparse.Namespace) -> dict[str, Any]:
@@ -222,26 +294,44 @@ def cmd_install(args: argparse.Namespace) -> dict[str, Any]:
 
     stage_parent = Path(tempfile.mkdtemp(prefix="eos_stage_", dir=str(plugins_dir)))
     stage_dir = stage_parent / PLUGIN_DIR_NAME
+    old_swap = stage_parent / f"{PLUGIN_DIR_NAME}.previous"
+    moved_old = False
     try:
         _copy_runtime_payload(source, stage_dir)
         missing_staged = [rel for rel in REQUIRED_RUNTIME_PATHS if not (stage_dir / rel).is_file()]
         if missing_staged:
             raise RuntimeError(f"Staged payload missing required files: {missing_staged}")
+        leaked_staged = [entry for entry in EXCLUDED_REPO_ENTRIES if (stage_dir / entry).exists()]
+        if leaked_staged:
+            raise RuntimeError(f"Repository-only entries leaked into staged payload: {leaked_staged}")
+        staged_manifest = _hash_tree(stage_dir)
+
         if target_plugin.exists():
-            shutil.rmtree(target_plugin)
-        os.replace(str(stage_dir), str(target_plugin))
+            os.rename(str(target_plugin), str(old_swap))
+            moved_old = True
+        os.rename(str(stage_dir), str(target_plugin))
+
+        installed_manifest = _hash_tree(target_plugin)
+        if installed_manifest != staged_manifest:
+            raise RuntimeError("Installed payload SHA-256 mismatch after swap")
+        siblings_after = {
+            k: v for k, v in _list_sibling_plugins(plugins_dir).items() if k != stage_parent.name
+        }
+        if siblings_before != siblings_after:
+            raise RuntimeError("Sibling plugin integrity mismatch detected after install")
+        leaked_excluded = [entry for entry in EXCLUDED_REPO_ENTRIES if (target_plugin / entry).exists()]
+        if leaked_excluded:
+            raise RuntimeError(f"Repository-only entries leaked into installed payload: {leaked_excluded}")
+    except Exception:
+        if moved_old:
+            if target_plugin.exists():
+                shutil.rmtree(target_plugin, ignore_errors=True)
+            if old_swap.exists():
+                os.rename(str(old_swap), str(target_plugin))
+        raise
     finally:
         if stage_parent.exists():
             shutil.rmtree(stage_parent, ignore_errors=True)
-
-    installed_manifest = _hash_tree(target_plugin)
-    siblings_after = _list_sibling_plugins(plugins_dir)
-    if siblings_before != siblings_after:
-        raise RuntimeError("Sibling plugin integrity mismatch detected after install")
-
-    leaked_excluded = [entry for entry in EXCLUDED_REPO_ENTRIES if (target_plugin / entry).exists()]
-    if leaked_excluded:
-        raise RuntimeError(f"Repository-only entries leaked into installed payload: {leaked_excluded}")
 
     return {
         "action": "install",
@@ -261,44 +351,68 @@ def cmd_rollback(args: argparse.Namespace) -> dict[str, Any]:
     backup_dir = Path(args.backup_dir).resolve()
     _enforce_global_guard(config_root, args.confirm_global_install)
 
-    manifest_path = backup_dir / "backup-manifest.json"
-    if not manifest_path.is_file():
-        raise FileNotFoundError(f"Missing backup-manifest.json in {backup_dir}")
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    # Validate backup completeness and hashes BEFORE mutating any live state.
+    manifest = _verify_backup_integrity(backup_dir)
 
     plugins_dir = config_root / "plugins"
+    plugins_dir.mkdir(parents=True, exist_ok=True)
     siblings_before = _list_sibling_plugins(plugins_dir)
     target_plugin = plugins_dir / PLUGIN_DIR_NAME
 
-    if target_plugin.exists():
-        shutil.rmtree(target_plugin)
-
+    stage_parent = Path(tempfile.mkdtemp(prefix="eos_rollback_", dir=str(plugins_dir)))
+    restore_stage = stage_parent / PLUGIN_DIR_NAME
+    old_swap = stage_parent / f"{PLUGIN_DIR_NAME}.current"
+    moved_current = False
     restored_prior = False
-    if manifest.get("hadPriorInstall"):
-        backup_plugin = backup_dir / PLUGIN_DIR_NAME
-        if not backup_plugin.is_dir():
-            raise FileNotFoundError(f"Backup recorded hadPriorInstall=true but missing {backup_plugin}")
-        shutil.copytree(backup_plugin, target_plugin, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo"))
-        restored_hash = _hash_tree(target_plugin)
-        expected_hash = manifest.get("priorPluginManifest", {})
-        if restored_hash != expected_hash:
-            raise RuntimeError("Restored prior plugin manifest SHA-256 mismatch")
-        restored_prior = True
-
     restored_config = False
-    config_json = config_root / "config.json"
-    if manifest.get("hadConfigJson"):
-        backup_cfg = backup_dir / "config.json"
-        if not backup_cfg.is_file():
-            raise FileNotFoundError(f"Backup recorded hadConfigJson=true but missing {backup_cfg}")
-        shutil.copy2(backup_cfg, config_json)
-        if hashlib.sha256(config_json.read_bytes()).hexdigest() != manifest.get("configJsonSha256"):
-            raise RuntimeError("Restored config.json SHA-256 mismatch")
-        restored_config = True
+    try:
+        if manifest.get("hadPriorInstall"):
+            shutil.copytree(
+                backup_dir / PLUGIN_DIR_NAME,
+                restore_stage,
+                ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo"),
+            )
+            if _hash_tree(restore_stage) != manifest.get("priorPluginManifest", {}):
+                raise RuntimeError("Staged prior plugin manifest SHA-256 mismatch before swap")
 
-    siblings_after = _list_sibling_plugins(plugins_dir)
-    if siblings_before != siblings_after:
-        raise RuntimeError("Sibling plugin integrity mismatch detected after rollback")
+        if target_plugin.exists():
+            os.rename(str(target_plugin), str(old_swap))
+            moved_current = True
+
+        if manifest.get("hadPriorInstall"):
+            os.rename(str(restore_stage), str(target_plugin))
+            if _hash_tree(target_plugin) != manifest.get("priorPluginManifest", {}):
+                raise RuntimeError("Restored prior plugin manifest SHA-256 mismatch")
+            restored_prior = True
+
+        config_json = config_root / "config.json"
+        if manifest.get("hadConfigJson"):
+            backup_cfg = backup_dir / "config.json"
+            expected_cfg_sha = manifest.get("configJsonSha256")
+            current_cfg_sha = hashlib.sha256(config_json.read_bytes()).hexdigest() if config_json.is_file() else None
+            if current_cfg_sha != expected_cfg_sha:
+                tmp_cfg = config_root / f".config.json.eos_restore_{os.getpid()}"
+                shutil.copy2(backup_cfg, tmp_cfg)
+                os.replace(str(tmp_cfg), str(config_json))
+                if hashlib.sha256(config_json.read_bytes()).hexdigest() != expected_cfg_sha:
+                    raise RuntimeError("Restored config.json SHA-256 mismatch")
+            restored_config = True
+
+        siblings_after = {
+            k: v for k, v in _list_sibling_plugins(plugins_dir).items() if k != stage_parent.name
+        }
+        if siblings_before != siblings_after:
+            raise RuntimeError("Sibling plugin integrity mismatch detected after rollback")
+    except Exception:
+        if moved_current:
+            if target_plugin.exists():
+                shutil.rmtree(target_plugin, ignore_errors=True)
+            if old_swap.exists():
+                os.rename(str(old_swap), str(target_plugin))
+        raise
+    finally:
+        if stage_parent.exists():
+            shutil.rmtree(stage_parent, ignore_errors=True)
 
     return {
         "action": "rollback",
@@ -319,6 +433,13 @@ def main(argv: list[str] | None = None) -> int:
     p_inv = sub.add_parser("inventory", help="Verify runtime payload inventory from source repo")
     p_inv.add_argument("--source", default=".")
 
+    p_stage = sub.add_parser("stage", help="Stage clean runtime payload to an isolated directory")
+    p_stage.add_argument("--source", default=".")
+    p_stage.add_argument("--dest", required=True)
+
+    p_vb = sub.add_parser("verify-backup", help="Verify backup manifest and SHA-256 hashes")
+    p_vb.add_argument("--backup-dir", required=True)
+
     for name in ("backup", "rollback"):
         p = sub.add_parser(name, help=f"{name.capitalize()} plugin config state")
         p.add_argument("--config-root", required=True)
@@ -335,6 +456,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if parsed.command == "inventory":
             payload = cmd_inventory(parsed)
+        elif parsed.command == "stage":
+            payload = cmd_stage(parsed)
+        elif parsed.command == "verify-backup":
+            payload = cmd_verify_backup(parsed)
         elif parsed.command == "backup":
             payload = cmd_backup(parsed)
         elif parsed.command == "install":

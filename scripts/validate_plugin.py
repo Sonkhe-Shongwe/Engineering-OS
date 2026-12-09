@@ -669,9 +669,12 @@ def validate_continuation_state(report: ValidationReport) -> str:
                 )
             )
         )
+        global_install_ok = (
+            globally_installed is False if active_idx < 6 else isinstance(globally_installed, bool)
+        )
         report.check(
-            "CONTINUATION_STATE respects no-global-install and remote metadata guardrails",
-            isinstance(ckpt, dict) and globally_installed is False and valid_remote,
+            "CONTINUATION_STATE respects global-install phase gate and remote metadata guardrails",
+            isinstance(ckpt, dict) and global_install_ok and valid_remote,
             f"Unexpected checkpoint flags: {ckpt!r}",
         )
         recorded_sha = state.get("integrity", {}).get("canonicalSha256")
