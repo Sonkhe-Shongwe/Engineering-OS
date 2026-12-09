@@ -26,6 +26,18 @@ PHASE_ORDER = (
 )
 PHASE_INDEX = {phase: idx for idx, phase in enumerate(PHASE_ORDER)}
 
+VALID_CAPABILITY_STATUSES = frozenset(
+    {
+        "verified-operational",
+        "active-connected",
+        "installed-operational",
+        "installed-sandbox-constrained",
+        "registered-auth-unverified",
+        "degraded",
+        "unavailable",
+    }
+)
+
 MOTION_SPECIALIST_IDS = frozenset(
     {
         "animate",
@@ -44,6 +56,86 @@ REDESIGN_HINTS = ("redesign", "layout", "typography", "design system", "critique
 def load_matrix(matrix_path: Path = DEFAULT_MATRIX_PATH) -> dict[str, Any]:
     """Load the machine-readable routing matrix JSON."""
     return json.loads(matrix_path.read_text(encoding="utf-8"))
+
+
+def validate_acyclic_prerequisites(cap_by_id: dict[str, dict[str, Any]]) -> None:
+    """Verify requiresBefore dependencies form a DAG; raise ValueError on cycles."""
+    state: dict[str, int] = {}  # 0=unvisited, 1=visiting, 2=visited
+    path: list[str] = []
+
+    def dfs(cid: str) -> None:
+        state[cid] = 1
+        path.append(cid)
+        for pre in cap_by_id[cid].get("requiresBefore", []):
+            if pre not in cap_by_id:
+                raise ValueError(f"Unknown prerequisite '{pre}' referenced by '{cid}'")
+            pre_state = state.get(pre, 0)
+            if pre_state == 1:
+                cycle_start = path.index(pre)
+                cycle = path[cycle_start:] + [pre]
+                raise ValueError(
+                    f"Circular prerequisite dependency detected: {' -> '.join(cycle)}"
+                )
+            if pre_state == 0:
+                dfs(pre)
+        path.pop()
+        state[cid] = 2
+
+    for cid in sorted(cap_by_id):
+        if state.get(cid, 0) == 0:
+            dfs(cid)
+
+
+def _apply_runtime_availability(
+    matrix: dict[str, Any],
+    available_ids: set[str] | None,
+    unavailable_ids: set[str] | None,
+    status_overrides: dict[str, str] | None,
+) -> tuple[dict[str, dict[str, Any]], dict[str, Any], list[str]]:
+    """Build per-call capability map with runtime availability & drift checks."""
+    cap_by_id = {cap["id"]: dict(cap) for cap in matrix["capabilities"]}
+    applied_overrides: dict[str, str] = {}
+    runtime_unavailable: list[str] = []
+    unindexed_available: list[str] = []
+    drift_warnings: list[str] = []
+
+    if available_ids is not None:
+        unindexed_available = sorted(available_ids - set(cap_by_id.keys()))
+        for cid, cap in cap_by_id.items():
+            if cid not in available_ids and cap["status"] != "unavailable":
+                cap["status"] = "unavailable"
+                runtime_unavailable.append(cid)
+        if unindexed_available:
+            drift_warnings.append(
+                "Inventory drift: unindexed live capabilities detected ("
+                + ", ".join(unindexed_available)
+                + "); rely on native Antigravity skill discovery for newly installed items."
+            )
+
+    if unavailable_ids:
+        for cid in sorted(unavailable_ids):
+            if cid in cap_by_id:
+                cap_by_id[cid]["status"] = "unavailable"
+                if cid not in runtime_unavailable:
+                    runtime_unavailable.append(cid)
+
+    if status_overrides:
+        for cid, new_status in sorted(status_overrides.items()):
+            if new_status not in VALID_CAPABILITY_STATUSES:
+                raise ValueError(f"Invalid override status '{new_status}' for '{cid}'")
+            if cid in cap_by_id:
+                cap_by_id[cid]["status"] = new_status
+                applied_overrides[cid] = new_status
+                if new_status == "unavailable" and cid not in runtime_unavailable:
+                    runtime_unavailable.append(cid)
+
+    drift_info = {
+        "matrixSchemaVersion": matrix.get("schemaVersion", "unknown"),
+        "appliedOverrides": applied_overrides,
+        "runtimeUnavailable": sorted(runtime_unavailable),
+        "unindexedAvailable": unindexed_available,
+    }
+    return cap_by_id, drift_info, drift_warnings
 
 
 def _phrase_matches(text_lower: str, phrase: str) -> bool:
@@ -134,10 +226,9 @@ def _apply_conflicts_and_degradations(
     prompt_lower: str,
     intent_ids: list[str],
     cap_by_id: dict[str, dict[str, Any]],
-    sandbox: bool,
     allow_swarm: bool,
 ) -> tuple[list[dict[str, str]], list[dict[str, str]], list[str]]:
-    """Apply CONF-001..CONF-008 arbitrations, degradations, and warnings."""
+    """Apply CONF-001..CONF-008 arbitrations, degradations, and runtime unavailability."""
     conflicts_applied: list[dict[str, str]] = []
     fallbacks: list[dict[str, str]] = []
     warnings: list[str] = []
@@ -145,6 +236,32 @@ def _apply_conflicts_and_degradations(
     def defer(cid: str, reason: str) -> None:
         if cid in candidates:
             candidates[cid]["deferredReason"] = reason
+
+    # Handle runtime-unavailable capabilities first (Finding #1).
+    unavailable_hits = [
+        cid for cid, entry in candidates.items() if entry["cap"]["status"] == "unavailable"
+    ]
+    for cid in unavailable_hits:
+        fb = candidates[cid]["cap"].get("fallback")
+        defer(cid, "runtime_unavailable")
+        warnings.append(f"Runtime unavailable: '{cid}' is marked unavailable in this session.")
+        if fb:
+            target_id = fb["targetId"]
+            if target_id in cap_by_id and cap_by_id[target_id]["status"] != "unavailable":
+                fallbacks.append(
+                    {
+                        "forCapability": cid,
+                        "fallbackCapability": target_id,
+                        "mode": fb["mode"],
+                        "reason": fb["reason"],
+                    }
+                )
+                if target_id not in candidates:
+                    candidates[target_id] = {
+                        "cap": cap_by_id[target_id],
+                        "score": candidates[cid]["score"],
+                        "reasons": [f"fallback_for:{cid}"],
+                    }
 
     # CONF-004: Replace degraded chrome-devtools-plugin skills with subagent:browser.
     degraded_hits = [
@@ -163,7 +280,9 @@ def _apply_conflicts_and_degradations(
             fb = candidates[cid]["cap"].get("fallback")
             target_id = fb["targetId"] if fb else "subagent:browser"
             defer(cid, f"CONF-004: degraded ({fb['reason'] if fb else 'unavailable'})")
-            if browser_intent_active or candidates[cid]["score"] >= 60.0:
+            if (browser_intent_active or candidates[cid]["score"] >= 60.0) and (
+                target_id in cap_by_id and cap_by_id[target_id]["status"] != "unavailable"
+            ):
                 fallbacks.append(
                     {
                         "forCapability": cid,
@@ -172,7 +291,11 @@ def _apply_conflicts_and_degradations(
                         "reason": fb["reason"] if fb else "Degraded capability",
                     }
                 )
-        if browser_intent_active and "subagent:browser" in cap_by_id:
+        if (
+            browser_intent_active
+            and "subagent:browser" in cap_by_id
+            and cap_by_id["subagent:browser"]["status"] != "unavailable"
+        ):
             if "subagent:browser" not in candidates:
                 candidates["subagent:browser"] = {
                     "cap": cap_by_id["subagent:browser"],
@@ -187,7 +310,10 @@ def _apply_conflicts_and_degradations(
             )
 
     # CONF-002: Motion specialists override generic impeccable in motion-focused prompts.
-    has_motion_specialist = any(cid in MOTION_SPECIALIST_IDS for cid in candidates)
+    has_motion_specialist = any(
+        cid in MOTION_SPECIALIST_IDS and "deferredReason" not in candidates[cid]
+        for cid in candidates
+    )
     has_redesign = any(_phrase_matches(prompt_lower, hint) for hint in REDESIGN_HINTS)
     if "motion_and_interaction_polish" in intent_ids and has_motion_specialist and not has_redesign:
         if "impeccable" in candidates:
@@ -204,6 +330,7 @@ def _apply_conflicts_and_degradations(
         "impeccable" in candidates
         and "deferredReason" not in candidates["impeccable"]
         and "emil-design-eng" in candidates
+        and "deferredReason" not in candidates["emil-design-eng"]
         and "web-design-guidelines" in candidates
         and not _phrase_matches(prompt_lower, "guideline")
     ):
@@ -216,7 +343,12 @@ def _apply_conflicts_and_degradations(
         )
 
     # CONF-003: Library docs vs live web research clarity note.
-    if "context7_context7" in candidates and "parallel_parallel-search" in candidates:
+    if (
+        "context7_context7" in candidates
+        and "deferredReason" not in candidates["context7_context7"]
+        and "parallel_parallel-search" in candidates
+        and "deferredReason" not in candidates["parallel_parallel-search"]
+    ):
         conflicts_applied.append(
             {
                 "ruleId": "CONF-003",
@@ -224,7 +356,7 @@ def _apply_conflicts_and_degradations(
             }
         )
 
-    # CONF-005: Swarm suppression and run-workflow Windows python3 warning.
+    # CONF-005: Swarm suppression when /swarm is not active.
     if not allow_swarm:
         for swarm_id in ("swarm_pane", "swarm_monitor"):
             if swarm_id in candidates:
@@ -236,8 +368,13 @@ def _apply_conflicts_and_degradations(
                     "action": "Suppressed swarm_pane/swarm_monitor because /swarm was not explicitly invoked.",
                 }
             )
+
     # CONF-007: Exclusivity between subagent-driven-development and executing-plans.
-    if "subagent-driven-development" in candidates and "executing-plans" in candidates:
+    if (
+        "subagent-driven-development" in candidates
+        and "deferredReason" not in candidates["subagent-driven-development"]
+        and "executing-plans" in candidates
+    ):
         defer("executing-plans", "CONF-007: deferred in favor of subagent-driven-development")
         conflicts_applied.append(
             {
@@ -289,7 +426,13 @@ def _expand_prerequisites_and_enforce_budget(
     max_per_phase: int,
     max_total: int,
 ) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
-    """Select top capabilities, inject requiresBefore prerequisites, and enforce budget caps."""
+    """Select top capabilities, inject non-deferred prerequisites, and enforce cardinality caps."""
+    blocked_ids = {
+        cid for cid, entry in candidates.items() if "deferredReason" in entry
+    } | {
+        cid for cid, cap in cap_by_id.items() if cap["status"] in {"degraded", "unavailable"}
+    }
+
     active_pool = [
         entry for entry in candidates.values() if "deferredReason" not in entry
     ]
@@ -310,7 +453,7 @@ def _expand_prerequisites_and_enforce_budget(
     selected_map: dict[str, dict[str, Any]] = {}
     phase_counts: dict[str, int] = {p: 0 for p in PHASE_ORDER}
 
-    def can_add_with_prereqs(cid: str) -> list[str]:
+    def resolve_needed_with_prereqs(cid: str) -> tuple[list[str], str | None]:
         needed: list[str] = []
         stack = [cid]
         visited: set[str] = set()
@@ -318,33 +461,36 @@ def _expand_prerequisites_and_enforce_budget(
             curr = stack.pop()
             if curr in visited or curr in selected_map:
                 continue
+            if curr in blocked_ids:
+                return [], f"blocked_by_deferred_prerequisite:{curr}"
             visited.add(curr)
             cap = cap_by_id[curr]
             for pre in cap.get("requiresBefore", []):
+                if pre in blocked_ids:
+                    return [], f"blocked_by_deferred_prerequisite:{pre}"
                 if pre not in selected_map and pre not in visited:
                     stack.append(pre)
             needed.append(curr)
-        # Verify budget invariants if all needed items are added.
         if len(selected_map) + len(needed) > max_total:
-            return []
+            return [], "capability_count_cap"
         simulated_phases = dict(phase_counts)
         for item_id in needed:
             slot = cap_by_id[item_id]["phaseSlot"]
             simulated_phases[slot] = simulated_phases.get(slot, 0) + 1
             if simulated_phases[slot] > max_per_phase:
-                return []
-        return needed
+                return [], "capability_count_cap"
+        return needed, None
 
     for entry in active_pool:
         cid = entry["cap"]["id"]
         if cid in selected_map:
             continue
-        to_add = can_add_with_prereqs(cid)
-        if not to_add:
+        to_add, reject_reason = resolve_needed_with_prereqs(cid)
+        if reject_reason is not None:
             deferred.append(
                 {
                     "id": cid,
-                    "reason": "context_budget_cap",
+                    "reason": reject_reason,
                     "phaseSlot": entry["cap"]["phaseSlot"],
                 }
             )
@@ -379,7 +525,10 @@ def _topological_phase_sort(entries: list[dict[str, Any]]) -> list[dict[str, Any
             if all(pre not in remaining for pre in entry_by_id[cid]["cap"].get("requiresBefore", []))
         ]
         if not ready:
-            ready = list(remaining)
+            raise ValueError(
+                "Circular prerequisite dependency detected during topological sort: "
+                + ", ".join(sorted(remaining))
+            )
         ready.sort(
             key=lambda cid: (
                 PHASE_INDEX[entry_by_id[cid]["cap"]["phaseSlot"]],
@@ -399,13 +548,22 @@ def resolve_route(
     stacks: list[str] | None = None,
     sandbox: bool = True,
     allow_swarm: bool = False,
+    available_ids: set[str] | None = None,
+    unavailable_ids: set[str] | None = None,
+    status_overrides: dict[str, str] | None = None,
     matrix_path: Path = DEFAULT_MATRIX_PATH,
 ) -> dict[str, Any]:
     """Classify task, select capabilities, arbitrate conflicts, and emit ordered route."""
     matrix = load_matrix(matrix_path)
-    prompt_lower = prompt.lower()
-    cap_by_id = {cap["id"]: cap for cap in matrix["capabilities"]}
+    cap_by_id, drift_info, drift_warnings = _apply_runtime_availability(
+        matrix,
+        available_ids=available_ids,
+        unavailable_ids=unavailable_ids,
+        status_overrides=status_overrides,
+    )
+    validate_acyclic_prerequisites(cap_by_id)
 
+    prompt_lower = prompt.lower()
     matched_intents = classify_intents(prompt_lower, matrix)
     intent_ids = [item["intent"]["id"] for item in matched_intents]
     intent_defaults = {
@@ -423,10 +581,10 @@ def resolve_route(
     }
 
     candidates: dict[str, dict[str, Any]] = {}
-    for cap in matrix["capabilities"]:
-        if not allow_swarm and cap["id"] in {"swarm_pane", "swarm_monitor"}:
-            if _phrase_matches(prompt_lower, cap["id"]):
-                candidates[cap["id"]] = {
+    for cid, cap in cap_by_id.items():
+        if not allow_swarm and cid in {"swarm_pane", "swarm_monitor"}:
+            if _phrase_matches(prompt_lower, cid):
+                candidates[cid] = {
                     "cap": cap,
                     "score": 10.0,
                     "reasons": ["direct_mention"],
@@ -436,11 +594,12 @@ def resolve_route(
             cap, prompt_lower, intent_ids, intent_defaults, stack_set, stack_preferred
         )
         if score > 0.0:
-            candidates[cap["id"]] = {"cap": cap, "score": score, "reasons": reasons}
+            candidates[cid] = {"cap": cap, "score": score, "reasons": reasons}
 
     conflicts_applied, fallbacks, warnings = _apply_conflicts_and_degradations(
-        candidates, prompt_lower, intent_ids, cap_by_id, sandbox=sandbox, allow_swarm=allow_swarm
+        candidates, prompt_lower, intent_ids, cap_by_id, allow_swarm=allow_swarm
     )
+    warnings = drift_warnings + warnings
 
     budget = matrix["budget"]
     selected, deferred = _expand_prerequisites_and_enforce_budget(
@@ -504,7 +663,11 @@ def resolve_route(
             "maxPerPhase": budget["maxSkillsPerPhase"],
             "maxTotal": budget["maxTotalSkillsPerPlan"],
             "selectedTotal": len(selected),
+            "enforcementKind": "capability_count_cap",
+            "measuredTokenBudget": False,
+            "note": "Enforces capability cardinality limits as a progressive-disclosure heuristic; does not measure external SKILL.md token counts.",
         },
+        "inventoryDrift": drift_info,
         "orderedIds": [e["cap"]["id"] for e in selected],
         "phases": phases_grouped,
         "deferred": deferred,
@@ -521,7 +684,7 @@ def format_markdown(result: dict[str, Any]) -> str:
         "## Engineering-OS Route Plan",
         f"- **Intents:** {', '.join(i['id'] for i in result['matchedIntents'])}",
         f"- **Stacks:** {', '.join(result['detectedStacks']) or 'none detected (stack-agnostic)'}",
-        f"- **Budget:** {result['budget']['selectedTotal']} / {result['budget']['maxTotal']} active capabilities (max {result['budget']['maxPerPhase']} per phase)",
+        f"- **Capability Cap (heuristic, non-token):** {result['budget']['selectedTotal']} / {result['budget']['maxTotal']} active capabilities (max {result['budget']['maxPerPhase']} per phase)",
         "",
         "### Ordered Execution Phases",
     ]
@@ -541,12 +704,40 @@ def format_markdown(result: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _parse_status_overrides(raw_items: list[str]) -> dict[str, str]:
+    overrides: dict[str, str] = {}
+    for item in raw_items:
+        if "=" not in item:
+            raise ValueError(f"Expected <id>=<status> for --status-override, got {item!r}")
+        cid, status = item.split("=", 1)
+        overrides[cid.strip()] = status.strip()
+    return overrides
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Resolve Engineering-OS skill/MCP/subagent route.")
     parser.add_argument("--prompt", required=True, help="Task or user prompt description.")
     parser.add_argument("--stack", action="append", default=[], help="Optional explicit stack ID.")
     parser.add_argument("--no-sandbox", action="store_true", help="Indicate unsandboxed execution.")
     parser.add_argument("--allow-swarm", action="store_true", help="Indicate active /swarm session.")
+    parser.add_argument(
+        "--available-id",
+        action="append",
+        default=[],
+        help="Repeatable live session capability ID for drift filtering.",
+    )
+    parser.add_argument(
+        "--unavailable",
+        action="append",
+        default=[],
+        help="Repeatable capability ID known to be unavailable in this session.",
+    )
+    parser.add_argument(
+        "--status-override",
+        action="append",
+        default=[],
+        help="Repeatable <id>=<status> override for runtime status changes.",
+    )
     parser.add_argument("--format", choices=("json", "markdown"), default="json", help="Output format.")
     args = parser.parse_args()
 
@@ -555,6 +746,9 @@ def main() -> int:
         stacks=args.stack or None,
         sandbox=not args.no_sandbox,
         allow_swarm=args.allow_swarm,
+        available_ids=set(args.available_id) if args.available_id else None,
+        unavailable_ids=set(args.unavailable) if args.unavailable else None,
+        status_overrides=_parse_status_overrides(args.status_override) if args.status_override else None,
     )
     if args.format == "markdown":
         print(format_markdown(result))

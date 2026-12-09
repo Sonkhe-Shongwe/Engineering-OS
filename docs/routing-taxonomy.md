@@ -37,8 +37,8 @@ Selected capabilities are ordered strictly along canonical engineering slots:
 discover -> plan -> design -> implement -> polish -> verify -> audit -> handoff -> meta
 ```
 
-- **Hard Prerequisite Expansion (`requiresBefore`):** Any mandatory prerequisite (e.g., `writing-plans` before `subagent-driven-development`, `figma-design-to-code` before `figma_figma`, `figma-use` before `figma-generate-design`, `verification-before-completion` before `finishing-a-development-branch`) is automatically injected upstream in dependency order.
-- **Context-Budget Caps:** Maximum **`3`** active capabilities per phase slot and **`6`** total active capabilities per resolved plan; lower-priority overflow is moved to `deferred` with reason `"context_budget_cap"`.
+- **Hard Prerequisite Expansion (`requiresBefore`):** Any mandatory prerequisite (e.g., `writing-plans` before `subagent-driven-development`, `figma-design-to-code` before `figma_figma`, `figma-use` before `figma-generate-design`, `verification-before-completion` before `finishing-a-development-branch`) is automatically injected upstream in dependency order unless deferred/unavailable, and circular prerequisites are rejected via DAG validation.
+- **Capability-Count Caps (Heuristic, Non-Token):** Maximum **`3`** active capabilities per phase slot and **`6`** total active capabilities per resolved plan; lower-priority overflow is moved to `deferred` with reason `"capability_count_cap"`. These caps limit capability cardinality and do not measure external `SKILL.md` token counts.
 
 ## 4. Conflict Arbitration Summary (`CONF-001`–`CONF-008`)
 

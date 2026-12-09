@@ -470,6 +470,34 @@ def validate_routing_matrix(report: ValidationReport) -> None:
         "; ".join(bad_refs),
     )
 
+    cap_map = {c["id"]: c for c in caps if isinstance(c, dict) and "id" in c}
+    state_dfs: dict[str, int] = {}
+    cycle_err = ""
+
+    def visit(cid: str, stack: list[str]) -> bool:
+        nonlocal cycle_err
+        state_dfs[cid] = 1
+        stack.append(cid)
+        for pre in cap_map[cid].get("requiresBefore", []):
+            if pre not in cap_map:
+                continue
+            st = state_dfs.get(pre, 0)
+            if st == 1:
+                cycle_err = " -> ".join(stack[stack.index(pre) :] + [pre])
+                return False
+            if st == 0 and not visit(pre, stack):
+                return False
+        stack.pop()
+        state_dfs[cid] = 2
+        return True
+
+    dag_ok = all(visit(cid, []) for cid in sorted(cap_map) if state_dfs.get(cid, 0) == 0)
+    report.check(
+        "routing-matrix.json prerequisite graph is acyclic (DAG)",
+        dag_ok,
+        f"Cycle detected: {cycle_err}",
+    )
+
 
 def validate_continuation_state(report: ValidationReport) -> str:
     """Validate CONTINUATION_STATE.json against schema rules and return active phase ID."""

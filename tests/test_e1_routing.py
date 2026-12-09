@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -254,6 +255,109 @@ class EngineeringRouterTests(unittest.TestCase):
         self.assertFalse(gov["directRealTimeInterAgentComms"])
         self.assertFalse(gov["futureCommandsImplemented"])
         self.assertIn("START_HERE.md", gov["e0ContinuityArtifacts"])
+
+    def test_regression_f1_dynamic_availability_drift_and_overrides(self) -> None:
+        # Remove context7_context7 from live available set and include an unindexed newly installed skill.
+        live_set = {c["id"] for c in self.matrix["capabilities"]} - {"context7_context7"}
+        live_set.add("custom-newly-installed-skill")
+        route = resolve_route(
+            "Look up SDK docs and latest web standards",
+            available_ids=live_set,
+        )
+        self._assert_budget_and_uniqueness(route)
+        self.assertNotIn("context7_context7", route["orderedIds"])
+        self.assertIn("parallel_parallel-search", route["orderedIds"])
+        self.assertIn("context7_context7", route["inventoryDrift"]["runtimeUnavailable"])
+        self.assertEqual(
+            route["inventoryDrift"]["unindexedAvailable"],
+            ["custom-newly-installed-skill"],
+        )
+
+        # Override chrome-devtools to active-connected and verify it is no longer treated as degraded.
+        overridden = resolve_route(
+            "Inspect page performance with chrome-devtools",
+            status_overrides={"chrome-devtools": "active-connected"},
+        )
+        self._assert_budget_and_uniqueness(overridden)
+        self.assertIn("chrome-devtools", overridden["orderedIds"])
+
+    def test_regression_f2_cwd_independent_cli_invocation(self) -> None:
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(ROUTER_SCRIPT_DIR / "resolve_route.py"),
+                "--prompt",
+                "Build a React dashboard with PostgreSQL RLS",
+                "--format",
+                "json",
+            ],
+            cwd=tempfile.gettempdir(),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        parsed = json.loads(proc.stdout)
+        self._assert_budget_and_uniqueness(parsed)
+
+    def test_regression_f3_prereq_expansion_never_resurrects_deferred_capability(self) -> None:
+        # Real matrix check: mentioning swarm_monitor without allow_swarm must NOT resurrect swarm_pane.
+        route = resolve_route("Inspect swarm_monitor status in platform", allow_swarm=False)
+        self.assertNotIn("swarm_monitor", route["orderedIds"])
+        self.assertNotIn("swarm_pane", route["orderedIds"])
+
+        # Synthetic matrix check: B requires A, and A is unavailable -> B must be blocked, A never resurrected.
+        fixture = json.loads(json.dumps(self.matrix))
+        for cap in fixture["capabilities"]:
+            if cap["id"] == "api-design-principles":
+                cap["status"] = "unavailable"
+            if cap["id"] == "nodejs-backend-patterns":
+                cap["requiresBefore"] = ["api-design-principles"]
+        with tempfile.TemporaryDirectory() as tmp:
+            mpath = Path(tmp) / "matrix.json"
+            mpath.write_text(json.dumps(fixture), encoding="utf-8")
+            syn = resolve_route(
+                "Build nodejs-backend-patterns REST server",
+                matrix_path=mpath,
+            )
+        self.assertNotIn("api-design-principles", syn["orderedIds"])
+        self.assertNotIn("nodejs-backend-patterns", syn["orderedIds"])
+        self.assertTrue(
+            any(
+                d["id"] == "nodejs-backend-patterns"
+                and d["reason"] == "blocked_by_deferred_prerequisite:api-design-principles"
+                for d in syn["deferred"]
+            )
+        )
+        self.assertEqual(set(syn["orderedIds"]) & {d["id"] for d in syn["deferred"]}, set())
+
+    def test_regression_f4_circular_prerequisites_explicitly_rejected(self) -> None:
+        fixture_2 = json.loads(json.dumps(self.matrix))
+        for cap in fixture_2["capabilities"]:
+            if cap["id"] == "writing-plans":
+                cap["requiresBefore"] = ["executing-plans"]
+        with tempfile.TemporaryDirectory() as tmp:
+            p2 = Path(tmp) / "cycle2.json"
+            p2.write_text(json.dumps(fixture_2), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Circular prerequisite"):
+                resolve_route("Plan feature", matrix_path=p2)
+
+        fixture_3 = json.loads(json.dumps(self.matrix))
+        for cap in fixture_3["capabilities"]:
+            if cap["id"] == "brainstorming":
+                cap["requiresBefore"] = ["subagent-driven-development"]
+            if cap["id"] == "writing-plans":
+                cap["requiresBefore"] = ["brainstorming"]
+        with tempfile.TemporaryDirectory() as tmp:
+            p3 = Path(tmp) / "cycle3.json"
+            p3.write_text(json.dumps(fixture_3), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Circular prerequisite"):
+                resolve_route("Plan feature", matrix_path=p3)
+
+    def test_regression_f5_budget_metadata_distinguishes_cardinality_from_tokens(self) -> None:
+        route = resolve_route("Build a Next.js React dashboard")
+        self.assertEqual(route["budget"]["enforcementKind"], "capability_count_cap")
+        self.assertIs(route["budget"]["measuredTokenBudget"], False)
 
 
 if __name__ == "__main__":

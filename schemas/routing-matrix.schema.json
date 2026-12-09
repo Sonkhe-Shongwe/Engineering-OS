@@ -22,6 +22,7 @@
     },
     "budget": {
       "type": "object",
+      "description": "Capability-count cardinality limits (heuristic progressive-disclosure caps) plus measured plugin rules byte ceiling.",
       "additionalProperties": false,
       "required": ["maxSkillsPerPhase", "maxTotalSkillsPerPlan", "pluginRulesMaxBytes"],
       "properties": {

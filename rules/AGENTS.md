@@ -10,8 +10,8 @@ These plugin-scoped rules (`rules/AGENTS.md`, plain Markdown, no YAML frontmatte
 ## 2. Native-First Skill Routing Policy
 
 - **Single-skill tasks:** Allow Antigravity's native skill discovery to load the matching installed skill directly without extra routing overhead.
-- **Multi-domain, stacked, overlapping, or degraded tasks:** Activate `engineering-router` (or run `python skills/engineering-router/scripts/resolve_route.py --prompt "<task>"`) to compose complementary capabilities in dependency order.
-- **Progressive disclosure:** Load at most `3` skills per active phase and `6` total skills across a plan; never preload entire skill families or duplicate third-party `SKILL.md` text.
+- **Multi-domain, stacked, overlapping, or degraded tasks:** Activate `engineering-router` (running `<skill-base-dir>/scripts/resolve_route.py` or consulting its `routing-matrix.json` directly from any workspace) and cross-check against live session availability.
+- **Progressive disclosure:** Enforce capability-count caps of at most `3` skills per active phase and `6` total skills across a plan (cardinality heuristic); never preload entire skill families or duplicate third-party `SKILL.md` text.
 
 ## 3. Mandatory Sequencing Guardrails
 

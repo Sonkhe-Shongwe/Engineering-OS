@@ -19,7 +19,7 @@
 | [rules/AGENTS.md](../rules/AGENTS.md) | `2,999` bytes | `8,000` bytes (E1 target) / `24,000` bytes (platform cap) | `~750` tokens |
 | **Combined Always-On Rules** | **`6,250` bytes** | **`24,000` bytes** (`20,000`-token aggregate budget) | **`~1,563` tokens (`7.8%` of rules budget)** |
 
-Per-route runtime budget enforced by [resolve_route.py](../skills/engineering-router/scripts/resolve_route.py): maximum **`3`** active capabilities per phase slot and **`6`** total active capabilities per plan.
+Per-route **capability-count caps** enforced by [resolve_route.py](../skills/engineering-router/scripts/resolve_route.py): maximum **`3`** active capabilities per phase slot and **`6`** total active capabilities per plan (a cardinality heuristic; external `SKILL.md` token counts are not measured at runtime).
 
 ## 3. Executed Scenario Coverage (`tests/test_e1_routing.py`)
 
