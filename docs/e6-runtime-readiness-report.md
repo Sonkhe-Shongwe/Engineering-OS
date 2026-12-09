@@ -49,17 +49,36 @@
   - Executed globally installed `resolve_route.py` (`Next.js+Postgres` vs `Rust` audit), `eos_continuity.py` (`init`, `checkpoint`, `status`, `verify-integrity`), and `eos_handover.py` (`export --allow-local-draft` -> `ingest`) across two unrelated scratch Git repositories.
   - Observed distinct `repositoryIdentity.id` (`owner/iso-alpha` vs `owner/iso-beta`), distinct `sourceTreeSha256Live`, cross-repo `ingest` rejection (`Cross-repository handover rejected`), and zero stray files written inside `Engineering-OS` or `%USERPROFILE%\.gemini\config\plugins\engineering-os\`; temporary scratch workspaces were deleted after verification.
 
+### 2.4 Post-Install Live Session Verification: Discovered vs. Invoked Capabilities
+
+In the fresh post-install Antigravity conversation (resumed from verified GitHub HEAD `f9eacfe8c5607351d08cd53d63cd312a93a4f5ed`), runtime discovery, hook execution, skill activation, and custom specialist invocation via `run_workflow` yielded the following exact boundary:
+
+| Capability Category | Auto-Discovered in Live Session | Live Invocation Result | Root Cause / Verified Fallback |
+| :--- | :--- | :--- | :--- |
+| **Plugin Runtime Rules (`rules/AGENTS.md`)** | **Yes** (`RULE[...]`) | **Active (`PASS`)** | Automatically injected in `<user_rules>` without manual file staging. |
+| **Plugin Skills (`7` total)** | **Yes** (`7/7` in `<skills>`) | **Passed (`eos-continue`, `engineering-router`)** | Read installed `SKILL.md` files and ran `eos_continuity.py continue` (`integrityValid: true`, `verificationFreshness: "fresh"`) + `resolve_route.py` (`exit 0`). |
+| **Lifecycle Hooks (`2` groups in `hooks.json`)** | **Yes** (`hooks: true`) | **Active (`PASS`)** | Antigravity live `PreToolUse` handler (`eos-branch-and-safety-guard`) actively intercepted and denied a shell `run_command` referencing the protected global plugin directory. |
+| **Non-MCP Specialist Agents (`3/7`):** `acceptance-auditor`, `requirements-engineer`, `security-integration-reviewer` | **Yes** (`3/3` in `<subagents>`) | **Passed (`3/3` via `run_workflow`)** | All three declare valid built-in executor tools (`read_file`, `send_message`, plus `run_command` for `security-integration-reviewer`); all three executed cleanly under `run_workflow` (`model="flash_lite"`). |
+| **MCP-Declaring Specialist Agents (`4/7`):** `product-researcher`, `system-architect`, `software-implementer`, `ui-design-engineer` | **Yes** (`4/4` in `<subagents>`) | **Failed executor startup (`4/4` `LIM-012`)** | Tested `product-researcher` (`run_workflow` + `invoke_subagent`) and `system-architect`, `software-implementer`, `ui-design-engineer` (`run_workflow`): all failed with `failed to resolve components: unknown component: tool "call_mcp_tool" not found in registry`. Antigravity exposes MCP tools via `inheritMcp: true` rather than a `call_mcp_tool` entry in `tools:` (`agy plugin validate` does not yet reject unmapped tool names). |
+| **Built-In `run_workflow` Fallback (`research`, `self`)** | **Yes** (built-in) | **Passed (`2/2` via `run_workflow`)** | `type_name="research"` (read-only research/architecture fallback) and `type_name="self"` (implementation fallback) executed cleanly alongside the `3` working custom agents. |
+
+- **Empirical `E6.1` Conclusion:** Automatic discovery (`rules`, `7` skills, `7` agents, `2` hook groups), live skill/hook execution, and `3/7` custom specialist `run_workflow` invocations are proven working in post-install sessions. Because `4/7` custom agents fail executor startup on installed `v0.6.2` due to `call_mcp_tool` in `tools:` (`LIM-012`), **`E6.1` remains `in_progress`** until an authorized source patch removes `call_mcp_tool` from those `4` `agents/*.md` files (relying on `inheritMcp: true`) and upgrades the global install, OR **`E6.2` proceeds explicitly under the verified `3`-custom + `research`/`self` fallback**.
+
 ---
 
-## 3. Maintained Global Installation, Backup & Rollback Reference
+## 3. Maintained Global Installation, Backup, Rollback & Residual Limitations
 
 - **Active Global Install:** `%USERPROFILE%\.gemini\config\plugins\engineering-os\` (`v0.6.2`, `36` files).
 - **Verified Backups Preserved:** `%USERPROFILE%\.gemini\config\backups\pre-eos-20261209-172439` and `%USERPROFILE%\.gemini\config\backups\pre-eos-20261209-172623-helper`.
-- **Reversible Rollback Command (if ever needed):**
+- **Reversible Rollback Command (external owner PowerShell session):**
   ```powershell
   python scripts/eos_install_helper.py rollback --config-root "$env:USERPROFILE\.gemini\config" --backup-dir "$env:USERPROFILE\.gemini\config\backups\pre-eos-20261209-172623-helper" --confirm-global-install
   ```
   *([eos_install_helper.py](../scripts/eos_install_helper.py) validates all backup SHA-256 hashes before mutating any installed directory, restores any prior installation if recorded, and preserves all sibling plugins.)*
+- **Residual Installation & Rollback Limitations Retained:**
+  1. `agy plugin install` fails on Windows (`rename .../plugin .../engineering-os: Access is denied`) under active watchers; install/upgrade uses `eos_install_helper.py`.
+  2. Active `PreToolUse` safety hook (`eos-branch-and-safety-guard`) intentionally blocks agent shell commands containing the global plugin folder path, so operator rollback executes from an external owner shell (not an AI agent's `run_command`).
+  3. Live Antigravity sessions may update `userSettings` inside `config.json`; restoring `config.json` during rollback reverts live UI/permission preferences saved after backup.
 
 ---
 

@@ -6,8 +6,8 @@ Welcome to **Engineering-OS**. This file provides a deterministic starting point
 
 - **Repository:** Public Antigravity plugin repository (`engineering-os` `v0.6.2`) — https://github.com/Sonkhe-Shongwe/Engineering-OS.
 - **Completed Scope:** **Phase E0 (`accepted`)** and **Phases E1–E5 (`verified`, audit-reconciled including `AUD-E5-01`–`AUD-E5-07`)**.
-- **Active Scope:** **Phase E6 (`in_progress`)** — `E6.1` controlled global installation (`engineering-os` `v0.6.2` + `agy` `1.5.27`), live runtime discovery/hooks/isolation verified, `LIM-008` custom `run_workflow` `type_name` fresh-session test pending (`E6.2`–`E6.5` and `E7` `not_started`).
-- **Next Authorized Action:** Start a fresh post-install Antigravity conversation to test `run_workflow` custom `type_name="acceptance-auditor"`, complete live external ChatGPT audit of `H5`/`H6`, and obtain explicit owner authorization before initiating **AcademIQ** `E6.2`.
+- **Active Scope:** **Phase E6 (`in_progress`)** — `E6.1` post-install live session verified auto-discovery (`rules/AGENTS.md`, `7` skills, `7` agents), live `PreToolUse` hook firing, live skill invocation (`eos-continue`, `engineering-router`), `3/7` custom agents in `run_workflow`, `research`/`self` fallback, and isolated `LIM-012` (`call_mcp_tool` rejected by executor in `4/7` `agents/*.md`; `E6.2`–`E6.5` and `E7` `not_started`).
+- **Next Authorized Action:** Await owner decision to either (a) authorize patching the `4` `agents/*.md` files to drop `call_mcp_tool` (relying on `inheritMcp: true`) and upgrading the global install, or (b) start **AcademIQ** `E6.2` under the verified `3`-custom + `research`/`self` fallback; plus external ChatGPT review of `H7`/`H8`.
 
 ## 2. Ordered Reading Sequence
 

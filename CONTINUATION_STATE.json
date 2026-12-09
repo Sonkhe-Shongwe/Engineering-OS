@@ -648,21 +648,21 @@
     }
   ],
   "verification": {
-    "lastRunAt": "2026-12-09T18:00:34+02:00",
+    "lastRunAt": "2026-12-09T18:17:21+02:00",
     "validatorCommand": "python scripts/validate_plugin.py; python -m unittest discover -s tests -v; python scripts/eos_continuity.py verify-integrity --repo .; python scripts/eos_handover.py audit --repo .",
     "status": "passed",
     "checksPassed": 127,
     "checksFailed": 0,
     "evidenceSummary": "48/48 validate_plugin.py checks passed (v0.6.2); 79/79 offline tests passed (25 E1 + 7 E2 + 11 E3 + 13 E4 + 16 E5 + 7 E6 install/rollback safety tests); agy 1.5.27 plugin validate --strict passed on staged and globally installed 36-file payloads (0 findings).",
     "unexecutedChecks": [
-      "Fresh post-install Antigravity conversation probe of run_workflow custom type_name=acceptance-auditor (LIM-008)",
-      "External ChatGPT source audit of published H5/H6 E6.1 runtime readiness checkpoint",
+      "Authorized source fix removing call_mcp_tool from 4 agents/*.md and global upgrade re-test (LIM-012)",
+      "External ChatGPT source audit of published H7/H8 E6.1 live runtime checkpoint",
       "AcademIQ E6.2-E6.5 practical delivery and two-repository isolation trial (pending owner authorization)"
     ],
     "sourceRevision": {
       "headSha": "ca046cbb9dd7976404c8b6abac2ab84fc5006ab7",
       "treeHash": "73e4badc293857e740f05447b1911a34ea017c57",
-      "sourceTreeSha256": "534449fa20f99456957cc6c76fb1b2935b850ff7e3dd2326140d3cb4bef0c95d",
+      "sourceTreeSha256": "f6beda6c4d340da9a3b1451af2c345286ab20518de3ffbcb19b7072930fb16c1",
       "workingTreeClean": true
     }
   },
@@ -711,9 +711,15 @@
     },
     {
       "id": "LIM-008",
+      "severity": "low",
+      "summary": "Post-install session confirmed auto-discovery (rules/AGENTS.md, 7 skills, 7 agents), live skill runs, live PreToolUse hook interception, cross-workspace isolation, and native run_workflow invocation of the 3 non-MCP custom agents (acceptance-auditor, requirements-engineer, security-integration-reviewer); agy plugin install still hits Windows Access is denied on directory rename requiring eos_install_helper.py fallback and external-shell rollback.",
+      "mitigation": "Retain verified backups in ~/.gemini/config/backups/ (execute rollback from an external owner shell since eos-branch-and-safety-guard blocks global plugin dir commands inside agent shells); see LIM-012 for the remaining 4 agents."
+    },
+    {
+      "id": "LIM-012",
       "severity": "medium",
-      "summary": "Engineering-OS v0.6.2 is globally installed under ~/.gemini/config/plugins/engineering-os/ (globallyInstalled: true) and verified via agy plugin validate --strict, agy plugin list --json, Language Server GetAllPlugins (isGlobal: true, 7 skills, 7 agents, rules/AGENTS.md, hooks: true), live hook dispatch, and cross-workspace isolation; however, agy plugin install hit Windows Access is denied on directory rename (requiring eos_install_helper.py fallback), and run_workflow custom type_name=acceptance-auditor failed in the pre-install conversation with WorkflowError.",
-      "mitigation": "Retain reversible backups in ~/.gemini/config/backups/, test run_workflow custom type_name=acceptance-auditor inside a fresh post-install Antigravity conversation, and keep workflows on verified research/self types until confirmed."
+      "summary": "4/7 custom specialist agents (product-researcher, system-architect, software-implementer, ui-design-engineer) declare call_mcp_tool in tools: frontmatter and fail Antigravity executor startup (unknown component: tool call_mcp_tool not found in registry) in both run_workflow and invoke_subagent.",
+      "mitigation": "Use the verified 3 working custom agents plus built-in run_workflow research/self fallback until an authorized source update removes call_mcp_tool from those 4 agents/*.md files (relying on inheritMcp: true) and upgrades the global install."
     },
     {
       "id": "LIM-009",
@@ -768,7 +774,7 @@
     },
     "globallyInstalled": true
   },
-  "nextAuthorizedAction": "Start a fresh post-install Antigravity conversation to test run_workflow custom type_name=acceptance-auditor, complete live external ChatGPT audit of H5/H6, and await explicit owner authorization before initiating AcademIQ E6.2",
+  "nextAuthorizedAction": "Await owner authorization to either (a) patch the 4 agents/*.md files removing invalid call_mcp_tool (relying on inheritMcp: true) and upgrade global install to verify 7/7 custom agents before E6.2, or (b) initiate AcademIQ E6.2 using the verified 3-custom + research/self fallback; await ChatGPT review of H7/H8",
   "historicalContextRefs": [
     {
       "path": "START_HERE.md",
@@ -834,6 +840,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "canonicalSha256": "2fc575b314e841483a21f18758dc243c2330d6115922b5c7c300a8f3e5243175"
+    "canonicalSha256": "a4bfcc8e51a29c1fb7165fdae4fd94a23507aaa5cb0cf0144d28154b6b0e7ed2"
   }
 }
