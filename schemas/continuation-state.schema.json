@@ -347,6 +347,7 @@
               "enum": [
                 "in_sync_cached",
                 "in_sync_live",
+                "in_sync_caller_asserted",
                 "ahead",
                 "behind",
                 "diverged",
@@ -383,13 +384,20 @@
             "synchronized": { "type": "boolean" },
             "remoteSyncSource": {
               "type": "string",
-              "enum": ["cached_tracking_ref", "live_remote_verified", "none"]
+              "enum": [
+                "cached_tracking_ref",
+                "live_remote_verified",
+                "caller_asserted_unverified",
+                "remote_probe_failed",
+                "none"
+              ]
             },
             "remoteSyncState": {
               "type": "string",
               "enum": [
                 "in_sync_cached",
                 "in_sync_live",
+                "in_sync_caller_asserted",
                 "ahead",
                 "behind",
                 "diverged",

@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -583,11 +584,26 @@ class PhaseE4ContinuityTests(unittest.TestCase):
             self.assertEqual(g_cached["remoteSyncState"], "in_sync_cached")
             self.assertFalse(g_cached["synchronized"])
 
-            # Confirmed live remote SHA at c1 -> synchronized=True (in_sync_live).
-            g_live = eos_continuity.inspect_git_state(repo, live_remote_sha=c1)
+            # Caller-supplied live_remote_sha is treated as caller_asserted_unverified (NOT synchronized!).
+            g_asserted = eos_continuity.inspect_git_state(repo, live_remote_sha=c1)
+            self.assertEqual(g_asserted["remoteSyncSource"], "caller_asserted_unverified")
+            self.assertEqual(g_asserted["remoteSyncState"], "in_sync_caller_asserted")
+            self.assertFalse(g_asserted["synchronized"])
+
+            # Real _probe_live_remote_head contract (mocked offline for sandbox MSYS2 isolation) -> synchronized=True (in_sync_live).
+            with patch.object(eos_continuity, "_probe_live_remote_head", return_value=(c1, None)):
+                g_live = eos_continuity.inspect_git_state(repo, verify_remote=True)
             self.assertEqual(g_live["remoteSyncSource"], "live_remote_verified")
             self.assertEqual(g_live["remoteSyncState"], "in_sync_live")
             self.assertTrue(g_live["synchronized"])
+
+            # Failed remote probe -> remote_probe_failed, synchronized=False.
+            with patch.object(eos_continuity, "_probe_live_remote_head", return_value=(None, "network disabled")):
+                g_fail = eos_continuity.inspect_git_state(repo, verify_remote=True)
+            self.assertEqual(g_fail["remoteSyncSource"], "remote_probe_failed")
+            self.assertEqual(g_fail["remoteSyncState"], "unknown")
+            self.assertEqual(g_fail["remoteProbeError"], "network disabled")
+            self.assertFalse(g_fail["synchronized"])
 
             # Local commit ahead of tracking ref -> ahead (1 ahead, 0 behind).
             (repo / "app.py").write_text('APP = "ahead"\n', encoding="utf-8")

@@ -6,9 +6,9 @@ A reusable, technology-independent engineering orchestration plugin for **Google
 
 | Dimension | Current State |
 | :--- | :--- |
-| **Current Phase** | **E5 — ChatGPT and GitHub Collaboration** (`verified` locally; awaiting human acceptance) |
-| **Completed Phases** | `E0` (`accepted`), `E1`–`E4` (`verified` & audit-reconciled), `E5` (`verified`) |
-| **Planned Phases (Not Implemented)** | `E6` Practical Validation, `E7` Optimization & Distribution |
+| **Current Phase** | **E6 — Comprehensive Practical Validation** (`in_progress`: `E6.1` runtime readiness & AcademIQ baseline; `E6.2`–`E6.5` `not_started`) |
+| **Completed Phases** | `E0` (`accepted`), `E1`–`E5` (`verified` & audit-reconciled including `AUD-E5-01`–`07`) |
+| **Planned Phases (Not Implemented)** | `E6.2`–`E6.5` Practical Validation, `E7` Optimization & Distribution |
 | **Global Installation** | Not installed globally yet (`git.globallyInstalled: false`) |
 | **Remote Repository** | Public GitHub repository: https://github.com/Sonkhe-Shongwe/Engineering-OS (`origin`, `git.remotePublished: true`) |
 
@@ -25,7 +25,7 @@ A reusable, technology-independent engineering orchestration plugin for **Google
 
 ```text
 Engineering-OS/
-├── plugin.json                              # Strict Antigravity v1 plugin manifest (v0.6.0)
+├── plugin.json                              # Strict Antigravity v1 plugin manifest (v0.6.1)
 ├── hooks.json                               # Root Windows-native Antigravity lifecycle hooks
 ├── README.md                                # Plugin overview (this file)
 ├── AGENTS.md                                # Repository-scoped always-on rule (no frontmatter)
@@ -80,7 +80,7 @@ Engineering-OS/
 │   ├── test_e2_agents.py                    # 7 unit tests (agent schema, permission tiers & portability)
 │   ├── test_e3_workflows.py                 # 11 socket-free E3 workflow & audit regression tests
 │   ├── test_e4_continuity.py                # 13 E4 continuity, two-repo isolation, hook & audit fix tests
-│   └── test_e5_collaboration.py             # 6 E5 handover round-trip, trust-boundary & audit tests
+│   └── test_e5_collaboration.py             # 13 E5 handover, trust-boundary, audit hardening & read-only audit tests
 └── docs/
     ├── architecture.md                      # Layered system, Antigravity topology & multi-repo isolation
     ├── capability-registry.md               # Empirical inventory of local runtime, plugins & skills
@@ -102,7 +102,9 @@ Engineering-OS/
     ├── e4-verification-report.md            # Executed E4 continuity, isolation, hook & recovery evidence
     ├── e4-audit-reconciliation.md           # Triage & resolution of 7 independent E4 audit findings
     ├── e5-verification-report.md            # Executed E5 handover, trust-boundary & audit evidence
-    ├── engineering-decision-register.md     # Architectural Decision Records (ADR-001 through ADR-018)
+    ├── e5-audit-reconciliation.md           # Triage & resolution of 7 independent E5 audit findings
+    ├── e6-runtime-readiness-report.md       # Empirical runtime readiness (LIM-001/008) & AcademIQ plan
+    ├── engineering-decision-register.md     # Architectural Decision Records (ADR-001 through ADR-019)
     ├── roadmap.md                           # Phased E0–E7 decomposition into measurable packages
     ├── acceptance-criteria.md               # Measurable pass/fail gates for E0–E5 & planned phases
     └── validation-strategy.md               # Multi-layer local, schema, and CLI validation strategy
@@ -123,7 +125,7 @@ When the Antigravity CLI (`agy`) is available on `PATH`, run strict native manif
 agy plugin validate --strict .
 ```
 
-## Boundaries & Non-Goals (Current Phase E5)
+## Boundaries & Non-Goals (Current Phase E6.1)
 
 - Does **not** modify the global `Universal Software Engineering Constitution` (`RULE[user_global]`), `~/.gemini/config/`, installed plugins, or third-party skills.
 - Does **not** install `engineering-os` globally yet.

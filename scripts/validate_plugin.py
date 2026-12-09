@@ -113,6 +113,10 @@ REQUIRED_E5_FILES = (
     "docs/e5-verification-report.md",
     "tests/test_e5_collaboration.py",
 )
+REQUIRED_E6_FILES = (
+    "docs/e5-audit-reconciliation.md",
+    "docs/e6-runtime-readiness-report.md",
+)
 
 VERIFIED_AGENT_TOOLS = frozenset(
     {
@@ -376,6 +380,8 @@ def validate_required_files_and_rules(report: ValidationReport, active_phase: st
         required.extend(REQUIRED_E4_FILES)
     if active_phase not in {"E0", "E1", "E2", "E3", "E4"}:
         required.extend(REQUIRED_E5_FILES)
+    if active_phase in {"E6", "E7"}:
+        required.extend(REQUIRED_E6_FILES)
 
     missing_or_empty: list[str] = []
     for rel in required:

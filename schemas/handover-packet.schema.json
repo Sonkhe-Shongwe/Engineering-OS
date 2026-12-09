@@ -42,7 +42,8 @@
     },
     "handoverId": {
       "type": "string",
-      "minLength": 4
+      "minLength": 4,
+      "pattern": "^[A-Za-z0-9._-]{4,120}$"
     },
     "createdAt": {
       "type": "string"
@@ -96,14 +97,26 @@
         "remoteSyncSource"
       ],
       "properties": {
-        "headSha": { "type": ["string", "null"] },
-        "treeHash": { "type": ["string", "null"] },
+        "headSha": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "treeHash": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{40}$"
+        },
         "sourceTreeSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "checkpointTag": { "type": ["string", "null"] },
         "publishedConfirmed": { "type": "boolean" },
         "remoteSyncSource": {
           "type": "string",
-          "enum": ["live_remote_verified", "cached_tracking_ref", "none"]
+          "enum": [
+            "live_remote_verified",
+            "caller_asserted_unverified",
+            "cached_tracking_ref",
+            "remote_probe_failed",
+            "none"
+          ]
         }
       }
     },
@@ -208,7 +221,10 @@
         },
         "acknowledgedAt": { "type": ["string", "null"] },
         "acknowledgedBy": { "type": ["string", "null"] },
-        "linkedResolutionCommitSha": { "type": ["string", "null"] },
+        "linkedResolutionCommitSha": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{40}$"
+        },
         "notes": { "type": ["string", "null"] }
       }
     },

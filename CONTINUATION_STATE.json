@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "frameworkVersion": "0.6.0",
+  "frameworkVersion": "0.6.1",
   "minCompatibleFrameworkVersion": "0.5.0",
   "repositoryIdentity": {
     "id": "Sonkhe-Shongwe/Engineering-OS",
@@ -12,18 +12,18 @@
   "project": {
     "name": "engineering-os",
     "displayName": "Engineering-OS",
-    "pluginVersion": "0.6.0",
-    "repositoryScope": "Phases E0 (accepted), E1-E4 (verified & audit-reconciled), and E5 (verified offline); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS; not globally installed"
+    "pluginVersion": "0.6.1",
+    "repositoryScope": "Phases E0 (accepted), E1-E5 (verified & audit-reconciled), and E6.1 (in_progress: runtime readiness & AcademIQ baseline); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS; not globally installed"
   },
   "currentPhase": {
-    "id": "E5",
-    "name": "ChatGPT and GitHub Collaboration",
-    "status": "verified"
+    "id": "E6",
+    "name": "Comprehensive Practical Validation",
+    "status": "in_progress"
   },
   "activePackage": {
-    "id": "E5.3",
-    "title": "External Input Trust-Boundary, Secret-Leak & Non-Assumption Verification",
-    "status": "verified"
+    "id": "E6.1",
+    "title": "Antigravity Runtime Readiness & AcademIQ Compatibility Baseline",
+    "status": "in_progress"
   },
   "authorization": {
     "authorizedPhases": [
@@ -32,16 +32,17 @@
       "E2",
       "E3",
       "E4",
-      "E5"
+      "E5",
+      "E6"
     ],
     "nextAuthorizedPackage": {
-      "id": "E6.1",
+      "id": "E6.2",
       "phase": "E6",
-      "title": "Reference Multi-Stack Validation Project",
+      "title": "End-to-End Practical Delivery Trial on AcademIQ",
       "prerequisites": [
-        "Phase E5 validation, handover round-trip, trust-boundary, and E1-E5 tests passed with 0 failures",
-        "Public GitHub checkpoint tag e5-collaboration published and reconciled",
-        "Explicit user authorization to begin Phase E6"
+        "E5 audit reconciliation (AUD-E5-01..07) verified and published to GitHub",
+        "Owner decision on global plugin installation / agy CLI and AcademIQ E6.2 initiation",
+        "Live external ChatGPT source audit of published handover packet"
       ],
       "authorizationRequired": true
     },
@@ -59,12 +60,12 @@
       "docs/roadmap.md"
     ],
     "acceptanceCriteriaRef": "docs/acceptance-criteria.md",
-    "summary": "Phases E0 (accepted), E1-E4 (verified & audit-reconciled), and E5 (verified offline); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS; not globally installed"
+    "summary": "Phases E0 (accepted), E1-E5 (verified & audit-reconciled), and E6.1 (in_progress: runtime readiness & AcademIQ baseline); synchronized to public GitHub repository https://github.com/Sonkhe-Shongwe/Engineering-OS; not globally installed"
   },
   "architectureAndDecisions": {
     "architectureRef": "docs/architecture.md",
     "decisionRegisterRef": "docs/engineering-decision-register.md",
-    "latestAdr": "ADR-018"
+    "latestAdr": "ADR-019"
   },
   "phases": [
     {
@@ -232,16 +233,16 @@
     {
       "id": "E6",
       "name": "Comprehensive Practical Validation",
-      "status": "not_started",
+      "status": "in_progress",
       "packages": [
         {
           "id": "E6.1",
-          "title": "Reference Multi-Stack Validation Project",
-          "status": "not_started"
+          "title": "Antigravity Runtime Readiness & AcademIQ Compatibility Baseline",
+          "status": "in_progress"
         },
         {
           "id": "E6.2",
-          "title": "End-to-End Autonomous Delivery Trial",
+          "title": "End-to-End Practical Delivery Trial on AcademIQ",
           "status": "not_started"
         },
         {
@@ -292,7 +293,7 @@
   "artifacts": [
     {
       "path": "plugin.json",
-      "purpose": "Strict Antigravity v1 plugin manifest (v0.6.0)",
+      "purpose": "Strict Antigravity v1 plugin manifest (v0.6.1)",
       "status": "verified"
     },
     {
@@ -602,7 +603,7 @@
     },
     {
       "path": "tests/test_e5_collaboration.py",
-      "purpose": "6 E5 tests covering 8-step handover round-trip, trust boundaries, cross-repo isolation & read-only audit",
+      "purpose": "13 E5 tests covering 8-step handover, trust boundaries, AUD-E5-01..07 regressions & read-only audit",
       "status": "verified"
     },
     {
@@ -624,25 +625,35 @@
       "path": "workflows/acceptance_audit.py",
       "purpose": "E3.4 independent deterministic + read-only acceptance audit workflow",
       "status": "verified"
+    },
+    {
+      "path": "docs/e5-audit-reconciliation.md",
+      "purpose": "Triage, fixes, and residual limits for 7 independent E5 audit findings (AUD-E5-01..07)",
+      "status": "verified"
+    },
+    {
+      "path": "docs/e6-runtime-readiness-report.md",
+      "purpose": "Empirical Antigravity runtime readiness (LIM-001/LIM-008) & non-destructive AcademIQ strategy",
+      "status": "verified"
     }
   ],
   "verification": {
-    "lastRunAt": "2026-12-09T13:48:11+02:00",
+    "lastRunAt": "2026-12-09T16:33:29+02:00",
     "validatorCommand": "python scripts/validate_plugin.py; python -m unittest discover -s tests -v; python scripts/eos_continuity.py verify-integrity --repo .; python scripts/eos_handover.py audit --repo .",
     "status": "passed",
-    "checksPassed": 110,
+    "checksPassed": 117,
     "checksFailed": 0,
-    "evidenceSummary": "48/48 validate_plugin.py checks passed (v0.6.0 manifest, v2.0.0 continuity schema + SHA-256 integrity, v1.0.0 handover schema, 7 skills, 7 agents across 4 permission tiers, 4 workflows + v1.1.0 schema, root hooks.json, zero local paths, E6-E7 strictly not_started) and 62/62 offline unit tests passed (25 E1 + 7 E2 + 11 E3 + 13 E4 + 6 E5).",
+    "evidenceSummary": "48/48 validate_plugin.py checks passed (v0.6.1 manifest, v2.0.0 continuity schema + SHA-256 integrity, v1.0.0 handover schema, 7 skills, 7 agents across 4 permission tiers, 4 workflows + v1.1.0 schema, root hooks.json, zero local paths, E6.2-E6.5 and E7 strictly not_started) and 69/69 offline unit tests passed (25 E1 + 7 E2 + 11 E3 + 13 E4 + 13 E5 covering AUD-E5-01..07); reversible GetAllPlugins / run_workflow / hook runtime probes completed.",
     "unexecutedChecks": [
-      "agy plugin validate --strict . (agy CLI not on PATH)",
-      "Live global plugin auto-discovery (~/.gemini/config/plugins/) for skills/, rules/, and agents/*.md deferred per ADR-008",
-      "Resolving workspace agents/*.md as run_workflow custom type_name once plugin is globally installed (LIM-008, deferred to E7.2)",
-      "Live multi-wave code-editing branch merge-back trial on an isolated client repository (deferred to E6)"
+      "agy plugin validate --strict . (LIM-001: agy CLI not installed on host)",
+      "Live global plugin installation (~/.gemini/config/plugins/engineering-os/) and run_workflow custom type_name resolution (LIM-008; requires explicit owner approval)",
+      "Genuine external ChatGPT source-level audit of published E5/E6.1 handover checkpoint",
+      "AcademIQ E6.2-E6.5 practical delivery and two-repository isolation trial (pending owner authorization)"
     ],
     "sourceRevision": {
-      "headSha": "2de3d83a31cce08caa42ad0b7b504c2fa8f1baa4",
-      "treeHash": "bb85a32e2a63b33064375503de0b543c3233ad1b",
-      "sourceTreeSha256": "bbb6f60d56c5584c0b6705dc8708d8055d9f994affccd3cdd68f6f6267607fb5",
+      "headSha": "69b8cc2db7a09dc0989b21cb17995c2a1a2b192e",
+      "treeHash": "6df9085da7cbc095909469365fbc7c449de52a5a",
+      "sourceTreeSha256": "41646539d982ab0db0c75697067dbfaacbb89317635f68d36daebd25a2c8cd56",
       "workingTreeClean": false
     }
   },
@@ -651,7 +662,7 @@
       "id": "LIM-001",
       "severity": "medium",
       "summary": "Antigravity CLI (agy) is not installed on PATH on this workstation.",
-      "mitigation": "Use scripts/validate_plugin.py enforcing the official Antigravity v1 JSON schema locally; run agy plugin validate --strict . once agy is installed."
+      "mitigation": "Use scripts/validate_plugin.py enforcing strict Antigravity v1 JSON schema locally; owner approval required before running official Windows installer (irm https://antigravity.google/cli/install.ps1 | iex) and agy plugin validate --strict ."
     },
     {
       "id": "LIM-002",
@@ -691,9 +702,9 @@
     },
     {
       "id": "LIM-008",
-      "severity": "low",
-      "summary": "Live global plugin auto-discovery of skills/engineering-router/SKILL.md, rules/AGENTS.md, and agents/*.md across external workspaces (and custom agent type_name in run_workflow) has not been exercised because global installation is prohibited in Phases E0-E3.",
-      "mitigation": "Verify live global plugin loading and skills path resolution across external workspaces when authorized in Phase E6/E7 (ADR-008); workflows default to verified built-in research/self runtime agent types."
+      "severity": "medium",
+      "summary": "Workspace-staged .agents/plugins/engineering-os/ was empirically discovered by Language Server GetAllPlugins (7 skills, 7 agents, rules/AGENTS.md, hooks.json) with clean cross-workspace isolation, while .agents/plugins.json indirection returned [] and run_workflow custom type_name=acceptance-auditor failed with WorkflowError; global install remains deferred (globallyInstalled: false).",
+      "mitigation": "Use per-workspace .agents/plugins/engineering-os/ staging for isolated trials or obtain explicit owner approval for global install (~/.gemini/config/plugins/engineering-os/) with documented backup/rollback; keep workflows on verified research/self types until global custom type_name is verified."
     },
     {
       "id": "LIM-009",
@@ -744,7 +755,7 @@
     },
     "globallyInstalled": false
   },
-  "nextAuthorizedAction": "Await explicit Phase E6 authorization before beginning E6.1 Reference Multi-Stack Validation Project and two-repository trial",
+  "nextAuthorizedAction": "Obtain owner decision on global plugin installation / agy CLI and run external ChatGPT audit of published E5 reconciliation & E6 readiness handover before starting AcademIQ E6.2",
   "historicalContextRefs": [
     {
       "path": "START_HERE.md",
@@ -810,6 +821,6 @@
   },
   "integrity": {
     "algorithm": "sha256",
-    "canonicalSha256": "ba79195ce3abcf18eb22b1032b9dc39cb47ecb265c85f2429c16ae0603af75db"
+    "canonicalSha256": "f02e68c574428eaba57d24dbd161580e637235ba167713d07c4cffd984910b48"
   }
 }

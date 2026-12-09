@@ -4,10 +4,10 @@ Welcome to **Engineering-OS**. This file provides a deterministic starting point
 
 ## 1. Current State (60-Second Orientation)
 
-- **Repository:** Public Antigravity plugin repository (`engineering-os` `v0.6.0`) — https://github.com/Sonkhe-Shongwe/Engineering-OS.
-- **Completed Scope:** **Phase E0 (`accepted`)**, **Phase E1–E4 (`verified`, audit-reconciled)**, and **Phase E5 — ChatGPT and GitHub Collaboration (`verified` offline)** (`E5.1`–`E5.3`).
-- **Not Yet Implemented:** Phases `E6`–`E7` (two-repository practical validation trial and optimization/distribution).
-- **Next Authorized Package:** `E6.1 — Reference Multi-Stack Validation Project` (requires explicit user authorization to begin Phase E6).
+- **Repository:** Public Antigravity plugin repository (`engineering-os` `v0.6.1`) — https://github.com/Sonkhe-Shongwe/Engineering-OS.
+- **Completed Scope:** **Phase E0 (`accepted`)** and **Phases E1–E5 (`verified`, audit-reconciled including `AUD-E5-01`–`AUD-E5-07`)**.
+- **Active Scope:** **Phase E6 (`in_progress`)** — `E6.1` Antigravity runtime readiness & non-destructive **AcademIQ** compatibility baseline (`E6.2`–`E6.5` and `E7` `not_started`).
+- **Next Authorized Action:** Owner decision on global plugin installation / `agy` CLI and live external ChatGPT audit of published `E5`/`E6.1` handover checkpoint before initiating AcademIQ `E6.2`.
 
 ## 2. Ordered Reading Sequence
 
@@ -49,7 +49,9 @@ Read these files in order at the start of any new session:
 | [docs/e4-verification-report.md](docs/e4-verification-report.md) | Executed E4 continuity, two-repo isolation, hook & recovery evidence |
 | [docs/e4-audit-reconciliation.md](docs/e4-audit-reconciliation.md) | Triage & resolution of 7 independent E4 audit findings (`AUD-E4-01`–`07`) |
 | [docs/e5-verification-report.md](docs/e5-verification-report.md) | Executed E5 handover, trust-boundary & read-only audit evidence |
-| [docs/engineering-decision-register.md](docs/engineering-decision-register.md) | `ADR-001` through `ADR-018` |
+| [docs/e5-audit-reconciliation.md](docs/e5-audit-reconciliation.md) | Triage & resolution of 7 independent E5 audit findings (`AUD-E5-01`–`07`) |
+| [docs/e6-runtime-readiness-report.md](docs/e6-runtime-readiness-report.md) | Empirical Antigravity runtime readiness (`LIM-001`, `LIM-008`) & AcademIQ strategy |
+| [docs/engineering-decision-register.md](docs/engineering-decision-register.md) | `ADR-001` through `ADR-019` |
 | [docs/roadmap.md](docs/roadmap.md) | Measurable packages for Phases `E0`–`E7` |
 | [docs/acceptance-criteria.md](docs/acceptance-criteria.md) | Objective pass/fail acceptance gates |
 | [docs/validation-strategy.md](docs/validation-strategy.md) | Multi-layer validation protocol and known test gaps |
@@ -76,10 +78,8 @@ git log -1 --stat
 git tag -l
 ```
 
-## 5. Resuming Work (Phase E6 Handoff)
+## 5. Resuming Work (Phase E6 Practical Validation)
 
-When the user authorizes **Phase E6 (Comprehensive Practical Validation)**:
-
-1. Confirm `python scripts/validate_plugin.py`, `python scripts/eos_continuity.py verify-integrity --repo .`, `python scripts/eos_handover.py audit --repo .`, and `python -m unittest discover -s tests -v` pass on the clean `e5-collaboration` baseline.
-2. Execute package `E6.1` per [docs/roadmap.md](docs/roadmap.md) and [docs/collaboration-protocol.md](docs/collaboration-protocol.md).
+1. Confirm `python scripts/validate_plugin.py`, `python scripts/eos_continuity.py verify-integrity --repo .`, `python scripts/eos_handover.py audit --repo .`, and `python -m unittest discover -s tests -v` pass with `0` failures.
+2. Review [docs/e5-audit-reconciliation.md](docs/e5-audit-reconciliation.md) and [docs/e6-runtime-readiness-report.md](docs/e6-runtime-readiness-report.md) before proceeding from `E6.1` to `E6.2` on **AcademIQ**.
 3. Record all changes and verification results in [CONTINUATION_STATE.json](CONTINUATION_STATE.json) before concluding.

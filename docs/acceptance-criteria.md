@@ -108,21 +108,21 @@ Engineering-OS strictly separates lifecycle states and never promotes a delivera
 
 ---
 
-## 8. Planned Exit Gates & Acceptance Criteria for Future Phases (`E6`–`E7`)
+## 8. Planned Exit Gates & Acceptance Criteria for Active/Future Phases (`E6`–`E7`)
 
-All gates and criteria below are **planned** (`not_started`) and carry zero completion credit in Phase E5:
+Phase `E6` (`E6.1` `in_progress`; `E6.2`–`E6.5` `not_started`) and Phase `E7` (`not_started`) gates carry zero completion credit until independently verified:
 
 ### Summary Exit Gates (`E6`–`E7`)
 
-- **Phase E6 Exit Gate:** End-to-end autonomous delivery trial on an isolated reference project plus mandatory two-repository isolation and continuation drill (`AC-E6-05`) pass automated test/runtime checks and an independent acceptance audit.
-- **Phase E7 Exit Gate:** `agy plugin validate --strict .` exits `0`, token/latency targets are measured, and human release sign-off is granted prior to any global install or GitHub publish.
+- **Phase E6 Exit Gate:** Runtime readiness verified (`E6.1`), end-to-end practical delivery trial on **AcademIQ** (`Sonkhe-Shongwe/AcademIQ-`, preserving existing governance/evidence/custody) plus mandatory two-repository isolation and continuation drill (`AC-E6-05`) and live GitHub-mediated ChatGPT handover pass automated test/runtime checks and an independent acceptance audit.
+- **Phase E7 Exit Gate:** `agy plugin validate --strict .` exits `0`, token/latency targets are measured, and human release sign-off is granted prior to any permanent distribution.
 
-### Planned Acceptance Criteria — Phase E6: Comprehensive Practical Validation (`not_started`)
+### Acceptance Criteria — Phase E6: Comprehensive Practical Validation (`in_progress` — `E6.1` only)
 
 | ID | Criterion | Verification Method | Target Phase |
 | :--- | :--- | :--- | :--- |
-| `AC-E6-01` | Isolated multi-stack reference project executes end-to-end delivery (`research` -> `requirements` -> `architecture` -> `build` -> `verify` -> `continuity`). | Live reference trial + test/runtime evidence | `E6.1`, `E6.2` |
-| `AC-E6-02` | Degradation paths (`chrome-devtools` absent, sandboxed `npx`, unavailable launchers) trigger documented fallbacks without silent failure. | Fault-injection degradation trial | `E6.3` |
-| `AC-E6-03` | Independent read-only `acceptance-auditor` evaluates trial artifacts and emits an evidence-backed scorecard. | Independent audit execution | `E6.4` |
-| `AC-E6-04` | Existing-repository governance, branch protections, and uncommitted-vs-published boundaries hold throughout practical trial execution. | Repository diff & governance audit | `E6.2`, `E6.4` |
-| `AC-E6-05` | Mandatory **Two-Repository Isolation & Continuation Drill**: two independent repositories (e.g., Weather App and Device Monitoring App) share one Engineering-OS installation while preserving completely separate repository identities/working directories, requirements/architecture, continuation states/histories, branch ownership/checkpoints, environments/credentials, and verification evidence/acceptance criteria with zero cross-project state contamination. | Two-repository end-to-end isolation & cross-checkpoint negative test | `E6.5` |
+| `AC-E6-01` | E5 audit reconciliation (`AUD-E5-01`–`07`), actual Antigravity runtime readiness probes (`LIM-001`, `LIM-008`), and non-destructive **AcademIQ** compatibility strategy execute without modifying AcademIQ or `~/.gemini/config/`. | [e5-audit-reconciliation.md](e5-audit-reconciliation.md) & [e6-runtime-readiness-report.md](e6-runtime-readiness-report.md) | `E6.1` (`in_progress`) |
+| `AC-E6-02` | Practical delivery trial on AcademIQ (`A4` UI/UX & visual identity + downstream waves) and fallback/degradation paths (`chrome-devtools` absent, sandboxed `npx`, unavailable launchers) run cleanly without silent failure or competing continuation state. | Live AcademIQ trial + test/runtime evidence + fault-injection drill | `E6.2`, `E6.3` (`not_started`) |
+| `AC-E6-03` | Independent read-only `acceptance-auditor` and genuine GitHub-mediated ChatGPT source audit evaluate trial artifacts and emit an evidence-backed scorecard. | Independent audit + live GitHub handover packet | `E6.4` (`not_started`) |
+| `AC-E6-04` | Existing-repository governance, branch protections, unpublished custody, and uncommitted-vs-published boundaries hold throughout practical trial execution. | Repository diff & governance audit | `E6.2`, `E6.4` (`not_started`) |
+| `AC-E6-05` | Mandatory **Two-Repository Isolation & Continuation Drill**: AcademIQ and a second smaller independent reference repository share one Engineering-OS mode while preserving completely separate repository identities/working directories, requirements/architecture, continuation states/histories, branch ownership/checkpoints, environments/credentials, and verification evidence/acceptance criteria with zero cross-project state contamination. | Two-repository end-to-end isolation & cross-checkpoint negative test | `E6.5` (`not_started`) |

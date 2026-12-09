@@ -25,7 +25,7 @@ This registry records the **empirically inspected** capabilities on this worksta
 | `python3` | WindowsApps alias (`ResourceUnavailable`) | `unavailable` | Host `python3` broken in shell (`LIM-003`), while `run_workflow` uses bundled Python `3.13.18` cleanly (`E3.1` verified) |
 | `node` / `npm` / `npx` | Node `v24.22.0`, `npm.ps1`, `npx.ps1` | `installed-sandbox-constrained` | Local binary works; remote `@latest` installs need network |
 | `uv` | `uv.exe` (`~/.local/bin/uv.exe`) | `installed-operational` | Present on PATH |
-| `agy` (Antigravity CLI) | Not found on `PATH` | `unavailable` | Running inside Antigravity 2.0 App; `agy plugin validate` blocked (`LIM-001`) |
+| `agy` (Antigravity CLI) | Not found on `PATH` or local install dirs | `unavailable` | Running inside Antigravity 2.0 App; official Windows installer `irm https://antigravity.google/cli/install.ps1 \| iex`; `agy plugin validate --strict` deferred (`LIM-001`) |
 | `gh` (GitHub CLI) | Installed; `config.yml` access denied in sandbox | `installed-sandbox-constrained` | Blocked in standard sandbox; remote publishing out of E0 scope |
 | `jq` | Not installed | `unavailable` | Replaced by Python `json` module |
 | `bash` | `WindowsApps\bash.exe` (WSL launcher) | `installed-sandbox-constrained` | Avoid in Engineering-OS scripts/hooks |
@@ -67,7 +67,7 @@ This registry records the **empirically inspected** capabilities on this worksta
 ## 7. Summary Totals & Degradation Ledger
 
 - **Discovered Global/Built-In Skills Total:** `92` (`13` built-in + `42` plugin-bundled + `37` standalone global).
-- **Engineering-OS Plugin Skills (Repository-Local Only, `globallyInstalled: false`):** `7` (`engineering-router`, `eos-init`, `eos-continue`, `eos-checkpoint`, `eos-status`, `eos-handover`, `eos-audit`).
+- **Engineering-OS Plugin Skills (`globallyInstalled: false`):** `7` (`engineering-router`, `eos-init`, `eos-continue`, `eos-checkpoint`, `eos-status`, `eos-handover`, `eos-audit`). Reversible workspace staging under `.agents/plugins/engineering-os/` was empirically verified via Language Server `GetAllPlugins` RPC in `E6.1` (discovering all `7` skills, all `7` custom agents, `rules/AGENTS.md`, and `hooks.json` cleanly, with `[]` in clean workspaces and `WorkflowError` on `run_workflow` custom `type_name`; see [e6-runtime-readiness-report.md](e6-runtime-readiness-report.md)).
 - **Active MCP Servers:** `3` (`context7_context7`, `parallel_parallel-search`, `figma_figma`).
 - **Immediate Attention / Degradation Items:**
   1. `chrome-devtools-plugin` lacks an active MCP server (`LIM-002`) — route runtime UI inspection to `browser` subagent until configured.

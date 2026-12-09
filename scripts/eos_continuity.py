@@ -22,11 +22,15 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterator
 
-FRAMEWORK_VERSION = "0.6.0"
+FRAMEWORK_VERSION = "0.6.1"
 MIN_COMPATIBLE_FRAMEWORK_VERSION = "0.5.0"
 SCHEMA_VERSION = "2.0.0"
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_STATE_FILE = "CONTINUATION_STATE.json"
+HANDOVER_LEDGER_FILE = ".eos/handover-ledger.json"
+HANDOVER_FILE_RE = re.compile(r"^\.eos/handovers/[A-Za-z0-9._-]+\.json$")
+ACK_FILE_RE = re.compile(r"^\.eos/acknowledgements/[A-Za-z0-9._-]+\.json$")
+SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 LOCAL_LEAK_RE = re.compile(
     r"(?:[A-Za-z]:[/\\]+Users[/\\]+|file:///+[A-Za-z]:/|\.gemini[/\\]+antigravity[/\\]+brain[/\\]+|transcript(?:_full)?\.jsonl)",
     re.IGNORECASE,
@@ -139,8 +143,58 @@ def _run_git(repo: Path, args: list[str], timeout_sec: int = 15) -> subprocess.C
     )
 
 
-def inspect_git_state(repo: Path, live_remote_sha: str | None = None) -> dict[str, Any]:
-    """Read local and cached tracking-ref Git metadata, cleanly separated from live remote verification."""
+def is_continuity_metadata_path(rel_posix: str) -> bool:
+    """Return True strictly for continuity/handover ledger metadata files (AUD-E5-02)."""
+    norm = rel_posix.replace("\\", "/").strip("/")
+    return bool(
+        norm == DEFAULT_STATE_FILE
+        or norm == HANDOVER_LEDGER_FILE
+        or HANDOVER_FILE_RE.fullmatch(norm)
+        or ACK_FILE_RE.fullmatch(norm)
+    )
+
+
+def _probe_live_remote_head(repo: Path, branch: str, timeout_sec: int = 15) -> tuple[str | None, str | None]:
+    """Verify remote branch HEAD directly via `git ls-remote` (AUD-E5-03)."""
+    ref = f"refs/heads/{branch}"
+    try:
+        proc = _run_git(repo, ["ls-remote", "--heads", "origin", ref], timeout_sec=timeout_sec)
+    except subprocess.TimeoutExpired:
+        return None, f"git ls-remote timed out after {timeout_sec}s"
+    if proc.returncode != 0:
+        err = (proc.stderr or proc.stdout or f"exit={proc.returncode}").strip().splitlines()
+        return None, err[-1][:200] if err else f"git ls-remote failed (exit={proc.returncode})"
+    for line in proc.stdout.splitlines():
+        parts = line.strip().split()
+        if len(parts) >= 2 and SHA40_RE.fullmatch(parts[0]) and parts[1] == ref:
+            return parts[0], None
+    return None, f"Remote ref {ref!r} not returned by git ls-remote"
+
+
+def _parse_porcelain_paths(porcelain_output: str) -> list[str]:
+    """Extract repo-relative POSIX paths from `git status --porcelain` output."""
+    paths: list[str] = []
+    for line in porcelain_output.splitlines():
+        if len(line) < 4:
+            continue
+        raw_path = line[3:].strip()
+        if " -> " in raw_path:
+            raw_path = raw_path.split(" -> ", 1)[1].strip()
+        if raw_path.startswith('"') and raw_path.endswith('"') and len(raw_path) >= 2:
+            raw_path = raw_path[1:-1]
+        norm = raw_path.replace("\\", "/").strip("/")
+        if norm:
+            paths.append(norm)
+    return paths
+
+
+def inspect_git_state(
+    repo: Path,
+    live_remote_sha: str | None = None,
+    *,
+    verify_remote: bool = False,
+) -> dict[str, Any]:
+    """Read local, cached tracking-ref, and optionally live-probed Git metadata."""
     if not (repo / ".git").exists():
         return {
             "initialized": False,
@@ -148,6 +202,8 @@ def inspect_git_state(repo: Path, live_remote_sha: str | None = None) -> dict[st
             "headSha": None,
             "treeHash": None,
             "dirty": False,
+            "sourceDirty": False,
+            "metadataDirty": False,
             "unpushedCommits": 0,
             "behindCommits": 0,
             "remoteName": None,
@@ -155,6 +211,7 @@ def inspect_git_state(repo: Path, live_remote_sha: str | None = None) -> dict[st
             "remoteHeadSha": None,
             "remoteSyncSource": "none",
             "remoteSyncState": "no_remote",
+            "remoteProbeError": None,
             "synchronized": False,
         }
 
@@ -164,8 +221,16 @@ def inspect_git_state(repo: Path, live_remote_sha: str | None = None) -> dict[st
     tree_hash = tree_proc.stdout.strip() if tree_proc.returncode == 0 else None
     branch_proc = _run_git(repo, ["rev-parse", "--abbrev-ref", "HEAD"])
     branch = branch_proc.stdout.strip() if branch_proc.returncode == 0 and branch_proc.stdout.strip() else "main"
-    status_proc = _run_git(repo, ["status", "--porcelain"])
-    dirty = bool(status_proc.stdout.strip()) if status_proc.returncode == 0 else True
+    status_proc = _run_git(repo, ["status", "--porcelain", "-uall"])
+    if status_proc.returncode == 0:
+        dirty_paths = _parse_porcelain_paths(status_proc.stdout)
+        dirty = bool(dirty_paths or status_proc.stdout.strip())
+        metadata_dirty = any(is_continuity_metadata_path(p) for p in dirty_paths)
+        source_dirty = any(not is_continuity_metadata_path(p) for p in dirty_paths)
+    else:
+        dirty = True
+        metadata_dirty = False
+        source_dirty = True
 
     remote_proc = _run_git(repo, ["remote", "get-url", "origin"])
     raw_remote = remote_proc.stdout.strip() if remote_proc.returncode == 0 and remote_proc.stdout.strip() else None
@@ -177,12 +242,47 @@ def inspect_git_state(repo: Path, live_remote_sha: str | None = None) -> dict[st
     behind = 0
     sync_source = "none"
     sync_state = "no_remote"
+    probe_error: str | None = None
 
-    if live_remote_sha:
-        sync_source = "live_remote_verified"
-        remote_head_sha = live_remote_sha.strip()
+    if verify_remote and remote_name:
+        probed_sha, probe_error = _probe_live_remote_head(repo, branch)
+        if probed_sha:
+            sync_source = "live_remote_verified"
+            remote_head_sha = probed_sha
+            if head_sha == remote_head_sha:
+                sync_state = "in_sync_live"
+            else:
+                lr_proc = _run_git(repo, ["rev-list", "--left-right", "--count", f"{remote_head_sha}...HEAD"])
+                if lr_proc.returncode == 0 and lr_proc.stdout.strip():
+                    parts = lr_proc.stdout.strip().split()
+                    if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
+                        behind, unpushed = int(parts[0]), int(parts[1])
+                        if behind > 0 and unpushed > 0:
+                            sync_state = "diverged"
+                        elif unpushed > 0:
+                            sync_state = "ahead"
+                        elif behind > 0:
+                            sync_state = "behind"
+                        else:
+                            sync_state = "in_sync_live"
+                    else:
+                        sync_state = "unknown"
+                else:
+                    sync_state = "unknown"
+        else:
+            sync_source = "remote_probe_failed"
+            sync_state = "unknown"
+    elif live_remote_sha:
+        if not remote_name:
+            raise ValueError("Cannot apply --live-remote-sha when repository has no origin remote")
+        candidate_sha = live_remote_sha.strip()
+        if not SHA40_RE.fullmatch(candidate_sha):
+            raise ValueError(f"Malformed --live-remote-sha value {live_remote_sha!r}; expected 40-char lowercase hex SHA")
+        # AUD-E5-03: caller-supplied SHA is an unverified hint and NEVER sets synchronized=True.
+        sync_source = "caller_asserted_unverified"
+        remote_head_sha = candidate_sha
         if head_sha == remote_head_sha:
-            sync_state = "in_sync_live"
+            sync_state = "in_sync_caller_asserted"
         else:
             lr_proc = _run_git(repo, ["rev-list", "--left-right", "--count", f"{remote_head_sha}...HEAD"])
             if lr_proc.returncode == 0 and lr_proc.stdout.strip():
@@ -196,7 +296,7 @@ def inspect_git_state(repo: Path, live_remote_sha: str | None = None) -> dict[st
                     elif behind > 0:
                         sync_state = "behind"
                     else:
-                        sync_state = "in_sync_live"
+                        sync_state = "in_sync_caller_asserted"
                 else:
                     sync_state = "unknown"
             else:
@@ -231,6 +331,8 @@ def inspect_git_state(repo: Path, live_remote_sha: str | None = None) -> dict[st
         "headSha": head_sha,
         "treeHash": tree_hash,
         "dirty": dirty,
+        "sourceDirty": source_dirty,
+        "metadataDirty": metadata_dirty,
         "unpushedCommits": unpushed,
         "behindCommits": behind,
         "remoteName": remote_name,
@@ -238,12 +340,13 @@ def inspect_git_state(repo: Path, live_remote_sha: str | None = None) -> dict[st
         "remoteHeadSha": remote_head_sha,
         "remoteSyncSource": sync_source,
         "remoteSyncState": sync_state,
+        "remoteProbeError": probe_error,
         "synchronized": synchronized,
     }
 
 
 def compute_source_tree_sha256(repo: Path) -> str:
-    """Hash all workspace source files (excluding CONTINUATION_STATE.json, .git/, and bytecode caches)."""
+    """Hash all workspace source files excluding CONTINUATION_STATE.json and whitelisted .eos continuity metadata."""
     skip_dirs = {".git", "__pycache__", ".venv", "node_modules"}
     rel_paths: list[str] = []
     if (repo / ".git").exists():
@@ -251,7 +354,7 @@ def compute_source_tree_sha256(repo: Path) -> str:
         if ls_proc.returncode == 0:
             for item in ls_proc.stdout.split("\x00"):
                 norm = item.replace("\\", "/").strip("/")
-                if not norm or norm == DEFAULT_STATE_FILE:
+                if not norm or is_continuity_metadata_path(norm):
                     continue
                 parts = norm.split("/")
                 if any(part in skip_dirs for part in parts) or norm.endswith((".pyc", ".pyo")):
@@ -267,11 +370,35 @@ def compute_source_tree_sha256(repo: Path) -> str:
                     continue
                 fpath = root_path / fname
                 rel = fpath.relative_to(repo).as_posix()
-                if rel != DEFAULT_STATE_FILE:
+                if not is_continuity_metadata_path(rel):
                     rel_paths.append(rel)
 
     digest = hashlib.sha256()
     for rel in sorted(set(rel_paths)):
+        fpath = repo / rel
+        if not fpath.is_file():
+            continue
+        raw = fpath.read_bytes()
+        normalized = raw.replace(b"\r\n", b"\n") if b"\x00" not in raw else raw
+        file_hash = hashlib.sha256(normalized).hexdigest()
+        digest.update(f"{rel}:{file_hash}\n".encode("utf-8"))
+    return digest.hexdigest()
+
+
+def compute_metadata_tree_sha256(repo: Path) -> str:
+    """Hash whitelisted .eos continuity/handover/acknowledgement metadata files independently (AUD-E5-02)."""
+    candidates: list[str] = []
+    eos_dir = repo / ".eos"
+    if eos_dir.is_dir():
+        for root_str, dirs, files in os.walk(eos_dir):
+            dirs[:] = sorted(dirs)
+            root_path = Path(root_str)
+            for fname in sorted(files):
+                rel = (root_path / fname).relative_to(repo).as_posix()
+                if rel != DEFAULT_STATE_FILE and is_continuity_metadata_path(rel):
+                    candidates.append(rel)
+    digest = hashlib.sha256()
+    for rel in sorted(set(candidates)):
         fpath = repo / rel
         if not fpath.is_file():
             continue
@@ -624,6 +751,8 @@ def reconcile_state(
     repo: Path,
     expected_repo_id: str | None = None,
     live_remote_sha: str | None = None,
+    *,
+    verify_remote: bool = False,
 ) -> dict[str, Any]:
     """Load, verify integrity/identity/compatibility/git-reconciliation, and evaluate freshness."""
     _check_plugin_root_isolation(repo)
@@ -658,7 +787,7 @@ def reconcile_state(
             f"Cross-repository isolation violation: expected {expected_repo_id!r}, found {actual_repo_id!r}"
         )
 
-    git_live = inspect_git_state(repo, live_remote_sha=live_remote_sha)
+    git_live = inspect_git_state(repo, live_remote_sha=live_remote_sha, verify_remote=verify_remote)
     declared_remote = _normalize_remote_url(data.get("repositoryIdentity", {}).get("remoteUrl"))
     live_remote = _normalize_remote_url(git_live.get("remoteUrl"))
     if declared_remote and live_remote and declared_remote != live_remote:
@@ -667,6 +796,7 @@ def reconcile_state(
         )
 
     current_src_hash = compute_source_tree_sha256(repo)
+    current_meta_hash = compute_metadata_tree_sha256(repo)
     recorded_rev = data.get("verification", {}).get("sourceRevision", {})
     recorded_src_hash = recorded_rev.get("sourceTreeSha256")
     ver_status = data.get("verification", {}).get("status")
@@ -682,11 +812,15 @@ def reconcile_state(
         issues.append("Source files changed since recorded verification; prior test evidence is STALE")
     if git_live["dirty"]:
         issues.append("Uncommitted local working-tree modifications exist (not published externally)")
-    if git_live["remoteSyncState"] in {"ahead", "behind", "diverged", "missing_tracking_ref"}:
+    if git_live["remoteSyncState"] in {"ahead", "behind", "diverged", "missing_tracking_ref", "unknown"}:
         issues.append(
             f"Remote sync state ({git_live['remoteSyncSource']}): {git_live['remoteSyncState']} "
             f"(ahead={git_live['unpushedCommits']}, behind={git_live['behindCommits']})"
         )
+    if git_live["remoteSyncSource"] == "caller_asserted_unverified":
+        issues.append("Remote SHA was supplied by caller without direct git ls-remote proof")
+    if git_live.get("remoteProbeError"):
+        issues.append(f"Remote verification probe failed: {git_live['remoteProbeError']}")
     if data.get("interruptedOperation"):
         issues.append(f"Interrupted operation pending: {data['interruptedOperation'].get('operationId')}")
 
@@ -700,15 +834,19 @@ def reconcile_state(
         "canonicalSha256": computed_sha,
         "verificationFreshness": freshness,
         "sourceTreeSha256Live": current_src_hash,
+        "metadataTreeSha256Live": current_meta_hash,
         "sourceTreeSha256Recorded": recorded_src_hash,
         "gitLive": {
             "branch": git_live["branch"],
             "dirty": git_live["dirty"],
+            "sourceDirty": git_live["sourceDirty"],
+            "metadataDirty": git_live["metadataDirty"],
             "unpushedCommits": git_live["unpushedCommits"],
             "behindCommits": git_live["behindCommits"],
             "headSha": git_live["headSha"],
             "remoteSyncSource": git_live["remoteSyncSource"],
             "remoteSyncState": git_live["remoteSyncState"],
+            "remoteProbeError": git_live["remoteProbeError"],
             "synchronized": git_live["synchronized"],
         },
         "branchOwnership": data["branchOwnership"],
@@ -826,6 +964,7 @@ def cmd_checkpoint(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
             repo,
             expected_repo_id=args.expected_repo_id,
             live_remote_sha=getattr(args, "live_remote_sha", None),
+            verify_remote=bool(getattr(args, "verify_remote", False)),
         )
         state = rec["state"]
 
@@ -917,7 +1056,11 @@ def cmd_checkpoint(args: argparse.Namespace) -> tuple[int, dict[str, Any]]:
         elif promote == "verified":
             raise ValueError("Refusing --promote-status verified without executing --verify-cmd cleanly on current revision")
 
-        git_live = inspect_git_state(repo, live_remote_sha=getattr(args, "live_remote_sha", None))
+        git_live = inspect_git_state(
+            repo,
+            live_remote_sha=getattr(args, "live_remote_sha", None),
+            verify_remote=bool(getattr(args, "verify_remote", False)),
+        )
 
         if promote:
             state["activePackage"]["status"] = promote
@@ -989,6 +1132,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--repo", default=".")
         p.add_argument("--expected-repo-id", default=None)
         p.add_argument("--live-remote-sha", default=None)
+        p.add_argument("--verify-remote", action="store_true")
         p.add_argument("--format", choices=["json", "markdown"], default="json")
 
     p_ckpt = sub.add_parser("checkpoint", help="Record an atomic, concurrency-checked checkpoint")
@@ -996,6 +1140,7 @@ def main(argv: list[str] | None = None) -> int:
     p_ckpt.add_argument("--expected-repo-id", default=None)
     p_ckpt.add_argument("--expected-integrity", default=None)
     p_ckpt.add_argument("--live-remote-sha", default=None)
+    p_ckpt.add_argument("--verify-remote", action="store_true")
     p_ckpt.add_argument("--summary", required=True)
     p_ckpt.add_argument("--verify-cmd", default=None)
     p_ckpt.add_argument("--criteria-checked", action="append", default=None)
@@ -1019,6 +1164,7 @@ def main(argv: list[str] | None = None) -> int:
                 Path(parsed.repo).resolve(),
                 expected_repo_id=parsed.expected_repo_id,
                 live_remote_sha=parsed.live_remote_sha,
+                verify_remote=bool(parsed.verify_remote),
             )
             rec_out = {k: v for k, v in rec.items() if k != "state"}
             rec_out["command"] = parsed.command

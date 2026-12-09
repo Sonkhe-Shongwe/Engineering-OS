@@ -1,6 +1,6 @@
 # Engineering-OS Implementation Roadmap
 
-Every phase (`E0`–`E7`) is decomposed into measurable implementation packages with explicit deliverables and verification gates. **Phase E0** is `accepted`; **Phase E1** (`e1-routing`), **Phase E2** (`e2-agents`), **Phase E3** (`e3-workflows`, audit-reconciled), and **Phase E4** (`e4-continuity`) are `verified` locally; Phases `E5`–`E7` are `not_started`.
+Every phase (`E0`–`E7`) is decomposed into measurable implementation packages with explicit deliverables and verification gates. **Phase E0** is `accepted`; **Phases E1–E5** (`E5` audit-reconciled `AUD-E5-01`–`07`) are `verified`; **Phase E6** is `in_progress` (`E6.1` runtime readiness & AcademIQ compatibility baseline; `E6.2`–`E6.5` `not_started`); and **Phase E7** is `not_started`.
 
 ---
 
@@ -90,13 +90,13 @@ Every phase (`E0`–`E7`) is decomposed into measurable implementation packages 
 
 ---
 
-## Phase E6: Comprehensive Practical Validation (`not_started`)
+## Phase E6: Comprehensive Practical Validation (`in_progress`)
 
-- **`E6.1` — Reference Multi-Stack Validation Project:** Select/scaffold an isolated sandbox validation target (e.g., API + frontend + DB schema) in a separate test workspace. *Gate:* Clean isolated test harness ready.
-- **`E6.2` — End-to-End Autonomous Delivery Trial:** Run Engineering-OS end-to-end (research -> requirements -> architecture -> build -> verify -> continuity) on the reference project. *Gate:* Working software verified by automated tests and browser/runtime checks.
-- **`E6.3` — Degradation, Sandbox & Failure-Recovery Validation:** Test fallback paths (`chrome-devtools` absent, offline `npx`, `impeccable` launcher unavailable) and verify graceful continuation. *Gate:* All fallback paths produce accurate limitations without silent failure.
-- **`E6.4` — Independent Acceptance Audit & Scorecard:** Run `acceptance-auditor` independently over the trial artifacts and publish an evidence-backed scorecard. *Gate:* All acceptance gates pass with zero fabricated claims.
-- **`E6.5` — Two-Repository Isolation & Continuation Drill:** Run Engineering-OS against two completely independent repositories (e.g., Weather App and Device Monitoring App) sharing one framework installation and verify independent identities, specs, continuation histories, branches, credentials, and acceptance evidence with zero cross-project contamination. *Gate:* Both repositories resume and checkpoint cleanly with zero shared-state leakage or cross-repo mismatch acceptance.
+- **`E6.1` — Antigravity Runtime Readiness & AcademIQ Compatibility Baseline (`in_progress`):** Reconcile prerequisite E5 audit findings (`AUD-E5-01`–`07`), empirically verify Antigravity runtime plugin discovery (`LIM-001`, `LIM-008`), prepare reversible global-install scope/backup/rollback (if authorized), and establish non-destructive compatibility strategy for **AcademIQ** (`Sonkhe-Shongwe/AcademIQ-`, observed HEAD `fc2fb53e75bf8d5f8906b2163f6ef984be8edfc9`, next proposed phase `A4` UI/UX and visual identity) without creating competing continuation state. *Gate:* Runtime readiness evidence + [e5-audit-reconciliation.md](e5-audit-reconciliation.md) + [e6-runtime-readiness-report.md](e6-runtime-readiness-report.md) verified.
+- **`E6.2` — End-to-End Practical Delivery Trial on AcademIQ (`not_started`):** When explicitly authorized, execute Engineering-OS end-to-end on AcademIQ (preserving existing governance, research, adopted requirements, feasibility, architecture, and historical records) across `A4` UI/UX & visual identity and subsequent multi-stack implementation/verification waves with genuine GitHub-mediated ChatGPT collaboration. *Gate:* Working software verified by automated tests, browser/runtime checks, and live GitHub handover cycle.
+- **`E6.3` — Degradation, Sandbox & Failure-Recovery Validation (`not_started`):** Test fallback paths (`chrome-devtools` absent, offline `npx`, `impeccable` launcher unavailable, interruption recovery) and verify graceful continuation. *Gate:* All fallback paths produce accurate limitations without silent failure.
+- **`E6.4` — Independent Acceptance Audit & Scorecard (`not_started`):** Run `acceptance-auditor` and live ChatGPT source audit independently over the trial artifacts and publish an evidence-backed scorecard. *Gate:* All acceptance gates pass with zero fabricated claims.
+- **`E6.5` — Two-Repository Isolation & Continuation Drill (`not_started`):** Run Engineering-OS against AcademIQ and a second smaller independent reference repository sharing one framework mode and verify independent identities, specs, continuation histories, branches, credentials, and acceptance evidence with zero cross-project contamination. *Gate:* Both repositories resume and checkpoint cleanly with zero shared-state leakage or cross-repo mismatch acceptance.
 
 ---
 
